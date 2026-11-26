@@ -1,0 +1,74 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.hanmadi'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    // JDK 21+에서 Mockito 동적 에이전트 부착 대신 명시적 javaagent로 붙인다(한글 경로 임시 폴더 문제도 피함).
+    mockitoAgent
+}
+
+ext {
+    springAiVersion = '1.1.8'
+    hibernateVersion = '6.6.53.Final' // spring-boot-dependencies 3.5.16 기준
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    implementation "org.hibernate.orm:hibernate-vector:${hibernateVersion}"
+    runtimeOnly 'org.postgresql:postgresql'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:postgresql'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    mockitoAgent('org.mockito:mockito-core') { transitive = false }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-parameters'
+}
+
+def jvmDefaults = ['-Dfile.encoding=UTF-8', '-Duser.timezone=Asia/Seoul']
+
+tasks.named('bootRun') {
+    jvmArgs jvmDefaults
+    workingDir = rootDir
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    jvmArgs jvmDefaults
+    jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"
+    // 사용자 임시 폴더 경로에 한글이 있으면 네이티브·에이전트 로딩이 깨질 수 있어 빌드 폴더를 쓴다.
+    def testTmp = layout.buildDirectory.dir('tmp/test-io').get().asFile
+    doFirst { testTmp.mkdirs() }
+    systemProperty 'java.io.tmpdir', testTmp.absolutePath
+    workingDir = rootDir
+}

@@ -1,0 +1,24 @@
+# 로컬 개발용 DB. Windows·Mac 공통: docker compose up -d
+# 값은 .env에서 읽는다(.env.example을 .env로 복사 후 사용).
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: hanmadi-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-hanmadi}
+      POSTGRES_USER: ${DB_USER:-hanmadi}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Seoul
+      PGTZ: Asia/Seoul
+    ports:
+      - "${DB_PORT:-55432}:5432"
+    volumes:
+      - hanmadi-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  hanmadi-pgdata:

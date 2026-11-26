@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: hanmadi-butler
+  config:
+    # 저장소 루트의 .env를 설정값으로 읽는다(OS마다 환경변수 설정법이 달라서).
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:55432}/${DB_NAME:hanmadi}
+    username: ${DB_USER:hanmadi}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8090
+
+app:
+  demo:
+    # 설계 D7: 영상·평가 재현을 위해 기준 시각을 고정한다.
+    fixed-clock: true
+    now: 2026-11-30T10:00:00
+    zone: Asia/Seoul
+  seed-dir: seed
+  model-dir: .cache/models
+  llm:
+    mode: replay   # live | record | replay

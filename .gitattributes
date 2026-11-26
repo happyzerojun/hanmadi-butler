@@ -1,0 +1,13 @@
+# Windows·Mac 어디서 체크아웃해도 줄바꿈이 같도록 고정한다.
+* text=auto eol=lf
+
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+gradlew text eol=lf
+
+*.jar  binary
+*.onnx binary
+*.png  binary
+*.jpg  binary
+*.mp4  binary
+*.pptx binary

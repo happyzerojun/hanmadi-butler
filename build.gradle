@@ -25,6 +25,7 @@ configurations {
 ext {
     springAiVersion = '1.1.8'
     hibernateVersion = '6.6.53.Final' // spring-boot-dependencies 3.5.16 기준
+    luceneVersion = '10.6.0'
 }
 
 dependencyManagement {
@@ -41,6 +42,11 @@ dependencies {
     implementation 'org.flywaydb:flyway-database-postgresql'
     implementation "org.hibernate.orm:hibernate-vector:${hibernateVersion}"
     runtimeOnly 'org.postgresql:postgresql'
+
+    // 한국어 BM25: Lucene 메모리 인덱스 + Nori 형태소 분석기
+    implementation "org.apache.lucene:lucene-core:${luceneVersion}"
+    implementation "org.apache.lucene:lucene-analysis-common:${luceneVersion}"
+    implementation "org.apache.lucene:lucene-analysis-nori:${luceneVersion}"
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'

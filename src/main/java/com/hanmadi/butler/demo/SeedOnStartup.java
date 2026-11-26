@@ -5,6 +5,8 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 import com.hanmadi.butler.common.SeedProperties;
+import com.hanmadi.butler.core.ingest.IndexingService;
+import com.hanmadi.butler.domain.complex.ComplexRepository;
 
 /** 기동 시 시드 적재. 기본값 IF_EMPTY: 단지가 없을 때만 적재한다. */
 @Component
@@ -12,10 +14,15 @@ public class SeedOnStartup implements ApplicationRunner {
 
     private final SeedProperties seed;
     private final DemoResetService reset;
+    private final IndexingService indexing;
+    private final ComplexRepository complexes;
 
-    public SeedOnStartup(SeedProperties seed, DemoResetService reset) {
+    public SeedOnStartup(SeedProperties seed, DemoResetService reset, IndexingService indexing,
+                         ComplexRepository complexes) {
         this.seed = seed;
         this.reset = reset;
+        this.indexing = indexing;
+        this.complexes = complexes;
     }
 
     @Override
@@ -30,5 +37,7 @@ public class SeedOnStartup implements ApplicationRunner {
             case NEVER -> {
             }
         }
+        // BM25 인덱스는 메모리에만 있으므로 기동할 때마다 DB 청크로 다시 만든다.
+        complexes.findAll().forEach(c -> indexing.rebuildIndexes(c.getId()));
     }
 }

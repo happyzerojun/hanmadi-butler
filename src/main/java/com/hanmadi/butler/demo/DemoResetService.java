@@ -16,6 +16,7 @@ import com.hanmadi.butler.core.eval.EvalQuestionParser;
 import com.hanmadi.butler.core.eval.EvalQuestionRepository;
 import com.hanmadi.butler.core.ingest.Doc;
 import com.hanmadi.butler.core.ingest.DocRepository;
+import com.hanmadi.butler.core.ingest.IndexingService;
 import com.hanmadi.butler.core.ingest.SeedDocumentReader;
 import com.hanmadi.butler.domain.complex.ComplexSeedLoader;
 import com.hanmadi.butler.domain.energy.EnergyCsvLoader;
@@ -49,10 +50,12 @@ public class DemoResetService {
     private final DocRepository docs;
     private final EvalQuestionParser evalParser;
     private final EvalQuestionRepository evalQuestions;
+    private final IndexingService indexing;
 
     public DemoResetService(EntityManager em, Clock clock, SeedProperties seed, ComplexSeedLoader complexLoader,
                             EnergyCsvLoader energyLoader, SeedDocumentReader docReader, DocRepository docs,
-                            EvalQuestionParser evalParser, EvalQuestionRepository evalQuestions) {
+                            EvalQuestionParser evalParser, EvalQuestionRepository evalQuestions,
+                            IndexingService indexing) {
         this.em = em;
         this.clock = clock;
         this.seed = seed;
@@ -62,6 +65,7 @@ public class DemoResetService {
         this.docs = docs;
         this.evalParser = evalParser;
         this.evalQuestions = evalQuestions;
+        this.indexing = indexing;
     }
 
     public record Summary(long complexId, long householdId, int documents, int energyMonths, int testQuestions,
@@ -79,9 +83,11 @@ public class DemoResetService {
 
         var seedDocs = docReader.readAll(seed.docsDir());
         for (var d : seedDocs) {
-            docs.save(new Doc(complexId, d.docNo(), d.title(), d.docType(), d.body(), Hashes.sha256(d.body()),
-                    d.sourcePath(), now));
+            Doc doc = docs.save(new Doc(complexId, d.docNo(), d.title(), d.docType(), d.body(),
+                    Hashes.sha256(d.body()), d.sourcePath(), now));
+            indexing.index(doc);
         }
+        indexing.rebuildIndexes(complexId);
 
         int months = energyLoader.load(seed.energyCsv(), loaded.demoHousehold());
 

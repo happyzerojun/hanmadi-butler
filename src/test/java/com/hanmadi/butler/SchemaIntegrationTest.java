@@ -36,7 +36,7 @@ import jakarta.persistence.PersistenceException;
  * Flyway V1 스키마와 JPA 엔티티가 맞는지(ddl-auto=validate로 기동 성공),
  * 그리고 DB 제약(EXCLUDE, vector, jsonb)이 설계대로 동작하는지 확인한다.
  */
-@SpringBootTest
+@SpringBootTest(properties = "app.seed.on-startup=never")
 @Import(TestcontainersConfig.class)
 @Transactional
 class SchemaIntegrationTest {

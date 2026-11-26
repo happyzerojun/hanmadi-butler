@@ -1,0 +1,38 @@
+{
+  "_comment": "가상 단지 구성. 시설 규칙 값은 seed/docs/04_커뮤니티시설_이용규칙.md 기준. householdCount·seatCount는 문서에 없는 가상 값(설계 D5).",
+  "complex": {
+    "name": "한울마을",
+    "householdCount": 400
+  },
+  "demoHousehold": {
+    "dong": "101",
+    "ho": "1203",
+    "areaM2": 84.0,
+    "areaBand": "84"
+  },
+  "facilities": [
+    {
+      "name": "독서실",
+      "bookingType": "HOURLY",
+      "openTime": "06:00",
+      "closeTime": "23:00",
+      "seatCount": 20,
+      "maxHoursPerBooking": 4,
+      "maxHoursPerDay": 8,
+      "advanceDays": 14
+    },
+    {
+      "name": "피트니스",
+      "bookingType": "NONE",
+      "openTime": "06:00",
+      "closeTime": "22:00"
+    },
+    {
+      "name": "게스트룸",
+      "bookingType": "NIGHTLY",
+      "openTime": "15:00",
+      "closeTime": "11:00",
+      "maxNightsPerMonth": 2
+    }
+  ]
+}

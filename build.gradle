@@ -68,6 +68,8 @@ tasks.named('bootRun') {
 
 tasks.named('test') {
     useJUnitPlatform()
+    // 8GB 노트북에서도 돌도록 힙을 제한한다(Testcontainers DB는 별도 컨테이너).
+    maxHeapSize = '768m'
     jvmArgs jvmDefaults
     jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"
     // 사용자 임시 폴더 경로에 한글이 있으면 네이티브·에이전트 로딩이 깨질 수 있어 빌드 폴더를 쓴다.

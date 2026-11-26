@@ -59,6 +59,10 @@ def jvmDefaults = ['-Dfile.encoding=UTF-8', '-Duser.timezone=Asia/Seoul']
 
 tasks.named('bootRun') {
     jvmArgs jvmDefaults
+    // ONNX Runtime 등 네이티브 라이브러리가 임시 폴더에 풀리므로, 한글 사용자 경로를 피해 빌드 폴더를 쓴다.
+    def runTmp = layout.buildDirectory.dir('tmp/run-io').get().asFile
+    doFirst { runTmp.mkdirs() }
+    systemProperty 'java.io.tmpdir', runTmp.absolutePath
     workingDir = rootDir
 }
 

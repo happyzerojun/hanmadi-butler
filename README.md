@@ -59,6 +59,12 @@ docker compose up -d            # DB (localhost:55432)
 - 데모 기준 시각은 `2026-11-30(월) 10:00 KST`로 고정되어 있습니다(`app.demo.*`). 영상·평가 재현을 위해서입니다.
 - API 키는 환경변수(`.env`의 `ANTHROPIC_API_KEY`)로만 넣습니다. 저장소에 키를 넣지 않습니다.
 
+## LLM과 MCP
+
+- LLM 모드: `app.llm.mode` 또는 `POST /api/llm/mode {"mode":"RECORD"}`. 키(`ANTHROPIC_API_KEY`)가 없으면 자동으로 녹화본 재생, 녹화본도 없으면 템플릿 답변.
+- 녹화본 내보내기: `POST /api/llm/recordings/export` → `seed/recordings/*.json`(커밋해서 다른 PC에서도 같은 답 재생).
+- MCP 서버(Streamable HTTP): `http://localhost:8090/mcp`. 도구 `search_docs`, `get_energy_usage`, `reserve_facility`(미리보기만, `confirm=true` 거부).
+
 ## 폴더 구조
 
 ```
@@ -90,4 +96,4 @@ docs/           설계 문서, 평가 결과
 - [x] 에너지 도구, 예약 도메인(규칙·확정 트랜잭션), REST API
 - [x] 라우터, 템플릿 답변, NumberGuard, 채팅 UI(http://localhost:8090)
 - [x] 평가 러너(`./gradlew eval`), 데모 초기화([최신 결과](docs/eval/results-latest.md))
-- [ ] LLM 어댑터 3모드(live·record·replay), MCP 서버
+- [x] LLM 어댑터 3모드(live·record·replay), MCP 서버(`http://localhost:8090/mcp`, 도구 3개, 예약 확정 불가)

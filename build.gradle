@@ -58,6 +58,9 @@ dependencies {
     // LLM: 공식 Anthropic Java SDK. 키는 환경변수(ANTHROPIC_API_KEY)로만, 없으면 replay/템플릿으로 동작
     implementation "com.anthropic:anthropic-java:${anthropicJavaVersion}"
 
+    // MCP 서버: 같은 도구 3개를 외부 AI 에이전트(예: Claude Desktop)에 연다(설계 3장 mcp)
+    implementation 'org.springframework.ai:spring-ai-starter-mcp-server-webmvc'
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.testcontainers:junit-jupiter'

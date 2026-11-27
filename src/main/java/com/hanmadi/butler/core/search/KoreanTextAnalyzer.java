@@ -14,6 +14,7 @@ import org.apache.lucene.analysis.ko.KoreanAnalyzer;
 import org.apache.lucene.analysis.ko.KoreanPartOfSpeechStopFilter;
 import org.apache.lucene.analysis.ko.KoreanTokenizer.DecompoundMode;
 import org.apache.lucene.analysis.ko.dict.UserDictionary;
+import org.apache.lucene.analysis.ko.tokenattributes.PartOfSpeechAttribute;
 import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
 import org.springframework.stereotype.Component;
 
@@ -29,6 +30,8 @@ import jakarta.annotation.PreDestroy;
 public class KoreanTextAnalyzer {
 
     private final Analyzer analyzer;
+    /** 핵심어 추출용: 복합명사를 나누지 않는다("층간소음"을 한 단어로). */
+    private final Analyzer nounAnalyzer;
 
     public KoreanTextAnalyzer(SeedProperties seed) {
         UserDictionary dict;
@@ -39,6 +42,32 @@ public class KoreanTextAnalyzer {
         }
         this.analyzer = new KoreanAnalyzer(dict, DecompoundMode.MIXED,
                 KoreanPartOfSpeechStopFilter.DEFAULT_STOP_TAGS, false);
+        this.nounAnalyzer = new KoreanAnalyzer(dict, DecompoundMode.NONE,
+                KoreanPartOfSpeechStopFilter.DEFAULT_STOP_TAGS, false);
+    }
+
+    /** 명사(일반·고유)와 외국어 토큰만 뽑는다. 숫자는 뺀다. */
+    public List<String> nouns(String text) {
+        List<String> out = new ArrayList<>();
+        try (TokenStream ts = nounAnalyzer.tokenStream("body", text)) {
+            CharTermAttribute term = ts.addAttribute(CharTermAttribute.class);
+            PartOfSpeechAttribute pos = ts.addAttribute(PartOfSpeechAttribute.class);
+            ts.reset();
+            while (ts.incrementToken()) {
+                var tag = pos.getLeftPOS();
+                if (tag == null) {
+                    continue;
+                }
+                String t = tag.name();
+                if (t.equals("NNG") || t.equals("NNP") || t.equals("SL")) {
+                    out.add(term.toString().toLowerCase());
+                }
+            }
+            ts.end();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return out;
     }
 
     public Analyzer analyzer() {
@@ -64,5 +93,6 @@ public class KoreanTextAnalyzer {
     @PreDestroy
     void close() {
         analyzer.close();
+        nounAnalyzer.close();
     }
 }

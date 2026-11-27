@@ -13,6 +13,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import com.hanmadi.butler.common.Hashes;
 import com.hanmadi.butler.core.ingest.ChunkIndexListener.IndexedChunk;
+import com.hanmadi.butler.core.search.E5Embedder;
 
 /**
  * 문서를 청크로 나눠 저장하고 검색 인덱스에 반영한다.
@@ -24,11 +25,19 @@ public class IndexingService {
     private final MarkdownChunker chunker;
     private final DocChunkRepository chunks;
     private final List<ChunkIndexListener> listeners;
+    private final E5Embedder embedder;
 
-    public IndexingService(MarkdownChunker chunker, DocChunkRepository chunks, List<ChunkIndexListener> listeners) {
+    public IndexingService(MarkdownChunker chunker, DocChunkRepository chunks, List<ChunkIndexListener> listeners,
+                           E5Embedder embedder) {
         this.chunker = chunker;
         this.chunks = chunks;
         this.listeners = listeners;
+        this.embedder = embedder;
+    }
+
+    /** 임베딩에 넣는 텍스트: 문서 제목과 섹션을 앞에 붙여 짧은 청크도 맥락을 갖게 한다. */
+    static String embeddingText(Doc doc, String section, String text) {
+        return doc.getTitle() + (section == null ? "" : " > " + section) + "\n" + text;
     }
 
     public record Result(int added, int skipped, int removed) {
@@ -54,7 +63,12 @@ public class IndexingService {
                 old.moveTo(c.ordinal());
                 skipped++;
             } else {
-                chunks.save(new DocChunk(doc, c.ordinal(), c.section(), c.text(), hash));
+                DocChunk created = new DocChunk(doc, c.ordinal(), c.section(), c.text(), hash);
+                if (embedder.available()) {
+                    created.attachEmbedding(
+                            embedder.embedPassages(List.of(embeddingText(doc, c.section(), c.text())))[0]);
+                }
+                chunks.save(created);
                 added++;
             }
         }

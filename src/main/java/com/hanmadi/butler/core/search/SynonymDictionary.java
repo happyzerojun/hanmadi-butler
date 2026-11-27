@@ -21,6 +21,7 @@ import com.hanmadi.butler.common.SeedProperties;
 public class SynonymDictionary {
 
     private final List<Set<String>> groups = new ArrayList<>();
+    private final List<Set<String>> rawGroups = new ArrayList<>();
 
     public SynonymDictionary(SeedProperties seed, KoreanTextAnalyzer analyzer) {
         List<String> lines;
@@ -35,7 +36,9 @@ public class SynonymDictionary {
                 continue;
             }
             Set<String> group = new LinkedHashSet<>();
+            Set<String> raw = new LinkedHashSet<>();
             for (String word : l.split(",")) {
+                raw.add(word.strip());
                 List<String> t = analyzer.tokens(word.strip());
                 if (!t.isEmpty()) {
                     group.add(t.get(0));
@@ -43,6 +46,9 @@ public class SynonymDictionary {
             }
             if (group.size() > 1) {
                 groups.add(group);
+            }
+            if (raw.size() > 1) {
+                rawGroups.add(raw);
             }
         }
     }
@@ -56,6 +62,18 @@ public class SynonymDictionary {
             }
         }
         out.removeAll(queryTokens);
+        return out;
+    }
+
+    /** 원래 단어 기준 동의어(형광펜·핵심어 포함 검사용). 같은 줄의 다른 단어들을 돌려준다. */
+    public Set<String> rawSynonyms(String word) {
+        Set<String> out = new LinkedHashSet<>();
+        for (Set<String> g : rawGroups) {
+            if (g.contains(word)) {
+                out.addAll(g);
+            }
+        }
+        out.remove(word);
         return out;
     }
 

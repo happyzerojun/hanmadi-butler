@@ -28,6 +28,17 @@ app:
   seed:
     dir: seed
     on-startup: if-empty   # if-empty | always | never
-  model-dir: .cache/models
+  embedding:
+    enabled: true
+    model-dir: .cache/models/multilingual-e5-small   # ./gradlew downloadModel
+    # 8GB 노트북 메모리 때문에 int8 양자화 모델(118MB)을 기본으로 쓴다. 원본 fp32는 model.onnx(470MB)
+    model-file-name: model_qint8_avx512_vnni.onnx
+    max-tokens: 512
+  search:
+    gate:
+      # 찾지 못함 판정(설계 5.4-5). 검증(DEV) 세트로만 조정한다. 변경 이력은 docs/eval/experiments.md
+      min-cosine: 0.80
+      min-coverage: 0.5
+      top-chunks: 3
   llm:
     mode: replay   # live | record | replay

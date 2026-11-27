@@ -1,0 +1,119 @@
+package com.hanmadi.butler;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+import com.hanmadi.butler.core.eval.EvalEnums.ExpectedKind;
+import com.hanmadi.butler.core.eval.EvalEnums.SearchMode;
+import com.hanmadi.butler.core.eval.EvalEnums.Split;
+import com.hanmadi.butler.core.eval.EvalQuestion;
+import com.hanmadi.butler.core.eval.EvalQuestionRepository;
+import com.hanmadi.butler.core.search.AnswerabilityGate;
+import com.hanmadi.butler.core.search.E5Embedder;
+import com.hanmadi.butler.core.search.LineHighlighter;
+import com.hanmadi.butler.core.search.HybridRetriever;
+import com.hanmadi.butler.core.search.HybridRetriever.Options;
+import com.hanmadi.butler.core.search.ScoredChunk;
+import com.hanmadi.butler.demo.DemoResetService;
+
+/**
+ * 검색 방식 비교(평가 1단계의 예비 측정). 정식 평가 러너(FR-10)가 생기기 전까지 수치를 눈으로 확인한다.
+ * 문서 순위는 청크 순위에서 같은 문서를 한 번만 센다.
+ */
+@SpringBootTest(properties = "app.seed.on-startup=never")
+@Import(TestcontainersConfig.class)
+class RetrievalComparisonTest {
+
+    @Autowired DemoResetService reset;
+    @Autowired HybridRetriever retriever;
+    @Autowired EvalQuestionRepository questions;
+    @Autowired E5Embedder embedder;
+    @Autowired AnswerabilityGate gate;
+    @Autowired LineHighlighter highlighter;
+
+    @Test
+    void 세_가지_검색_방식을_시험_세트와_검증_세트로_비교한다() {
+        assumeTrue(embedder.available(), "임베딩 모델 없음: ./gradlew downloadModel");
+        reset.reset();
+
+        for (Split split : Split.values()) {
+            List<EvalQuestion> qs = questions.findBySplitOrderById(split);
+            System.out.println("\n== " + split + " ==");
+            System.out.println("방식 | 동의어 | hit@1 | hit@3 | hit@5 | MRR | 근거없음 문항 1위 코사인");
+            for (SearchMode mode : SearchMode.values()) {
+                for (boolean syn : new boolean[] {false, true}) {
+                    if (mode == SearchMode.VECTOR && syn) {
+                        continue; // 벡터는 동의어 사전과 무관
+                    }
+                    print(split, qs, new Options(mode, syn));
+                }
+            }
+            System.out.println("-- 문항별 하이브리드(동의어 켬): 상위 문서 / 코사인 / 게이트 / 형광펜 줄");
+            int gateOk = 0;
+            int gateN = 0;
+            for (EvalQuestion q : qs) {
+                if (q.getExpectedKind() == ExpectedKind.TOOL) {
+                    continue;
+                }
+                var r = retriever.retrieve(1L, q.getText(), 20, Options.defaults());
+                var v = gate.judge(q.getText(), r);
+                boolean expectAnswer = q.getExpectedKind() == ExpectedKind.DOC;
+                boolean ok = v.answerable() == expectAnswer;
+                gateN++;
+                if (ok) gateOk++;
+                var top = r.ranked().get(0);
+                int line = highlighter.bestLine(q.getText(), top.text());
+                System.out.printf("%s | 정답 %s | %s | cos %.3f | 핵심어 %s 포함률 %.2f | %s %s | 형광펜: %s%n",
+                        q.getCode(), q.getExpectedDocNo() == null ? "없음" : q.getExpectedDocNo(),
+                        docRanking(r.ranked()).subList(0, Math.min(5, docRanking(r.ranked()).size())),
+                        r.topCosine(), v.coreTerms(), v.coverage(), v.answerable() ? "답함" : "못찾음",
+                        ok ? "O" : "X(" + v.reason() + ")",
+                        line < 0 ? "-" : top.text().lines().toList().get(line));
+            }
+            System.out.printf("게이트 정확도(답할지 말지) %d/%d%n", gateOk, gateN);
+        }
+
+        var r = retriever.retrieve(1L, "102동 엘리베이터 점검 언제야?", 3, Options.defaults());
+        assertThat(r.ranked().get(0).docNo()).isEqualTo("06");
+    }
+
+    private void print(Split split, List<EvalQuestion> qs, Options opt) {
+        int n = 0;
+        int h1 = 0;
+        int h3 = 0;
+        int h5 = 0;
+        double mrr = 0;
+        List<String> notFoundCos = new ArrayList<>();
+        for (EvalQuestion q : qs) {
+            var r = retriever.retrieve(1L, q.getText(), 20, opt);
+            if (q.getExpectedKind() == ExpectedKind.NOT_FOUND) {
+                notFoundCos.add(String.format("%s:%.3f", q.getCode(), r.topCosine()));
+                continue;
+            }
+            if (q.getExpectedKind() != ExpectedKind.DOC) {
+                continue;
+            }
+            n++;
+            int rank = docRanking(r.ranked()).indexOf(q.getExpectedDocNo()) + 1;
+            if (rank == 1) h1++;
+            if (rank >= 1 && rank <= 3) h3++;
+            if (rank >= 1 && rank <= 5) h5++;
+            if (rank >= 1) mrr += 1.0 / rank;
+        }
+        System.out.printf("%s | %s | %d/%d | %d/%d | %d/%d | %.3f | %s%n", opt.mode(), opt.useSynonyms() ? "켬" : "끔",
+                h1, n, h3, n, h5, n, mrr / n, opt.mode() == SearchMode.BM25 ? "-" : notFoundCos);
+    }
+
+    private static List<String> docRanking(List<ScoredChunk> chunks) {
+        return new ArrayList<>(new LinkedHashSet<>(chunks.stream().map(ScoredChunk::docNo).toList()));
+    }
+}

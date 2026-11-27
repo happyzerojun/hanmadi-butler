@@ -93,6 +93,8 @@ tasks.named('bootRun') {
 
 tasks.named('test') {
     useJUnitPlatform()
+    // 워밍업(데모 초기화 포함)은 서버 실행에서만. 테스트 컨텍스트에서는 끈다
+    environment 'APP_DEMO_WARMUP', 'false'
     // 8GB 노트북에서도 돌도록 힙을 제한한다(Testcontainers DB는 별도 컨테이너).
     maxHeapSize = '768m'
     jvmArgs jvmDefaults
@@ -152,7 +154,7 @@ tasks.register('eval', JavaExec) {
     def runTmp = layout.buildDirectory.dir('tmp/eval-io').get().asFile
     doFirst { runTmp.mkdirs() }
     jvmArgs jvmDefaults + ["-Djava.io.tmpdir=${runTmp.absolutePath}", '-Dapp.eval.exit=true', '-Xmx768m']
-    args '--app.eval.run=true', '--app.seed.on-startup=always', '--spring.main.web-application-type=none',
+    args '--app.eval.run=true', '--app.seed.on-startup=always', '--spring.main.web-application-type=none', '--app.demo.warmup=false',
          "--app.eval.changed=${project.findProperty('changed') ?: ''}",
          // docs/eval/results-latest.{md,csv}와 README 평가 표를 함께 갱신한다(-PnoPublish로 끔)
          "--app.eval.publish=${!project.hasProperty('noPublish')}"

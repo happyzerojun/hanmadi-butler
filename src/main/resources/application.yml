@@ -32,6 +32,7 @@ server:
 
 app:
   demo:
+    warmup: ${APP_DEMO_WARMUP:true}   # 기동 직후 읽기 경로와 데모 초기화를 한 번 돌려 첫 자동 실행 지연을 없앤다(평가·테스트는 끔)
     enabled: true          # 가로채기 시험 장면 API(POST /api/demo/guard-test). false면 등록하지 않는다(404)
     # 설계 D7: 영상·평가 재현을 위해 기준 시각을 고정한다.
     fixed-clock: true

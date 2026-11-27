@@ -23,10 +23,12 @@ public class HybridRetriever {
 
     private final Bm25Index bm25;
     private final VectorSearch vector;
+    private final QuestionTypeReranker reranker;
 
-    public HybridRetriever(Bm25Index bm25, VectorSearch vector) {
+    public HybridRetriever(Bm25Index bm25, VectorSearch vector, QuestionTypeReranker reranker) {
         this.bm25 = bm25;
         this.vector = vector;
+        this.reranker = reranker;
     }
 
     public record Options(SearchMode mode, boolean useSynonyms) {
@@ -57,6 +59,8 @@ public class HybridRetriever {
             case VECTOR -> v;
             case HYBRID -> rrf(b, v);
         };
+        // 질문 유형 → 답 유형 재정렬(연락처 질문, 실험 E6). 세 방식 모두 같은 규칙을 적용해 비교를 공정하게 둔다.
+        ranked = reranker.rerank(query, ranked);
         return new Retrieval(b, v, ranked.subList(0, Math.min(k, ranked.size())));
     }
 

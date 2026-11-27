@@ -84,6 +84,11 @@ class RetrievalComparisonTest {
 
         var r = retriever.retrieve(1L, "102동 엘리베이터 점검 언제야?", 3, Options.defaults());
         assertThat(r.ranked().get(0).docNo()).isEqualTo("06");
+        // E6 연락처 질문 재정렬: 검증 세트 D9와, 어느 세트에도 없는 새 질문 1개로 일반화 확인
+        assertThat(retriever.retrieve(1L, "집에 물이 새면 어디로 연락해?", 3, Options.defaults()).ranked().get(0).docNo())
+                .isEqualTo("10");
+        assertThat(retriever.retrieve(1L, "가스 냄새가 나면 누구한테 연락해?", 3, Options.defaults()).ranked().get(0).docNo())
+                .isEqualTo("10");
         // 근거 없음 3문항은 못 찾음, 정답 문서가 있는 문항은 답함(측정값 18/18을 회귀 테스트로 고정)
         for (String q : List.of("수영장 운영 시간 알려줘", "놀이터 이용 시간은?", "내년 관리비 인상률은?")) {
             assertThat(gate.judge(q, retriever.retrieve(1L, q, 20, Options.defaults())).answerable()).as(q).isFalse();

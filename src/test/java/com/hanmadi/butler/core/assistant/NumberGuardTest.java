@@ -54,4 +54,52 @@ class NumberGuardTest {
         assertThat(c.mismatches()).containsExactly("52%");
         assertThat(c.matches()).containsExactly(new NumberMatch("52%", false, null));
     }
+
+    @Test
+    void 요일이_근거와_다르면_불일치다() {
+        var ev = List.of(new Evidence(Evidence.Kind.CITATION, "공지 07 · 비닐류", "- 비닐류: 매주 수요일"));
+
+        var wrong = guard.check("비닐은 매주 목요일에 버려요.", ev);
+        assertThat(wrong.passed()).isFalse();
+        assertThat(wrong.mismatches()).containsExactly("목요일");
+        assertThat(wrong.matches()).containsExactly(new NumberMatch("목요일", false, null, "요일"));
+
+        var right = guard.check("비닐은 매주 수요일에 버려요.", ev);
+        assertThat(right.passed()).isTrue();
+        assertThat(right.matches()).containsExactly(new NumberMatch("수요일", true, "공지 07 · 비닐류", "요일"));
+    }
+
+    @Test
+    void 날짜_뒤_괄호_요일도_검사한다() {
+        var ev = List.of(Evidence.tool("reserve_facility · 날짜", "12월 5일(토)"));
+        assertThat(guard.check("12월 5일(토)에 예약할까요?", ev).passed()).isTrue();
+        assertThat(guard.check("12월 5일(일)에 예약할까요?", ev).mismatches()).containsExactly("(일)");
+        // 근거가 "토요일"이면 답의 "(토)"도 통과
+        assertThat(guard.check("12월 12일(토)", List.of(Evidence.question("토요일 12일에 물 끊겨? 12월"))).passed()).isTrue();
+    }
+
+    @Test
+    void 근거에_없는_시설_이름은_불일치다() {
+        var g = new NumberGuard(List.of(List.of("독서실"), List.of("피트니스", "헬스장", "헬스"), List.of("게스트룸"),
+                List.of("지하주차장"), List.of("주차장"), List.of("수영장")));
+        var ev = List.of(new Evidence(Evidence.Kind.CITATION, "문서 04 · 운영 시간", "피트니스 운영 시간: 오전 6시 ~ 오후 10시"));
+
+        assertThat(g.check("헬스장은 오후 10시에 닫아요.", ev).passed()).isTrue();          // 다른 이름이어도 같은 시설
+        var bad = g.check("게스트룸은 오후 10시에 닫아요.", ev);
+        assertThat(bad.passed()).isFalse();
+        assertThat(bad.mismatches()).containsExactly("게스트룸");
+        assertThat(g.check("수영장도 오후 10시까지예요.", ev).mismatches()).containsExactly("수영장");
+        // "지하주차장"은 한 번만 센다(안의 "주차장"을 따로 세지 않음)
+        var park = g.check("지하주차장", List.of(Evidence.question("지하주차장 도장 공사")));
+        assertThat(park.matches()).extracting(NumberMatch::token).containsExactly("지하주차장");
+    }
+
+    @Test
+    void 동과_호기도_근거와_같아야_한다() {
+        var ev = List.of(new Evidence(Evidence.Kind.CITATION, "공지 06 · 대상", "- 대상: 102동 1·2호기"));
+        assertThat(guard.check("102동 1호기와 2호기를 점검해요.", ev).passed()).isTrue();
+        assertThat(guard.check("103동을 점검해요.", ev).mismatches()).containsExactly("103동");
+        assertThat(guard.check("102동 3호기를 점검해요.", ev).mismatches()).containsExactly("3호기");
+        assertThat(guard.check("102동 1·2호기를 점검해요.", ev).passed()).isTrue();
+    }
 }

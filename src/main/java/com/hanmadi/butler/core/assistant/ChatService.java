@@ -130,7 +130,7 @@ public class ChatService {
         HandlerResult docsResult = docs.answer(COMPLEX_ID, question);
         if (docsResult.notFound() && isOutOfScope(question)) {
             return new HandlerResult(Route.OUT_OF_SCOPE, OUT_OF_SCOPE_TEXT, List.of(), docsResult.toolCalls(), null,
-                    null, null, true, docsResult.gate(), List.of());
+                    null, null, true, docsResult.gate(), List.of(AssistantModels.Evidence.fixed(OUT_OF_SCOPE_TEXT)));
         }
         return docsResult;
     }

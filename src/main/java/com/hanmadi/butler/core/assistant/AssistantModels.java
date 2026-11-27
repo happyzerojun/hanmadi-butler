@@ -34,10 +34,14 @@ public final class AssistantModels {
     }
 
     /**
-     * 답 속 숫자 하나의 검사 결과. token은 답에 쓰인 그대로(예: "340kWh"), sourceLabel은 그 숫자를 허용한 근거
-     * (예: "get_energy_usage · 2026-11 electricity_kwh", "공지 06 · 일시"), 불일치면 null.
+     * 답 속 숫자(또는 사실) 하나의 검사 결과. token은 답에 쓰인 그대로(예: "340kWh", "수요일"), sourceLabel은 그 값을
+     * 허용한 근거(예: "get_energy_usage · 2026-11 electricity_kwh", "공지 06 · 일시"), 불일치면 null.
+     * kind는 "숫자"·"요일"·"시설"(동·호기는 단위가 붙은 숫자라 "숫자").
      */
-    public record NumberMatch(String token, boolean ok, String sourceLabel) {
+    public record NumberMatch(String token, boolean ok, String sourceLabel, String kind) {
+        public NumberMatch(String token, boolean ok, String sourceLabel) {
+            this(token, ok, sourceLabel, "숫자");
+        }
     }
 
     /**
@@ -57,6 +61,11 @@ public final class AssistantModels {
 
         public static Evidence draft(String draft) {
             return new Evidence(Kind.DRAFT, "초안(코드)", draft);
+        }
+
+        /** 찾지 못함·범위 밖처럼 코드에 고정된 안내 문구. */
+        public static Evidence fixed(String text) {
+            return new Evidence(Kind.DRAFT, "고정 안내(코드)", text);
         }
 
         /** 인용 문단을 줄마다 나눈다. 라벨은 "공지 06 · 일시"처럼 문서 종류·번호·그 줄의 항목명. */

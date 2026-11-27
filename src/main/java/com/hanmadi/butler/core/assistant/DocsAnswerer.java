@@ -72,7 +72,7 @@ public class DocsAnswerer {
         var gateJson = om.valueToTree(s.verdict());
         if (!s.answerable()) {
             return new HandlerResult(Route.DOCS, NOT_FOUND_TEXT, List.of(), List.of(s.toolCall()), null, null, null,
-                    true, gateJson, List.of());
+                    true, gateJson, List.of(Evidence.fixed(NOT_FOUND_TEXT)));
         }
         Citation top = s.citations().get(0);
         String quote = top.highlightLine() >= 0

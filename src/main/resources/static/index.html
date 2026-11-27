@@ -337,7 +337,8 @@ function decorateNumbers(node, text, matches) {
 function numberSummary(matches) {
   const ok = matches.filter(m => m.ok).length, all = matches.length, pass = ok === all;
   const box = el("div", "numcheck" + (pass ? "" : " bad") + (isVideo() ? " open" : ""));
-  const sum = el("button", "sum", `숫자 검사 ${ok}/${all} 일치 ${pass ? "✓" : "✗"}`); sum.type = "button";
+  const what = matches.some(m => m.kind && m.kind !== "숫자") ? "숫자·사실 검사" : "숫자 검사";
+  const sum = el("button", "sum", `${what} ${ok}/${all} 일치 ${pass ? "✓" : "✗"}`); sum.type = "button";
   sum.onclick = () => box.classList.toggle("open");
   const rows = el("div", "rows");
   matches.forEach(m => rows.insertAdjacentHTML("beforeend", m.ok

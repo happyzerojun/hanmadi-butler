@@ -151,9 +151,9 @@
   <span class="badge">가상 단지 · 가상 데이터 · 컨셉 시안</span>
   <span class="clock" id="clock">데모 기준 시각 확인 중…</span>
   <div class="spacer"></div>
-  <div class="scenes" title="영상 시나리오를 정해진 순서대로 자동 실행(키보드 1·2·3·4, 0=전체)">
+  <div class="scenes" title="영상 시나리오를 정해진 순서대로 자동 실행(키보드 1·2·3·4, 0=전체 A→B→C→AS)">
     <select id="sceneSel">
-      <option value="all">전체(A→B→C)</option>
+      <option value="all">전체(A→B→C→AS)</option>
       <option value="A">장면 A · 공지·규약</option>
       <option value="B">장면 B · 에너지</option>
       <option value="C">장면 C · 독서실 예약</option>
@@ -476,7 +476,6 @@ const SCENES = {
   A: [
     { caption: "장면 A · 공지·규약을 출처와 함께" },
     { ask: "다음 주에 엘리베이터 점검 있어?" },
-    { ask: "비닐은 무슨 요일에 버려?" },
     { caption: "근거가 없으면 지어내지 않아요" },
     { ask: "수영장 운영 시간 알려줘" },
     { caption: "새 공지를 올리면 바로 반영돼요" },
@@ -538,7 +537,7 @@ function caption(text) {
 }
 
 async function runScene(key) {
-  const order = key === "all" ? ["A", "B", "C"] : [key];
+  const order = key === "all" ? ["A", "B", "C", "AS"] : [key];
   $("runScene").disabled = true;
   try {
     await api("/api/demo/reset", { method: "POST" });

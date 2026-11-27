@@ -78,7 +78,7 @@
   .numcheck.open .sum::after { content: " ▴"; }
   .numcheck .rows { display: none; margin-top: 4px; }
   .numcheck.open .rows { display: block; }
-  .numcheck .rows div { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: var(--ink-2); padding: 1px 0; }
+  .numcheck .rows div { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--ink-2); padding: 0 0 1px; }
   .numcheck .rows b { color: var(--ink); }
   .numcheck .rows .x { color: var(--warn); }
 
@@ -148,6 +148,15 @@
              padding: 8px 18px; border-radius: 999px; font-weight: 700; font-size: 15px; display: none; z-index: 20; }
   .caption.on { display: block; }
 
+  /* 가로채기 시험 장면 */
+  .testbadge { position: fixed; top: 10px; right: 24px; background: #f5c451; color: #2a2100; z-index: 25;
+               border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 15px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .msg.draft { background: #eceef1; border: 1px dashed #b8bec8; color: #3b4452; }
+  .msg.draft .who { display: block; font-size: 11px; font-weight: 800; color: #6b7482; margin-bottom: 2px; }
+  .num.checking { text-decoration-color: #b8bec8; }
+  .num.checking .ntag { visibility: hidden; }
+  .num.bad.struck { text-decoration: line-through; text-decoration-color: var(--warn); text-decoration-thickness: 2px; color: var(--warn); }
+
   /* 영상 모드(?video=1): 1280×720 한 화면에 휴대폰과 패널이 다 보이게 */
   body.video .topbar { padding: 8px 18px; }
   body.video .brand { font-size: 17px; }
@@ -168,13 +177,14 @@
   <span class="badge">가상 단지 · 가상 데이터 · 컨셉 시안</span>
   <span class="clock" id="clock">데모 기준 시각 확인 중…</span>
   <div class="spacer"></div>
-  <div class="scenes" title="영상 시나리오를 정해진 순서대로 자동 실행(키보드 1·2·3·4, 0=전체 A→B→C→AS)">
+  <div class="scenes" title="영상 시나리오를 정해진 순서대로 자동 실행(키보드 1·2·3·4·5, 0=전체 A→B→C→AS→시험)">
     <select id="sceneSel">
-      <option value="all">전체(A→B→C→AS)</option>
+      <option value="all">전체(A→B→C→AS→시험)</option>
       <option value="A">장면 A · 공지·규약</option>
       <option value="B">장면 B · 에너지</option>
       <option value="C">장면 C · 독서실 예약</option>
       <option value="AS">장면 AS · 하자 접수</option>
+      <option value="G">시험 · 틀린 숫자 가로채기</option>
     </select>
     <button class="run" id="runScene">▶ 자동 실행</button>
   </div>
@@ -309,6 +319,11 @@ async function renderReply(r) {
   if (r.citations && r.citations.length && r.route === "DEFECT") chat.appendChild(evidence(r.citations));
   if (r.footer) chat.appendChild(el("div", "footer-note", r.footer));
   scroll();
+  // 영상 모드: 숫자가 있는 답은 답 말풍선(출처 꼬리표·숫자 검사 줄)이 화면 위쪽에 오게 둔다
+  if (isVideo() && matches.length && !r.notFound) {
+    await sleep(600);
+    chat.scrollTop += bubble.getBoundingClientRect().top - chat.getBoundingClientRect().top - 8;
+  }
 }
 
 const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -319,6 +334,7 @@ function shortSource(label) {
   return /^[a-z_]+$/.test(head) ? "도구" : head;
 }
 const isVideo = () => document.body.classList.contains("video");
+const isDateToken = (m) => (!m.kind || m.kind === "숫자") && /\d(년|월|일)$/.test(m.token);
 
 /** 답 속 숫자에 밑줄과 출처 꼬리표를 단다. 검사 결과(matches)는 답에 나온 순서와 같다. */
 function decorateNumbers(node, text, matches) {
@@ -327,7 +343,9 @@ function decorateNumbers(node, text, matches) {
     const i = text.indexOf(m.token, from);
     if (i < 0) continue;
     html += esc(text.slice(from, i));
-    html += `<span class="num${m.ok ? "" : " bad"}" title="${esc(m.sourceLabel || "근거에 없는 값")}">${esc(m.token)}<span class="ntag">${m.ok ? "✓" : "✗"} ${esc(shortSource(m.sourceLabel))}</span></span>`;
+    // 날짜(년·월·일)는 밑줄만, 값(사용량·%·시간 등)과 요일·시설에는 출처 꼬리표까지 단다(화면이 붐비지 않게)
+    const tag = isDateToken(m) && m.ok ? "" : `<span class="ntag">${m.ok ? "✓" : "✗"} ${esc(shortSource(m.sourceLabel))}</span>`;
+    html += `<span class="num${m.ok ? "" : " bad"}" title="${esc(m.sourceLabel || "근거에 없는 값")}">${esc(m.token)}${tag}</span>`;
     from = i + m.token.length;
   }
   node.innerHTML = html + esc(text.slice(from));
@@ -341,7 +359,12 @@ function numberSummary(matches) {
   const sum = el("button", "sum", `${what} ${ok}/${all} 일치 ${pass ? "✓" : "✗"}`); sum.type = "button";
   sum.onclick = () => box.classList.toggle("open");
   const rows = el("div", "rows");
-  matches.forEach(m => rows.insertAdjacentHTML("beforeend", m.ok
+  // 같은 값·같은 출처는 한 줄로 묶는다(영상 한 화면에 들어가게)
+  const seen = new Set();
+  // 값을 먼저, 날짜는 뒤에
+  matches.filter(m => { const k = m.token + "|" + m.sourceLabel; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => Number(isDateToken(a)) - Number(isDateToken(b)))
+    .forEach(m => rows.insertAdjacentHTML("beforeend", m.ok
     ? `<div>✓ <b>${esc(m.token)}</b> ← ${esc(m.sourceLabel)}</div>`
     : `<div class="x">✗ <b>${esc(m.token)}</b> ← 근거에 없음</div>`));
   box.append(sum, rows);
@@ -545,7 +568,7 @@ const SCENES = {
   B: [
     { caption: "장면 B · 숫자는 도구가 계산" },
     { ask: "이번 달 전기 왜 많이 나왔어?" },
-    { ask: "가스는?" },
+    // "가스는?"(이어서 말하기)은 기능은 그대로 두고 영상 자동 실행에서만 뺐다(콘티 v3, 장면 B 단축).
   ],
   C: [
     { caption: "장면 C · 실행은 확인 카드 승인 후에만" },
@@ -557,7 +580,61 @@ const SCENES = {
     { ask: "욕실 타일이 깨졌어, AS 접수해 줘" },
     { click: "접수" },
   ],
+  G: [
+    { caption: "모델이 숫자를 틀리면? 코드가 막아요" },
+    { guardTest: true },
+  ],
 };
+
+/** 가로채기 시험 장면: 실제 AnswerComposer 경로에 일부러 틀린 모델 응답(52%)을 넣고 NumberGuard가 막는 모습. */
+async function runGuardTest() {
+  const badge = el("div", "testbadge", "시험: 일부러 틀린 숫자를 넣은 모델 응답");
+  document.body.appendChild(badge);
+  const chat = $("chat");
+  const { ok, body: g } = await api("/api/demo/guard-test", { method: "POST" });
+  if (!ok) { badge.remove(); chat.appendChild(el("div", "msg bot notfound", g.message || "시험 장면을 실행하지 못했어요.")); return; }
+  chat.appendChild(el("div", "msg me", g.question)); scroll();
+  await sleep(500);
+  const draft = el("div", "msg bot draft");
+  chat.appendChild(draft);
+  const matches = (g.numberCheck && g.numberCheck.matches) || [];
+  decorateNumbers(draft, g.draft, matches);
+  draft.querySelectorAll(".num").forEach(n => n.classList.add("checking"));
+  draft.insertAdjacentHTML("afterbegin", '<span class="who">모델 초안 (검사 전)</span>');
+  scroll();
+  await sleep(700);
+  const nums = [...draft.querySelectorAll(".num")];
+  for (const n of nums) {
+    await sleep(300);
+    n.classList.remove("checking");
+    if (n.classList.contains("bad")) n.classList.add("struck");
+  }
+  draft.querySelector(".who").textContent = g.numberCheck.passed ? "모델 초안 · 숫자 검사 통과" : "모델 초안 · 숫자 검사 실패 → 쓰지 않음";
+
+  const t = el("div", "turn");
+  t.appendChild(el("div", "q", "Q. " + g.question + "  (시험 장면)"));
+  const tags = el("div", "tags");
+  tags.appendChild(el("span", "tag", "시험: 고정 문자열을 돌려주는 1회용 LLM 클라이언트(운영 설정 그대로)"));
+  tags.appendChild(el("span", "tag bad", `✗ NumberGuard: 근거에 없는 숫자 [${g.numberCheck.mismatches.join(", ")}] → 템플릿으로 대체`));
+  t.appendChild(tags);
+  (g.handler.toolCalls || []).forEach((tc, i) => {
+    const st = el("div", "step");
+    st.innerHTML = `${i + 1}. 도구 <span class="name">${tc.name}</span> → 전월 대비 <b>${tc.result.vsPrevMonthPct}%</b> (모델 초안은 52%)`;
+    t.appendChild(st);
+  });
+  $("trace").prepend(t);
+  await sleep(900);
+
+  const bubble = el("div", "msg bot");
+  chat.appendChild(bubble);
+  await typeInto(bubble, g.finalAnswer);
+  const fm = (g.finalCheck && g.finalCheck.matches) || [];
+  if (fm.length) { decorateNumbers(bubble, g.finalAnswer, fm); chat.appendChild(numberSummary(fm)); }
+  // 초안(취소선)과 바뀐 답이 한 화면에 보이게 초안을 위로 올린다
+  chat.scrollTop += draft.getBoundingClientRect().top - chat.getBoundingClientRect().top - 8;
+  await sleep(1500);
+  setTimeout(() => badge.remove(), 3000);   // 장면이 끝나도 3초 더 유지
+}
 
 async function typeAndSend(text) {
   const input = $("input");
@@ -596,7 +673,7 @@ function caption(text) {
 }
 
 async function runScene(key) {
-  const order = key === "all" ? ["A", "B", "C", "AS"] : [key];
+  const order = key === "all" ? ["A", "B", "C", "AS", "G"] : [key];
   $("runScene").disabled = true;
   try {
     await api("/api/demo/reset", { method: "POST" });
@@ -609,6 +686,7 @@ async function runScene(key) {
         if (step.ask) { await typeAndSend(step.ask); await sleep(1800); }
         if (step.click) { await clickLastButton(step.click); }
         if (step.uploadNotice) { await uploadDemoNotice(); }
+        if (step.guardTest) { await runGuardTest(); }
       }
       await sleep(1200);
     }
@@ -620,7 +698,7 @@ async function runScene(key) {
 $("runScene").onclick = () => runScene($("sceneSel").value);
 document.addEventListener("keydown", (e) => {
   if (document.activeElement === $("input") || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
-  const map = { "1": "A", "2": "B", "3": "C", "4": "AS", "0": "all" };
+  const map = { "1": "A", "2": "B", "3": "C", "4": "AS", "5": "G", "0": "all" };
   if (map[e.key] && !$("runScene").disabled) runScene(map[e.key]);
 });
 if (new URLSearchParams(location.search).get("video") === "1") document.body.classList.add("video");

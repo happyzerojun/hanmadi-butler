@@ -102,4 +102,13 @@ class NumberGuardTest {
         assertThat(guard.check("102동 3호기를 점검해요.", ev).mismatches()).containsExactly("3호기");
         assertThat(guard.check("102동 1·2호기를 점검해요.", ev).passed()).isTrue();
     }
+
+    @Test
+    void 같은_숫자가_두_번_나와도_답에_나온_순서대로_돌려준다() {
+        var ev = List.of(Evidence.tool("t · 전월", "240 240kWh"), Evidence.tool("t · 증감", "42 42%"),
+                Evidence.tool("t · 이번 달", "340 340kWh"));
+        var c = guard.check("340kWh, 전월 240kWh보다 42%, 평균 240kWh보다 42%", ev);
+        assertThat(c.matches()).extracting(NumberMatch::token)
+                .containsExactly("340kWh", "240kWh", "42%", "240kWh", "42%");
+    }
 }

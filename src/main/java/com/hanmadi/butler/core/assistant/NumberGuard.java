@@ -40,7 +40,7 @@ public class NumberGuard {
     private static final Pattern WEEKDAY = Pattern.compile("([월화수목금토일])요일|\\(([월화수목금토일])\\)");
 
     /** 답에서 뽑은 숫자 하나. surface는 답에 쓰인 그대로. */
-    record Token(String number, String unit, String surface) {
+    record Token(String number, String unit, String surface, int start) {
         String key() {
             return unit == null ? number : number + unit;
         }
@@ -90,18 +90,30 @@ public class NumberGuard {
         record Found(int start, String failKey, NumberMatch match) {
         }
         List<Found> found = new ArrayList<>();
+        // 같은 숫자가 답에 두 번 나오면(예: 전월 240kWh, 평균 240kWh) 같은 우선순위 안에서 아직 덜 쓴 근거를 고른다.
+        int[] used = new int[ordered.size()];
         for (Token t : tokens(answer)) {
             String source = null;
-            for (int i = 0; i < ordered.size() && source == null; i++) {
+            int best = -1;
+            for (int i = 0; i < ordered.size(); i++) {
+                if (best >= 0 && ordered.get(i).kind() != ordered.get(best).kind()) {
+                    break;
+                }
                 for (Token e : evTokens.get(i)) {
                     boolean same = t.unit() == null ? e.number().equals(t.number()) : e.key().equals(t.key());
                     if (same) {
-                        source = ordered.get(i).label();
+                        if (best < 0 || used[i] < used[best]) {
+                            best = i;
+                        }
                         break;
                     }
                 }
             }
-            found.add(new Found(answer.indexOf(t.surface()), t.key(), new NumberMatch(t.surface(), source != null, source)));
+            if (best >= 0) {
+                used[best]++;
+                source = ordered.get(best).label();
+            }
+            found.add(new Found(t.start(), t.key(), new NumberMatch(t.surface(), source != null, source)));
         }
         for (Fact f : facts(answer)) {
             String source = null;
@@ -114,7 +126,7 @@ public class NumberGuard {
             }
             found.add(new Found(f.start(), f.surface(), new NumberMatch(f.surface(), source != null, source, f.kind())));
         }
-        // 숫자 토큰의 위치는 앞에서부터 찾은 근사값이다. 화면이 답에 나온 순서대로 밑줄을 긋도록 정렬한다.
+        // 화면이 답에 나온 순서대로 밑줄을 긋도록 위치순으로 정렬한다.
         List<Found> sorted = new ArrayList<>(found);
         sorted.sort(Comparator.comparingInt(Found::start));
         List<String> mismatches = sorted.stream().filter(x -> !x.match().ok()).map(Found::failKey).toList();
@@ -178,7 +190,7 @@ public class NumberGuard {
         while (l.find()) {
             String unit = normalizeUnit(l.group(2));
             for (String n : l.group(1).split("\\s*[·,]\\s*")) {
-                listed.add(new Token(normalizeNumber(n), unit, n.strip() + l.group(2)));
+                listed.add(new Token(normalizeNumber(n), unit, n.strip() + l.group(2), l.start()));
             }
             for (int k = l.start(); k < l.end(); k++) {
                 listedStarts.add(k);
@@ -189,7 +201,7 @@ public class NumberGuard {
             if (listedStarts.contains(m.start())) {
                 continue;
             }
-            out.add(new Token(normalizeNumber(m.group(1)), normalizeUnit(m.group(2)), m.group().strip()));
+            out.add(new Token(normalizeNumber(m.group(1)), normalizeUnit(m.group(2)), m.group().strip(), m.start()));
         }
         out.addAll(listed);
         return out;

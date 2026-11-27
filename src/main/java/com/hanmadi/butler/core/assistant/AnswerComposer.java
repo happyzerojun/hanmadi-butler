@@ -10,6 +10,7 @@ import com.hanmadi.butler.core.assistant.AssistantModels.Evidence;
 import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
 import com.hanmadi.butler.core.assistant.AssistantModels.NumberCheck;
 import com.hanmadi.butler.core.assistant.AssistantModels.Route;
+import com.hanmadi.butler.core.llm.LlmClient;
 import com.hanmadi.butler.core.llm.LlmGateway;
 import com.hanmadi.butler.core.llm.LlmModels.LlmRequest;
 import com.hanmadi.butler.core.llm.LlmModels.LlmResponse;
@@ -43,11 +44,27 @@ public class AnswerComposer {
         this.guard = guard;
     }
 
+    /**
+     * @param numberCheck 최종 답의 검사 결과
+     * @param llmCheck    LLM이 쓴 초안의 검사 결과(LLM 문장이 없었으면 null). 템플릿으로 대체한 이유를 화면에 보여 줄 때 쓴다.
+     */
     public record Composed(String answer, AnswerSource source, NumberCheck numberCheck, String note,
-                           long inputTokens, long outputTokens) {
+                           long inputTokens, long outputTokens, String llmDraft, NumberCheck llmCheck) {
+        Composed(String answer, AnswerSource source, NumberCheck numberCheck, String note, long inputTokens,
+                 long outputTokens) {
+            this(answer, source, numberCheck, note, inputTokens, outputTokens, null, null);
+        }
     }
 
     public Composed compose(String question, HandlerResult r) {
+        return compose(question, r, llm::complete);
+    }
+
+    /**
+     * 같은 경로를 다른 LlmClient로 태운다. 운영 경로는 LlmGateway(live/record/replay)를 쓰고,
+     * 가로채기 시험 장면(GuardDemoService)은 일부러 틀린 숫자를 돌려주는 1회용 클라이언트를 넘긴다.
+     */
+    public Composed compose(String question, HandlerResult r, LlmClient client) {
         // 근거 = 처리기가 준 원문(도구 결과·인용 문단·질문) + 코드가 그 값으로 만든 초안
         List<Evidence> evidence = new ArrayList<>(r.evidence());
         evidence.add(Evidence.draft(r.answer()));
@@ -59,7 +76,7 @@ public class AnswerComposer {
         LlmRequest req = new LlmRequest(r.route().name(), SYSTEM, userPrompt(question, r));
         LlmResponse res;
         try {
-            res = llm.complete(req);
+            res = client.complete(req);
         } catch (LlmUnavailableException e) {
             return new Composed(r.answer(), AnswerSource.TEMPLATE, templateCheck, "LLM 응답 없음 → 템플릿: " + e.getMessage(), 0, 0);
         }
@@ -72,11 +89,11 @@ public class AnswerComposer {
         if (!check.passed()) {
             return new Composed(r.answer(), AnswerSource.TEMPLATE, templateCheck,
                     "LLM 답에 근거 없는 숫자 " + check.mismatches() + " → 템플릿으로 대체", res.inputTokens(),
-                    res.outputTokens());
+                    res.outputTokens(), text, check);
         }
         return new Composed(text, AnswerSource.LLM, check,
                 "LLM(" + res.source() + ", " + res.model() + ", 입력 " + res.inputTokens() + "·출력 " + res.outputTokens()
-                        + " 토큰)", res.inputTokens(), res.outputTokens());
+                        + " 토큰)", res.inputTokens(), res.outputTokens(), text, check);
     }
 
     static String userPrompt(String question, HandlerResult r) {

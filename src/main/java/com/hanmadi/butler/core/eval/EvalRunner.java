@@ -81,10 +81,12 @@ public class EvalRunner {
      * @param docN           정답 문서가 있는 문항 수
      * @param notFoundN      근거 없음 문항 수
      * @param toolN          에너지 도구 문항 수
+     * @param answeredTop1   답한 문서 문항 중 검색 1위 문서가 정답인 문항 수(게이트는 통과했지만 엉뚱한 근거를 대는 경우를 드러냄)
      */
     public record Summary(Long runId, Config config, int docN, int hit1, int hit3, int hit5, double mrr,
                           int notFoundN, int notFoundCorrect, int answerabilityCorrect, int answerabilityN,
-                          int citedOfAnswered, int answeredDocN, int toolN, int routeCorrect, int routeN,
+                          int citedOfAnswered, int answeredDocN, int answeredTop1, int toolN, int routeCorrect,
+                          int routeN,
                           int numberMismatches, long p50Ms, long p95Ms, int llmAnswers, long inputTokens,
                           long outputTokens, double costUsd, List<Row> rows) {
     }
@@ -147,6 +149,7 @@ public class EvalRunner {
 
     static Summary summarize(Long runId, Config cfg, List<Row> rows) {
         int docN = 0, h1 = 0, h3 = 0, h5 = 0, nfN = 0, nfOk = 0, ansOk = 0, ansN = 0, cited = 0, answeredDoc = 0;
+        int answeredTop1 = 0;
         int toolN = 0, routeOk = 0, mismatches = 0, llmAnswers = 0;
         long inTok = 0, outTok = 0;
         double mrr = 0, cost = 0;
@@ -176,6 +179,7 @@ public class EvalRunner {
                         ansOk++;
                         answeredDoc++;
                         if (r.cited()) cited++;
+                        if (r.rank() != null && r.rank() == 1) answeredTop1++;
                     }
                     if (r.rank() != null) {
                         if (r.rank() == 1) h1++;
@@ -190,7 +194,7 @@ public class EvalRunner {
         long p50 = lat.isEmpty() ? 0 : lat.get((int) Math.floor((lat.size() - 1) * 0.5));
         long p95 = lat.isEmpty() ? 0 : lat.get((int) Math.ceil((lat.size() - 1) * 0.95));
         return new Summary(runId, cfg, docN, h1, h3, h5, docN == 0 ? 0 : mrr / docN, nfN, nfOk, ansOk, ansN, cited,
-                answeredDoc, toolN, routeOk, rows.size(), mismatches, p50, p95, llmAnswers, inTok, outTok, cost,
+                answeredDoc, answeredTop1, toolN, routeOk, rows.size(), mismatches, p50, p95, llmAnswers, inTok, outTok, cost,
                 List.copyOf(rows));
     }
 }

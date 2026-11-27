@@ -47,6 +47,18 @@ class SeedIntegrityTest {
         assertAnswersExist("eval/dev_questions.md", 22);
     }
 
+    @Test
+    void 이차_검증_세트_20문항의_정답_문서가_존재하고_DEV와_번호가_겹치지_않는다() throws IOException {
+        assertAnswersExist("eval/dev2_questions.md", 20);
+        String dev = Files.readString(SEED.resolve("eval/dev_questions.md"), StandardCharsets.UTF_8);
+        for (String line : Files.readAllLines(SEED.resolve("eval/dev2_questions.md"), StandardCharsets.UTF_8)) {
+            Matcher m = ROW.matcher(line);
+            if (m.find()) {
+                assertThat(dev).as("DEV2 문항 번호 %s가 DEV에 있다", m.group(1)).doesNotContain("| " + m.group(1) + " |");
+            }
+        }
+    }
+
     private void assertAnswersExist(String file, int expectedCount) throws IOException {
         Set<String> docNos = docNos();
         List<String[]> rows = Files.readAllLines(SEED.resolve(file), StandardCharsets.UTF_8).stream()

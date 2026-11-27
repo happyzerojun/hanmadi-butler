@@ -24,7 +24,8 @@ public final class EvalReport {
         md.append("# 한마디집사 평가 결과\n\n");
         md.append("- 실행: ").append(at).append(" (데모 기준 시각), 커밋 ").append(gitCommit == null ? "-" : gitCommit)
                 .append('\n');
-        md.append("- 세트: 시험(TEST, eval_questions.md 20문항)은 측정만, 검증(DEV, dev_questions.md 12문항)으로만 조정\n");
+        md.append("- 세트: 시험(TEST, eval_questions.md 20문항)은 측정만, 검증(DEV, dev_questions.md 22문항)으로만 조정, ")
+                .append("2차 검증(DEV2, dev2_questions.md)은 조정이 끝난 뒤 일반화 확인용으로만 측정\n");
         md.append("- 답변: LLM 모드에 따름(키·녹화본이 없으면 템플릿). 임베딩: multilingual-e5-small int8. 게이트: ").append(gateProps).append('\n');
         md.append("- 모든 단지·문서·수치는 가상 데이터\n\n");
 
@@ -34,10 +35,12 @@ public final class EvalReport {
                 continue;
             }
             md.append("## ").append(split == Split.TEST ? "시험 세트(TEST)"
-                    : split == Split.DEV ? "검증 세트(DEV)" : "블라인드 세트(HOLDOUT, 사람이 작성·AI 미열람)").append("\n\n");
+                    : split == Split.DEV ? "검증 세트(DEV)"
+                    : split == Split.DEV2 ? "2차 검증 세트(DEV2, 조정 뒤 한 번만 측정·조정에 쓰지 않음)"
+                    : "블라인드 세트(HOLDOUT, 사람이 작성·AI 미열람)").append("\n\n");
             md.append("### 검색 방식 비교\n\n");
-            md.append("| 방식 | 동의어 | hit@1 | hit@3 | hit@5 | MRR | 근거 없음 정확도 | 답할지 말지 정확도 |\n");
-            md.append("|---|---|---|---|---|---|---|---|\n");
+            md.append("| 방식 | 동의어 | hit@1 | hit@3 | hit@5 | MRR | 근거 없음 정확도 | 답할지 말지 정확도 | 답했고 1위가 정답 |\n");
+            md.append("|---|---|---|---|---|---|---|---|---|\n");
             for (Summary s : ss) {
                 md.append("| ").append(modeKo(s.config().mode())).append(" | ")
                         .append(s.config().mode() == SearchMode.VECTOR ? "-" : s.config().synonyms() ? "켬" : "끔")
@@ -45,7 +48,8 @@ public final class EvalReport {
                         .append(" | ").append(frac(s.hit5(), s.docN())).append(" | ")
                         .append(String.format("%.3f", s.mrr())).append(" | ")
                         .append(frac(s.notFoundCorrect(), s.notFoundN())).append(" | ")
-                        .append(frac(s.answerabilityCorrect(), s.answerabilityN())).append(" |\n");
+                        .append(frac(s.answerabilityCorrect(), s.answerabilityN())).append(" | ")
+                        .append(frac(s.answeredTop1(), s.answeredDocN())).append(" |\n");
             }
             Summary main = ss.stream().filter(s -> s.config().mode() == SearchMode.HYBRID && s.config().synonyms())
                     .findFirst().orElse(ss.get(ss.size() - 1));
@@ -55,6 +59,8 @@ public final class EvalReport {
             md.append("| 인용률(답한 문서 문항 중 출처 문단 포함) | ").append(frac(main.citedOfAnswered(), main.answeredDocN()))
                     .append(" |\n");
             md.append("| 근거 없음 정확도 | ").append(frac(main.notFoundCorrect(), main.notFoundN())).append(" |\n");
+            md.append("| 답했고 1위가 정답(답한 문서 문항 중 검색 1위 문서 = 정답) | ")
+                    .append(frac(main.answeredTop1(), main.answeredDocN())).append(" |\n");
             md.append("| 도구와 다른 숫자를 말한 횟수 | **").append(main.numberMismatches()).append("** (목표 0) |\n");
             md.append("| 응답 시간 p50 / p95 | ").append(main.p50Ms()).append("ms / ").append(main.p95Ms())
                     .append("ms |\n");
@@ -86,7 +92,9 @@ public final class EvalReport {
             }
             md.append('\n');
         }
-        md.append("주의: 근거 없음 문항은 세트당 3개뿐인 작은 표본이다(추정 수치로 다룬다).\n");
+        md.append("주의: 근거 없음 문항은 세트당 3~6개뿐인 작은 표본이다(추정 수치로 다룬다). ")
+                .append("'답할지 말지 정확도'는 게이트 판정만 본다. 게이트를 통과해도 엉뚱한 근거를 댈 수 있어 ")
+                .append("'답했고 1위가 정답'을 함께 본다.\n");
         return md.toString();
     }
 

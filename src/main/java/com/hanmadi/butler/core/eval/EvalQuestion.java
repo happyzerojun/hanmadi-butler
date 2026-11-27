@@ -20,7 +20,7 @@ public class EvalQuestion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** 시험 Q1~Q20, 검증 D1~D12 */
+    /** 시험 Q1~Q20, 검증 D1~D22, 2차 검증 D24~D44 */
     @Column(nullable = false, unique = true, length = 10)
     private String code;
 

@@ -48,6 +48,7 @@ class DemoResetIntegrationTest {
         assertThat(summary.energyMonths()).isEqualTo(12);
         assertThat(summary.testQuestions()).isEqualTo(20);
         assertThat(summary.devQuestions()).isEqualTo(22);
+        assertThat(summary.dev2Questions()).isEqualTo(20);
 
         var h = households.findByDongAndHo("101", "1203").orElseThrow();
         assertThat(h.getAreaBand()).isEqualTo("84");

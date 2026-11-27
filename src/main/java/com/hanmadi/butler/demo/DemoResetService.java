@@ -69,7 +69,7 @@ public class DemoResetService {
     }
 
     public record Summary(long complexId, long householdId, int documents, int energyMonths, int testQuestions,
-                          int devQuestions, int holdoutQuestions) {
+                          int devQuestions, int dev2Questions, int holdoutQuestions) {
     }
 
     @Transactional
@@ -94,12 +94,14 @@ public class DemoResetService {
 
         var test = evalQuestions.saveAll(evalParser.parse(seed.testQuestions(), Split.TEST));
         var dev = evalQuestions.saveAll(evalParser.parse(seed.devQuestions(), Split.DEV));
+        int dev2 = java.nio.file.Files.exists(seed.dev2Questions())
+                ? evalQuestions.saveAll(evalParser.parse(seed.dev2Questions(), Split.DEV2)).size() : 0;
         // 블라인드 세트: 사람이 쓴 파일이 있으면 적재만 한다(내용은 로그에 남기지 않는다).
         int holdout = java.nio.file.Files.exists(seed.holdoutQuestions())
                 ? evalQuestions.saveAll(evalParser.parse(seed.holdoutQuestions(), Split.HOLDOUT)).size() : 0;
 
         Summary summary = new Summary(complexId, loaded.demoHousehold().getId(), seedDocs.size(), months,
-                test.size(), dev.size(), holdout);
+                test.size(), dev.size(), dev2, holdout);
         log.info("시드 초기화 완료: {}", summary);
         return summary;
     }

@@ -64,6 +64,10 @@ public class AnswerabilityGate {
         }
     }
 
+    public Props props() {
+        return props;
+    }
+
     public List<String> coreTerms(String query) {
         Set<String> out = new LinkedHashSet<>();
         for (String n : analyzer.nouns(query)) {

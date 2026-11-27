@@ -47,6 +47,7 @@ docker compose up -d            # DB (localhost:55432)
 ./gradlew downloadModel         # 처음 1회: 임베딩 모델(118MB)을 .cache/models에 받습니다
 ./gradlew bootRun               # Windows: .\gradlew.bat bootRun  → http://localhost:8090
 ./gradlew test                  # Testcontainers로 실제 PostgreSQL+pgvector 테스트
+./gradlew eval                  # 평가 20문항(시험)+12문항(검증) → build/eval/latest/summary.md, results.csv
 ```
 
 - 저장소는 **영문 경로**에 두세요(예: `C:\dev\hanmadi-butler`). 한글 경로는 네이티브 라이브러리 로딩 문제가 생길 수 있습니다.
@@ -88,4 +89,5 @@ docs/           설계 문서, 평가 결과
 - [x] 시드 로더, 청킹, BM25·벡터·하이브리드 검색, 근거 없음 게이트([실험 기록](docs/eval/experiments.md))
 - [x] 에너지 도구, 예약 도메인(규칙·확정 트랜잭션), REST API
 - [x] 라우터, 템플릿 답변, NumberGuard, 채팅 UI(http://localhost:8090)
-- [ ] LLM 어댑터 3모드, 평가 러너, 데모 초기화, MCP 서버
+- [x] 평가 러너(`./gradlew eval`), 데모 초기화([최신 결과](docs/eval/results-latest.md))
+- [ ] LLM 어댑터 3모드(live·record·replay), MCP 서버

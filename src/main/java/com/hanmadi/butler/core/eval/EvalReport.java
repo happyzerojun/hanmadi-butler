@@ -1,0 +1,118 @@
+package com.hanmadi.butler.core.eval;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import com.hanmadi.butler.core.eval.EvalEnums.SearchMode;
+import com.hanmadi.butler.core.eval.EvalEnums.Split;
+import com.hanmadi.butler.core.eval.EvalRunner.Row;
+import com.hanmadi.butler.core.eval.EvalRunner.Summary;
+
+/** 평가 결과를 발표에 바로 붙일 수 있는 마크다운 표와 CSV로 쓴다(FR-10). */
+public final class EvalReport {
+
+    private EvalReport() {
+    }
+
+    public static String markdown(List<Summary> summaries, LocalDateTime at, String gitCommit, String gateProps) {
+        StringBuilder md = new StringBuilder();
+        md.append("# 한마디집사 평가 결과\n\n");
+        md.append("- 실행: ").append(at).append(" (데모 기준 시각), 커밋 ").append(gitCommit == null ? "-" : gitCommit)
+                .append('\n');
+        md.append("- 세트: 시험(TEST, eval_questions.md 20문항)은 측정만, 검증(DEV, dev_questions.md 12문항)으로만 조정\n");
+        md.append("- 답변: 템플릿(LLM 미사용). 임베딩: multilingual-e5-small int8. 게이트: ").append(gateProps).append('\n');
+        md.append("- 모든 단지·문서·수치는 가상 데이터\n\n");
+
+        for (Split split : Split.values()) {
+            List<Summary> ss = summaries.stream().filter(s -> s.config().split() == split).toList();
+            if (ss.isEmpty()) {
+                continue;
+            }
+            md.append("## ").append(split == Split.TEST ? "시험 세트(TEST)" : "검증 세트(DEV)").append("\n\n");
+            md.append("### 검색 방식 비교\n\n");
+            md.append("| 방식 | 동의어 | hit@1 | hit@3 | hit@5 | MRR | 근거 없음 정확도 | 답할지 말지 정확도 |\n");
+            md.append("|---|---|---|---|---|---|---|---|\n");
+            for (Summary s : ss) {
+                md.append("| ").append(modeKo(s.config().mode())).append(" | ")
+                        .append(s.config().mode() == SearchMode.VECTOR ? "-" : s.config().synonyms() ? "켬" : "끔")
+                        .append(" | ").append(frac(s.hit1(), s.docN())).append(" | ").append(frac(s.hit3(), s.docN()))
+                        .append(" | ").append(frac(s.hit5(), s.docN())).append(" | ")
+                        .append(String.format("%.3f", s.mrr())).append(" | ")
+                        .append(frac(s.notFoundCorrect(), s.notFoundN())).append(" | ")
+                        .append(frac(s.answerabilityCorrect(), s.answerabilityN())).append(" |\n");
+            }
+            Summary main = ss.stream().filter(s -> s.config().mode() == SearchMode.HYBRID && s.config().synonyms())
+                    .findFirst().orElse(ss.get(ss.size() - 1));
+            md.append("\n### 끝까지 실행(하이브리드, 동의어 켬)\n\n");
+            md.append("| 지표 | 값 |\n|---|---|\n");
+            md.append("| 라우팅 정확도 | ").append(frac(main.routeCorrect(), main.routeN())).append(" |\n");
+            md.append("| 인용률(답한 문서 문항 중 출처 문단 포함) | ").append(frac(main.citedOfAnswered(), main.answeredDocN()))
+                    .append(" |\n");
+            md.append("| 근거 없음 정확도 | ").append(frac(main.notFoundCorrect(), main.notFoundN())).append(" |\n");
+            md.append("| 도구와 다른 숫자를 말한 횟수 | **").append(main.numberMismatches()).append("** (목표 0) |\n");
+            md.append("| 응답 시간 p50 / p95 | ").append(main.p50Ms()).append("ms / ").append(main.p95Ms())
+                    .append("ms |\n\n");
+            md.append("### 문항별(하이브리드, 동의어 켬)\n\n");
+            md.append("| # | 질문 | 정답 | 상위 문서 | 순위 | 답함 | 라우팅 | 인용 | 숫자 |\n|---|---|---|---|---|---|---|---|---|\n");
+            for (Row r : main.rows()) {
+                md.append("| ").append(r.code()).append(" | ").append(r.question()).append(" | ").append(r.expected())
+                        .append(" | ").append(String.join(", ", r.topDocs())).append(" | ")
+                        .append(r.rank() == null ? "-" : r.rank()).append(" | ")
+                        .append("도구".equals(r.expected()) ? "- (도구 답변)"
+                                : r.correctAnswerability() ? (r.answered() ? "O 답함" : "O 못찾음")
+                                : (r.answered() ? "X 답함" : "X 못찾음"))
+                        .append(" | ").append(r.routeOk() ? "O " : "X ").append(r.route()).append(" | ")
+                        .append(r.cited() ? "O" : "-").append(" | ").append(r.numberMismatch() ? "X" : "O")
+                        .append(" |\n");
+            }
+            md.append('\n');
+        }
+        md.append("주의: 근거 없음 문항은 세트당 3개뿐인 작은 표본이다(추정 수치로 다룬다).\n");
+        return md.toString();
+    }
+
+    public static String csv(List<Summary> summaries) {
+        StringBuilder csv = new StringBuilder(
+                "split,mode,synonyms,code,question,expected,top_docs,rank,answered,answerability_ok,route,route_ok,cited,number_mismatch,latency_ms\n");
+        for (Summary s : summaries) {
+            for (Row r : s.rows()) {
+                csv.append(s.config().split()).append(',').append(s.config().mode()).append(',')
+                        .append(s.config().synonyms()).append(',').append(r.code()).append(",\"")
+                        .append(r.question().replace("\"", "\"\"")).append("\",").append(r.expected()).append(",\"")
+                        .append(String.join(" ", r.topDocs())).append("\",").append(r.rank() == null ? "" : r.rank())
+                        .append(',').append(r.answered()).append(',').append(r.correctAnswerability()).append(',')
+                        .append(r.route()).append(',').append(r.routeOk()).append(',').append(r.cited()).append(',')
+                        .append(r.numberMismatch()).append(',').append(r.latencyMs()).append('\n');
+            }
+        }
+        return csv.toString();
+    }
+
+    public static void write(Path dir, String markdown, String csv) {
+        try {
+            Files.createDirectories(dir);
+            Files.writeString(dir.resolve("summary.md"), markdown, StandardCharsets.UTF_8);
+            // 엑셀에서 한글이 깨지지 않게 BOM을 붙인다
+            Files.writeString(dir.resolve("results.csv"), "﻿" + csv, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String modeKo(SearchMode m) {
+        return switch (m) {
+            case BM25 -> "BM25";
+            case VECTOR -> "벡터";
+            case HYBRID -> "하이브리드(RRF)";
+        };
+    }
+
+    private static String frac(int a, int b) {
+        return b == 0 ? "-" : a + "/" + b;
+    }
+}

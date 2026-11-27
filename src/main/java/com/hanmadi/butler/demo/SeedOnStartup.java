@@ -2,6 +2,7 @@ package com.hanmadi.butler.demo;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import com.hanmadi.butler.common.SeedProperties;
@@ -10,6 +11,7 @@ import com.hanmadi.butler.domain.complex.ComplexRepository;
 
 /** 기동 시 시드 적재. 기본값 IF_EMPTY: 단지가 없을 때만 적재한다. */
 @Component
+@Order(10)
 public class SeedOnStartup implements ApplicationRunner {
 
     private final SeedProperties seed;

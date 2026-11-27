@@ -51,7 +51,7 @@ app:
       min-cosine: 0.80
       min-coverage: 0.5
       top-chunks: 3
-      scope: top_chunks    # E7: 범위 확대안(corpus/document/top_docs)은 장면 A 테스트를 깨서 기각. docs/eval/experiments.md
+      scope: line          # E8: 단지 문서의 한 줄 안에 핵심어가 함께 있는가(이전: top_chunks). docs/eval/experiments.md
       subtokens: false     # E7: 복합어 조각 인정(후보, 기본 끔)
   reservation:
     preview-ttl-minutes: 5   # 확인 카드 유효 시간

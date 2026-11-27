@@ -30,10 +30,11 @@ public class AnswerabilityGate {
     /**
      * scope: TOP_CHUNKS = 상위 문단에 핵심어가 있는가(E2, 초기안), CORPUS = 단지 문서 어디에라도 있는가(E7),
      * DOCUMENT = 단지 문서 하나 안에 핵심어가 함께 있는가(E7c, 포함률이 가장 높은 문서 기준),
-     * TOP_DOCS = 상위 문단이 속한 문서 하나 안에 함께 있는가(E7d, DOCUMENT를 검색 상위 문서로 좁힘).
+     * TOP_DOCS = 상위 문단이 속한 문서 하나 안에 함께 있는가(E7d, DOCUMENT를 검색 상위 문서로 좁힘),
+     * LINE = 단지 문서의 한 줄(문서 제목·섹션 포함) 안에 함께 있는가(E8).
      * subtokens: 복합어를 Nori로 쪼갠 2글자 이상 조각이 있어도 "있다"로 본다(E7).
      */
-    public enum Scope { TOP_CHUNKS, CORPUS, DOCUMENT, TOP_DOCS }
+    public enum Scope { TOP_CHUNKS, CORPUS, DOCUMENT, TOP_DOCS, LINE }
 
     @ConfigurationProperties(prefix = "app.search.gate")
     public record Props(double minCosine, double minCoverage, int topChunks, Scope scope, boolean subtokens) {
@@ -127,9 +128,10 @@ public class AnswerabilityGate {
                 .toLowerCase();
         List<String> terms = coreTerms(query);
         List<String> missing;
-        if (props.scope() == Scope.DOCUMENT || props.scope() == Scope.TOP_DOCS) {
+        if (props.scope() == Scope.DOCUMENT || props.scope() == Scope.TOP_DOCS || props.scope() == Scope.LINE) {
             missing = new ArrayList<>(terms);
             java.util.Collection<String> docs = props.scope() == Scope.DOCUMENT ? corpus.documents()
+                    : props.scope() == Scope.LINE ? corpus.lines()
                     : top.stream().map(ScoredChunk::docId).distinct().map(corpus::document).toList();
             for (String doc : docs) {
                 List<String> m = missingIn(terms, doc::contains);

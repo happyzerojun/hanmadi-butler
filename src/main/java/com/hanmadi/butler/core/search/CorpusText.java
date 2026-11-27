@@ -42,6 +42,12 @@ public class CorpusText implements ChunkIndexListener {
         return List.copyOf(byDoc.values());
     }
 
+    /** 모든 문단의 줄 단위 텍스트(소문자, 문서 제목·섹션 포함). LINE 범위 판정에 쓴다. */
+    public List<String> lines() {
+        return byDoc.values().stream().flatMap(d -> d.lines())
+                .filter(l -> !l.isBlank()).toList();
+    }
+
     /** 한 문서의 텍스트(소문자). 없으면 빈 문자열. */
     public String document(Long docId) {
         return byDoc.getOrDefault(docId, "");
@@ -53,7 +59,7 @@ public class CorpusText implements ChunkIndexListener {
 
     private static String join(List<IndexedChunk> chunks) {
         return chunks.stream()
-                .map(c -> c.docTitle() + " " + (c.section() == null ? "" : c.section()) + " " + c.text())
+                .flatMap(c -> c.text().lines().map(l -> c.docTitle() + " " + (c.section() == null ? "" : c.section()) + " " + l))
                 .collect(Collectors.joining("\n"))
                 .toLowerCase();
     }

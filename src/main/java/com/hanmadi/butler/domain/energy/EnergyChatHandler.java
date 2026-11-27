@@ -100,12 +100,15 @@ public class EnergyChatHandler implements DomainHandler {
         boolean higher = (r.vsPrevMonthPct() != null && r.vsPrevMonthPct() > 0)
                 || (r.vsPeerPct() != null && r.vsPeerPct() > 0);
         if (tips != null && higher) {
-            a.append("\n원인은 단정할 수 없지만, 에너지 절감 안내에 이런 내용이 있어요.");
-            for (String line : tips.getText().lines().toList()) {
-                a.append("\n• ").append(line.replaceFirst("^\\s*[-*]\\s*", "").strip());
-            }
+            // 원인은 단정하지 않는다(FR-05). 절감 안내 문서에서 질문과 가장 가까운 줄을 그대로 인용하고,
+            // 나머지 절감 방법은 아래 근거 카드로 보여 준다.
+            int line = highlighter.bestLine(question, tips.getText());
+            String quote = tips.getText().lines().toList().get(Math.max(line, 0))
+                    .replaceFirst("^\\s*[-*]\\s*", "").strip();
+            a.append("\n원인은 단정할 수 없지만, 에너지 절감 안내에 이런 내용이 있어요.\n“").append(quote)
+                    .append("”\n절감 방법은 아래 근거에서 확인해 주세요.");
             citations.add(new Citation(tips.getDoc().getDocNo(), tips.getDoc().getTitle(), tips.getSection(),
-                    tips.getText(), highlighter.bestLine(question, tips.getText()), 1.0));
+                    tips.getText(), line, 1.0));
         }
 
         Map<String, Object> chart = new LinkedHashMap<>();

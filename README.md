@@ -87,5 +87,5 @@ docs/           설계 문서, 평가 결과
 - [x] 스켈레톤, Docker Compose, Flyway V1 스키마, JPA 엔티티, 스키마·시드 정합성 테스트
 - [x] 시드 로더, 청킹, BM25·벡터·하이브리드 검색, 근거 없음 게이트([실험 기록](docs/eval/experiments.md))
 - [x] 에너지 도구, 예약 도메인(규칙·확정 트랜잭션), REST API
-- [ ] 라우터, 템플릿 답변, NumberGuard, 채팅 UI
+- [x] 라우터, 템플릿 답변, NumberGuard, 채팅 UI(http://localhost:8090)
 - [ ] LLM 어댑터 3모드, 평가 러너, 데모 초기화, MCP 서버

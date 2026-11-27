@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한마디집사 · 가상 단지 데모</title>
+<style>
+  :root {
+    --navy: #14233c;
+    --navy-2: #1e3354;
+    --green: #2f6b55;
+    --green-2: #3f8a6e;
+    --green-soft: #e6f1ec;
+    --sand: #f4f1ea;
+    --paper: #ffffff;
+    --ink: #1b2430;
+    --ink-2: #5a6574;
+    --line: #dfe3e8;
+    --hl: #fff1a8;
+    --warn: #b4442f;
+    --warn-soft: #fbece8;
+    --radius: 14px;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sand); color: var(--ink); }
+  button { font: inherit; cursor: pointer; }
+
+  /* 상단 바 */
+  .topbar { display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: var(--navy); color: #fff; }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
+  .brand small { font-weight: 500; opacity: .75; margin-left: 8px; font-size: 13px; }
+  .badge { background: #f5c451; color: #2a2100; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+  .clock { font-size: 13px; opacity: .85; }
+  .topbar .spacer { flex: 1; }
+  .ghost { background: transparent; border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 8px; padding: 6px 12px; font-size: 13px; }
+  .ghost:hover { background: rgba(255,255,255,.1); }
+
+  .stage { display: grid; grid-template-columns: 420px 1fr; gap: 28px; padding: 24px; max-width: 1360px; margin: 0 auto; }
+
+  /* 휴대폰 */
+  .phone { background: #0d1626; border-radius: 40px; padding: 14px; box-shadow: 0 20px 50px rgba(20,35,60,.25); height: 820px; }
+  .screen { background: var(--paper); border-radius: 28px; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+  .app-head { background: var(--green); color: #fff; padding: 16px 18px 12px; }
+  .app-head .t { font-weight: 800; font-size: 17px; }
+  .app-head .s { font-size: 12px; opacity: .85; margin-top: 2px; }
+  .virtual { display: inline-block; margin-top: 6px; background: rgba(255,255,255,.18); border-radius: 6px; padding: 2px 8px; font-size: 11px; }
+  .chat { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #f7f8f6; }
+  .msg { max-width: 88%; padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: keep-all; }
+  .me { align-self: flex-end; background: var(--navy-2); color: #fff; border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .bot.notfound { background: var(--warn-soft); border-color: #efc2b8; color: #6a2416; font-weight: 700; font-size: 15px; }
+  .bot.typing { color: var(--ink-2); font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); background: #fff; }
+  .chip { border: 1px solid var(--green-2); color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 5px 10px; font-size: 12px; }
+  .composer { display: flex; gap: 8px; padding: 10px 12px 14px; background: #fff; }
+  .composer input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; font: inherit; font-size: 14px; }
+  .composer button { background: var(--green); color: #fff; border: 0; border-radius: 999px; padding: 0 16px; font-weight: 700; }
+
+  /* 근거 */
+  .evidence { align-self: flex-start; max-width: 92%; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; }
+  .evidence .src { font-weight: 700; color: var(--green); margin-bottom: 4px; }
+  .evidence .line { padding: 1px 3px; border-radius: 3px; }
+  .evidence .line.on { background: var(--hl); font-weight: 600; }
+  .more { margin-top: 6px; font-size: 12px; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; }
+  .others { display: none; margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; color: var(--ink-2); }
+  .others.open { display: block; }
+  .others div { margin-bottom: 6px; }
+
+  /* 카드 */
+  .card { align-self: flex-start; width: 92%; background: #fff; border: 2px solid var(--green); border-radius: var(--radius); padding: 12px; font-size: 14px; }
+  .card h4 { margin: 0 0 8px; font-size: 13px; color: var(--green); }
+  .card .row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #edf0ea; }
+  .card .row span:first-child { color: var(--ink-2); }
+  .card .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn { flex: 1; border-radius: 10px; padding: 9px; font-weight: 700; border: 0; }
+  .btn.ok { background: var(--green); color: #fff; }
+  .btn.no { background: #eef0f3; color: var(--ink); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .card.done { border-color: var(--navy-2); }
+  .card .result { margin-top: 8px; font-weight: 800; color: var(--navy-2); }
+
+  /* 그래프 */
+  .chart { align-self: flex-start; width: 92%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; }
+  .chart .cap { font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+  .footer-note { align-self: flex-start; font-size: 11.5px; color: var(--ink-2); background: #eef3f0; border-radius: 6px; padding: 4px 8px; }
+
+  /* AI가 한 일 */
+  .panel { background: #fff; border-radius: var(--radius); border: 1px solid var(--line); height: 820px; display: flex; flex-direction: column; }
+  .panel header { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 10px; }
+  .panel header b { font-size: 18px; color: var(--navy); }
+  .panel header span { color: var(--ink-2); font-size: 13px; }
+  .trace { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .turn { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .turn .q { font-weight: 700; margin-bottom: 8px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tag { font-size: 12px; border-radius: 6px; padding: 2px 8px; background: #eef1f5; color: var(--navy-2); }
+  .tag.route { background: var(--navy); color: #fff; }
+  .tag.good { background: var(--green-soft); color: var(--green); }
+  .tag.bad { background: var(--warn-soft); color: var(--warn); }
+  .step { font-size: 13px; margin: 6px 0; }
+  .step .name { font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--green); }
+  pre { margin: 4px 0 0; background: #f6f8fa; border-radius: 8px; padding: 8px 10px; font-size: 11.5px; overflow-x: auto; max-height: 180px; }
+  .empty { color: var(--ink-2); font-size: 14px; }
+
+  /* 관리자 */
+  .drawer { position: fixed; top: 0; right: -480px; width: 460px; height: 100vh; background: #fff; box-shadow: -10px 0 30px rgba(0,0,0,.15); transition: right .25s; z-index: 10; display: flex; flex-direction: column; }
+  .drawer.open { right: 0; }
+  .drawer header { background: var(--navy); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .drawer .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  .drawer label { font-size: 13px; color: var(--ink-2); }
+  .drawer input, .drawer textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+  .drawer textarea { height: 220px; resize: vertical; }
+  .upload-result { background: var(--green-soft); color: var(--green); border-radius: 8px; padding: 10px; font-weight: 700; display: none; }
+  .doclist { font-size: 12.5px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">한마디집사<small>AI 아파트 생활 비서</small></div>
+  <span class="badge">가상 단지 · 가상 데이터 · 컨셉 시안</span>
+  <span class="clock" id="clock">데모 기준 시각 확인 중…</span>
+  <div class="spacer"></div>
+  <button class="ghost" id="openAdmin">관리자 · 공지 올리기</button>
+  <button class="ghost" id="reset">데모 초기화</button>
+</div>
+
+<div class="stage">
+  <div class="phone">
+    <div class="screen">
+      <div class="app-head">
+        <div class="t">한울마을 101동 1203호</div>
+        <div class="s">무엇이든 한마디로 물어보세요</div>
+        <span class="virtual">가상 단지 · 실제 단지와 무관</span>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="chips" id="chips"></div>
+      <form class="composer" id="form">
+        <input id="input" autocomplete="off" placeholder="예: 비닐은 무슨 요일에 버려?">
+        <button type="submit">보내기</button>
+      </form>
+    </div>
+  </div>
+
+  <section class="panel">
+    <header><b>AI가 한 일</b><span>어떤 도구를 어떤 값으로 불렀고, 왜 그렇게 답했는지</span></header>
+    <div class="trace" id="trace"><div class="empty">질문을 보내면 라우팅, 도구 호출, 근거 판정, 숫자 검사가 여기에 순서대로 보여요.</div></div>
+  </section>
+</div>
+
+<aside class="drawer" id="drawer">
+  <header><b>관리자 · 공지 올리기</b><button class="ghost" id="closeAdmin">닫기</button></header>
+  <div class="body">
+    <button class="btn no" id="loadDemo">시연용 공지 불러오기(지하주차장 도장 공사)</button>
+    <label>제목</label><input id="nTitle">
+    <label>본문(마크다운)</label><textarea id="nBody"></textarea>
+    <button class="btn ok" id="upload">공지 올리기 → 바로 검색에 반영</button>
+    <div class="upload-result" id="uploadResult"></div>
+    <div class="doclist" id="docList"></div>
+  </div>
+</aside>
+
+<script>
+const EXAMPLES = [
+  "다음 주에 엘리베이터 점검 있어?",
+  "이번 달 전기 왜 많이 나왔어?",
+  "토요일 오후 2시에 독서실 3시간 잡아줘",
+];
+const ROUTE_KO = { DOCS: "문서 질의", ENERGY: "에너지 조회", RESERVATION: "시설 예약", OUT_OF_SCOPE: "범위 밖" };
+let sessionId = null;
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const scroll = () => { const c = $("chat"); c.scrollTop = c.scrollHeight; };
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { headers: { "Content-Type": "application/json", "X-Household-Id": "1" }, ...opts });
+  const body = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, body };
+}
+
+function renderChips() {
+  const box = $("chips"); box.innerHTML = "";
+  EXAMPLES.forEach(q => { const b = el("button", "chip", q); b.type = "button"; b.onclick = () => send(q); box.appendChild(b); });
+}
+
+async function loadClock() {
+  const { body } = await api("/api/demo/clock");
+  if (body.now) {
+    const d = new Date(body.now);
+    const days = ["일", "월", "화", "수", "목", "금", "토"];
+    $("clock").textContent = `데모 기준 시각 ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}(${days[d.getDay()]}) ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  }
+}
+
+async function send(text) {
+  text = (text || "").trim();
+  if (!text) return;
+  $("input").value = "";
+  $("chat").appendChild(el("div", "msg me", text));
+  const typing = el("div", "msg bot typing", "찾아보는 중…");
+  $("chat").appendChild(typing); scroll();
+  const { ok, body } = await api("/api/chat", { method: "POST", body: JSON.stringify({ sessionId, message: text }) });
+  typing.remove();
+  if (!ok) { $("chat").appendChild(el("div", "msg bot notfound", body.message || "오류가 났어요.")); scroll(); return; }
+  sessionId = body.sessionId;
+  renderReply(body);
+  renderTrace(text, body);
+}
+
+function renderReply(r) {
+  const chat = $("chat");
+  chat.appendChild(el("div", "msg bot" + (r.notFound ? " notfound" : ""), r.answer));
+  if (r.citations && r.citations.length && r.route === "DOCS") chat.appendChild(evidence(r.citations));
+  if (r.chart) chat.appendChild(chart(r.chart));
+  if (r.citations && r.citations.length && r.route === "ENERGY") chat.appendChild(evidence(r.citations));
+  if (r.card && r.card.kind === "confirm") chat.appendChild(confirmCard(r.card.card));
+  if (r.card && r.card.kind === "alternative") chat.appendChild(alternativeCard(r.card));
+  if (r.footer) chat.appendChild(el("div", "footer-note", r.footer));
+  scroll();
+}
+
+function evidence(cits) {
+  const box = el("div", "evidence");
+  const top = cits[0];
+  box.appendChild(el("div", "src", `근거 · ${top.docTitle}${top.section ? " · " + top.section : ""}`));
+  top.text.split("\n").forEach((line, i) => box.appendChild(el("div", "line" + (i === top.highlightLine ? " on" : ""), line)));
+  if (cits.length > 1) {
+    const more = el("button", "more", `다른 근거 보기 (${cits.length - 1})`); more.type = "button";
+    const others = el("div", "others");
+    cits.slice(1).forEach(c => others.appendChild(el("div", null, `${c.docTitle}${c.section ? " · " + c.section : ""}  (점수 ${c.score.toFixed(4)})\n${c.text.split("\n")[0]}`)));
+    more.onclick = () => others.classList.toggle("open");
+    box.appendChild(more); box.appendChild(others);
+  }
+  return box;
+}
+
+function chart(c) {
+  const wrap = el("div", "chart");
+  wrap.appendChild(el("div", "cap", `최근 ${c.series.length}개월 사용량 (${c.unit}) · 회색 선 = 같은 평형대 평균`));
+  const W = 340, H = 150, pad = 18, n = c.series.length;
+  const max = Math.max(...c.series.map(p => Math.max(Number(p.value), Number(p.peerValue || 0)))) * 1.15;
+  const bw = (W - pad * 2) / n;
+  const y = v => H - pad - (Number(v) / max) * (H - pad * 2);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="월별 사용량 막대그래프">`;
+  c.series.forEach((p, i) => {
+    const x = pad + i * bw + 3, on = p.month === c.highlightMonth;
+    svg += `<rect x="${x}" y="${y(p.value)}" width="${bw - 6}" height="${H - pad - y(p.value)}" rx="3" fill="${on ? "#2f6b55" : "#b9d3c7"}"/>`;
+    if (on) svg += `<text x="${x + (bw - 6) / 2}" y="${y(p.value) - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#14233c">${p.value}</text>`;
+    svg += `<text x="${x + (bw - 6) / 2}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#5a6574">${Number(p.month.slice(5))}월</text>`;
+  });
+  const pts = c.series.filter(p => p.peerValue != null).map((p, i) => `${pad + c.series.indexOf(p) * bw + bw / 2},${y(p.peerValue)}`).join(" ");
+  svg += `<polyline points="${pts}" fill="none" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="4 3"/></svg>`;
+  wrap.insertAdjacentHTML("beforeend", svg);
+  return wrap;
+}
+
+function rows(card, data) {
+  data.forEach(([k, v]) => { const r = el("div", "row"); r.appendChild(el("span", null, k)); r.appendChild(el("span", null, v)); card.appendChild(r); });
+}
+
+const dayKo = (iso) => { const d = new Date(iso + "T00:00:00"); return `${d.getMonth() + 1}월 ${d.getDate()}일(${"일월화수목금토"[d.getDay()]})`; };
+const hm = (t) => t.slice(0, 5);
+
+function confirmCard(c) {
+  const card = el("div", "card");
+  card.appendChild(el("h4", null, "예약 확인 카드 · 승인 전에는 확정되지 않아요"));
+  rows(card, [["시설", c.facility], ["날짜", dayKo(c.date)], ["시간", `${hm(c.start)} ~ ${hm(c.end)}`], ["길이", `${c.hours}시간`], ["좌석", c.seatNote]]);
+  const actions = el("div", "actions");
+  const ok = el("button", "btn ok", "승인"); const no = el("button", "btn no", "취소");
+  actions.append(ok, no); card.appendChild(actions);
+  ok.onclick = async () => {
+    ok.disabled = no.disabled = true;
+    const { ok: good, body } = await api(`/api/reservations/${c.reservationId}/confirm`, { method: "POST" });
+    card.appendChild(el("div", "result", good ? `예약 확정 · ${body.seatNote}` : (body.message || "확정하지 못했어요.")));
+    if (good) card.classList.add("done");
+    traceAction(`사용자가 승인 버튼을 눌렀어요 → POST /api/reservations/${c.reservationId}/confirm`, body, good);
+    scroll();
+  };
+  no.onclick = async () => {
+    ok.disabled = no.disabled = true;
+    const { body } = await api(`/api/reservations/${c.reservationId}/cancel`, { method: "POST" });
+    card.appendChild(el("div", "result", "예약 요청을 취소했어요."));
+    traceAction(`사용자가 취소 버튼을 눌렀어요 → POST /api/reservations/${c.reservationId}/cancel`, body, true);
+    scroll();
+  };
+  return card;
+}
+
+function alternativeCard(v) {
+  const a = v.alternatives[0];
+  const card = el("div", "card");
+  card.appendChild(el("h4", null, "이렇게 바꾸면 예약할 수 있어요"));
+  rows(card, [["시설", v.facility], ["날짜", dayKo(a.date)], ["시간", `${hm(a.start)} ~ ${hm(a.end)}`], ["길이", `${a.hours}시간`]]);
+  const actions = el("div", "actions");
+  const ok = el("button", "btn ok", `${a.hours}시간으로 예약`); const no = el("button", "btn no", "그만두기");
+  actions.append(ok, no); card.appendChild(actions);
+  ok.onclick = async () => {
+    ok.disabled = no.disabled = true;
+    const p = await api("/api/reservations/preview", { method: "POST", body: JSON.stringify({ facility: v.facility, date: a.date, start: hm(a.start), hours: a.hours }) });
+    if (!p.ok) { card.appendChild(el("div", "result", p.body.message)); return; }
+    const c = await api(`/api/reservations/${p.body.reservationId}/confirm`, { method: "POST" });
+    card.appendChild(el("div", "result", c.ok ? `예약 확정 · ${c.body.seatNote}` : (c.body.message || "확정하지 못했어요.")));
+    if (c.ok) card.classList.add("done");
+    traceAction("사용자가 대안 예약 버튼을 눌렀어요 → 미리보기 후 승인", c.body, c.ok);
+    scroll();
+  };
+  no.onclick = () => { ok.disabled = no.disabled = true; card.appendChild(el("div", "result", "예약하지 않았어요.")); };
+  return card;
+}
+
+function pretty(o) { return JSON.stringify(o, null, 2); }
+
+function renderTrace(q, r) {
+  const trace = $("trace"); trace.querySelector(".empty")?.remove();
+  const t = el("div", "turn");
+  t.appendChild(el("div", "q", "Q. " + q));
+  const tags = el("div", "tags");
+  tags.appendChild(el("span", "tag route", "라우팅: " + (ROUTE_KO[r.route] || r.route)));
+  tags.appendChild(el("span", "tag", "답변: " + (r.answerSource === "LLM" ? "LLM 문장" : "템플릿(키 없이 동작)")));
+  tags.appendChild(el("span", "tag " + (r.numberCheck.passed ? "good" : "bad"), r.numberCheck.passed ? "숫자 검사 통과" : "숫자 불일치: " + r.numberCheck.mismatches.join(", ")));
+  if (r.notFound) tags.appendChild(el("span", "tag bad", "근거 없음 → 답하지 않음"));
+  tags.appendChild(el("span", "tag", `${r.elapsedMs}ms`));
+  t.appendChild(tags);
+  r.toolCalls.forEach((tc, i) => {
+    const s = el("div", "step");
+    s.innerHTML = `${i + 1}. 도구 <span class="name">${tc.name}</span> (${tc.latencyMs}ms)`;
+    const pre = el("pre", null, "인자 " + pretty(tc.args) + "\n결과 " + pretty(tc.result));
+    s.appendChild(pre); t.appendChild(s);
+  });
+  if (r.gate) {
+    const g = r.gate;
+    const s = el("div", "step");
+    s.innerHTML = `근거 판정: <b>${g.answerable ? "답함" : "찾지 못함"}</b> · 의미 유사도 ${Number(g.topCosine).toFixed(3)} · 핵심어 [${(g.coreTerms || []).join(", ")}] 포함률 ${Math.round(g.coverage * 100)}%`;
+    if (!g.answerable) s.appendChild(el("div", null, "이유: " + g.reason));
+    t.appendChild(s);
+  }
+  trace.prepend(t);
+}
+
+function traceAction(text, body, good) {
+  const t = el("div", "turn");
+  t.appendChild(el("div", "q", text));
+  t.appendChild(el("span", "tag " + (good ? "good" : "bad"), good ? "사람이 승인한 실행" : "실행 거절"));
+  t.appendChild(el("pre", null, pretty(body)));
+  $("trace").prepend(t);
+}
+
+async function loadDocs() {
+  const { body } = await api("/api/docs");
+  $("docList").textContent = "현재 문서: " + body.map(d => `${d.docNo} ${d.title}`).join(" / ");
+}
+
+$("form").onsubmit = (e) => { e.preventDefault(); send($("input").value); };
+$("openAdmin").onclick = () => { $("drawer").classList.add("open"); loadDocs(); };
+$("closeAdmin").onclick = () => $("drawer").classList.remove("open");
+$("loadDemo").onclick = async () => { const { body } = await api("/api/docs/demo-notice"); $("nTitle").value = body.title; $("nBody").value = body.body; };
+$("upload").onclick = async () => {
+  const title = $("nTitle").value.trim(), body = $("nBody").value;
+  if (!title || !body.trim()) return;
+  const r = await api("/api/docs", { method: "POST", body: JSON.stringify({ title, docType: "NOTICE", body }) });
+  const box = $("uploadResult"); box.style.display = "block";
+  box.textContent = r.ok ? `공지 ${r.body.docNo}번 등록 · 청크 ${r.body.chunksAdded}개 색인 · ${(r.body.elapsedMs / 1000).toFixed(1)}초 → 바로 질문해 보세요` : (r.body.message || "실패");
+  traceAction("관리자가 공지를 올렸어요 → POST /api/docs (증분 색인)", r.body, r.ok);
+  loadDocs();
+};
+$("reset").onclick = async () => {
+  if (!confirm("예약·대화 기록을 지우고 시드 상태로 되돌릴까요?")) return;
+  await api("/api/demo/reset", { method: "POST" });
+  location.reload();
+};
+
+renderChips();
+loadClock();
+</script>
+</body>
+</html>

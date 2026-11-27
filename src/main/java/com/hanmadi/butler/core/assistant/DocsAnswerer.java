@@ -79,7 +79,7 @@ public class DocsAnswerer {
                 : top.text().lines().findFirst().orElse("");
         quote = quote.replaceFirst("^\\s*[-*]\\s*", "").strip();
         String where = top.docTitle() + (top.section() == null ? "" : " · " + top.section());
-        String answer = "단지 문서에서 찾았어요. [" + where + "]\n\"" + quote + "\"";
+        String answer = "단지 문서에서 찾았어요.\n“" + quote + "”\n— " + where;
         List<String> evidence = new ArrayList<>();
         evidence.add(question);
         s.citations().forEach(c -> evidence.add(c.docTitle() + " " + c.section() + " " + c.text()));

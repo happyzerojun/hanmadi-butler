@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한마디집사 · 가상 단지 데모</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232f6b55'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='white'>집</text></svg>">
 <style>
   :root {
     --navy: #14233c;
@@ -41,7 +42,8 @@
   /* 휴대폰 */
   .phone { background: #0d1626; border-radius: 40px; padding: 14px; box-shadow: 0 20px 50px rgba(20,35,60,.25); height: 820px; }
   .screen { background: var(--paper); border-radius: 28px; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
-  .app-head { background: var(--green); color: #fff; padding: 16px 18px 12px; }
+  .statusbar { background: var(--green); color: #fff; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; padding: 8px 20px 0; }
+  .app-head { background: var(--green); color: #fff; padding: 10px 18px 12px; }
   .app-head .t { font-weight: 800; font-size: 17px; }
   .app-head .s { font-size: 12px; opacity: .85; margin-top: 2px; }
   .virtual { display: inline-block; margin-top: 6px; background: rgba(255,255,255,.18); border-radius: 6px; padding: 2px 8px; font-size: 11px; }
@@ -128,7 +130,11 @@
   .tag.good { background: var(--green-soft); color: var(--green); }
   .tag.bad { background: var(--warn-soft); color: var(--warn); }
   .step { font-size: 13px; margin: 6px 0; }
-  .step .name { font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--green); }
+  .step .name { font-weight: 700; color: var(--green); }
+  .step .code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--ink-2); }
+  .step .sum { margin-top: 2px; }
+  details.raw { margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+  details.raw summary { cursor: pointer; }
   pre { margin: 4px 0 0; background: #f6f8fa; border-radius: 8px; padding: 8px 10px; font-size: 11.5px; overflow-x: auto; max-height: 180px; }
   .empty { color: var(--ink-2); font-size: 14px; }
 
@@ -199,6 +205,7 @@
 <div class="stage">
   <div class="phone">
     <div class="screen">
+      <div class="statusbar" aria-hidden="true"><span id="sbTime">10:00</span><span>LTE ▂▄▆ 🔋</span></div>
       <div class="app-head">
         <div class="t">한울마을 101동 1203호</div>
         <div class="s">무엇이든 한마디로 물어보세요</div>
@@ -216,7 +223,7 @@
 
   <section class="panel">
     <header><b>AI가 한 일</b><span>어떤 도구를 어떤 값으로 불렀고, 왜 그렇게 답했는지</span></header>
-    <div class="trace" id="trace"><div class="empty">질문을 보내면 라우팅, 도구 호출, 근거 판정, 숫자 검사가 여기에 순서대로 보여요.</div></div>
+    <div class="trace" id="trace"><div class="empty">질문을 보내면 질문 종류, 사용한 도구, 근거 확인, 숫자 검사가 여기에 순서대로 보여요.</div></div>
   </section>
 </div>
 
@@ -249,9 +256,22 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const scroll = () => { const c = $("chat"); c.scrollTop = c.scrollHeight; };
 
 async function api(path, opts = {}) {
-  const res = await fetch(path, { headers: { "Content-Type": "application/json", "X-Household-Id": "1" }, ...opts });
+  let res;
+  try {
+    res = await fetch(path, { headers: { "Content-Type": "application/json", "X-Household-Id": "1" }, ...opts });
+  } catch (e) {
+    return { ok: false, status: 0, body: { message: "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." } };
+  }
   const body = await res.json().catch(() => ({}));
+  if (!res.ok && !body.message) {
+    body.message = res.status >= 500 ? "일시적인 오류로 답하지 못했어요. 잠시 후 다시 물어봐 주세요." : "요청을 처리하지 못했어요.";
+  }
   return { ok: res.ok, status: res.status, body };
+}
+
+/** 첫 화면 인사(빈 상태). 영상 모드에서는 추천 질문 칩이 숨겨지므로 무엇을 묻는 앱인지 여기서 보여 준다. */
+function greet() {
+  $("chat").appendChild(el("div", "msg bot", "안녕하세요, 한울마을 생활 비서예요.\n공지·규약, 우리 집 에너지 사용량, 독서실 예약, 하자 AS 접수를 한마디로 물어보세요."));
 }
 
 function renderChips() {
@@ -264,6 +284,7 @@ async function loadClock() {
   if (body.now) {
     const d = new Date(body.now);
     const days = ["일", "월", "화", "수", "목", "금", "토"];
+    $("sbTime").textContent = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
     $("clock").textContent = `데모 기준 시각 ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}(${days[d.getDay()]}) ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
   }
 }
@@ -277,7 +298,7 @@ async function send(text) {
   $("chat").appendChild(typing); scroll();
   const { ok, body } = await api("/api/chat", { method: "POST", body: JSON.stringify({ sessionId, message: text }) });
   typing.remove();
-  if (!ok) { $("chat").appendChild(el("div", "msg bot notfound", body.message || "오류가 났어요.")); scroll(); return; }
+  if (!ok) { $("chat").appendChild(el("div", "msg bot notfound", body.message || "일시적인 오류로 답하지 못했어요. 잠시 후 다시 물어봐 주세요.")); scroll(); return; }
   sessionId = body.sessionId;
   await showSteps(body);
   await renderReply(body);
@@ -311,8 +332,9 @@ async function renderReply(r) {
   await typeInto(bubble, r.answer);
   const matches = (r.numberCheck && r.numberCheck.matches) || [];
   if (matches.length && !r.notFound) {
-    decorateNumbers(bubble, r.answer, matches);
-    chat.appendChild(numberSummary(matches));
+    // 출처 꼬리표는 숫자가 주인공인 에너지 답에만. 문서·예약·AS 답은 밑줄만 긋고 요약 줄을 눌러 출처를 본다
+    decorateNumbers(bubble, r.answer, matches, r.route === "ENERGY");
+    chat.appendChild(numberSummary(matches, r.route === "ENERGY"));
   }
   if (r.citations && r.citations.length && r.route === "DOCS") chat.appendChild(evidence(r.citations));
   if (r.chart) chat.appendChild(chart(r.chart));
@@ -342,14 +364,14 @@ const isVideo = () => document.body.classList.contains("video");
 const isDateToken = (m) => (!m.kind || m.kind === "숫자") && /\d(년|월|일)$/.test(m.token);
 
 /** 답 속 숫자에 밑줄과 출처 꼬리표를 단다. 검사 결과(matches)는 답에 나온 순서와 같다. */
-function decorateNumbers(node, text, matches) {
+function decorateNumbers(node, text, matches, withTags = true) {
   let html = "", from = 0;
   for (const m of matches) {
     const i = text.indexOf(m.token, from);
     if (i < 0) continue;
     html += esc(text.slice(from, i));
     // 날짜(년·월·일)는 밑줄만, 값(사용량·%·시간 등)과 요일·시설에는 출처 꼬리표까지 단다(화면이 붐비지 않게)
-    const tag = isDateToken(m) && m.ok ? "" : `<span class="ntag">${m.ok ? "✓" : "✗"} ${esc(shortSource(m.sourceLabel))}</span>`;
+    const tag = (isDateToken(m) || !withTags) && m.ok ? "" : `<span class="ntag">${m.ok ? "✓" : "✗"} ${esc(shortSource(m.sourceLabel))}</span>`;
     html += `<span class="num${m.ok ? "" : " bad"}" title="${esc(m.sourceLabel || "근거에 없는 값")}">${esc(m.token)}${tag}</span>`;
     from = i + m.token.length;
   }
@@ -357,9 +379,10 @@ function decorateNumbers(node, text, matches) {
 }
 
 /** 답 아래 "숫자 검사 3/3 일치 ✓" 줄. 영상 모드는 펼친 채로, 일반 모드는 눌러서 펼친다. */
-function numberSummary(matches) {
+function numberSummary(matches, openInVideo = true) {
   const ok = matches.filter(m => m.ok).length, all = matches.length, pass = ok === all;
-  const box = el("div", "numcheck" + (pass ? "" : " bad") + (isVideo() ? " open" : ""));
+  // 영상 모드에서 펼치는 것은 숫자가 주인공인 장면(에너지·시험)만. 문서·예약 답은 한 줄 요약으로 둔다(화면이 빽빽해지지 않게)
+  const box = el("div", "numcheck" + (pass ? "" : " bad") + (isVideo() && openInVideo ? " open" : ""));
   const what = matches.some(m => m.kind && m.kind !== "숫자") ? "숫자·사실 검사" : "숫자 검사";
   const sum = el("button", "sum", `${what} ${ok}/${all} 일치 ${pass ? "✓" : "✗"}`); sum.type = "button";
   sum.onclick = () => box.classList.toggle("open");
@@ -449,16 +472,16 @@ function confirmCard(c) {
   ok.onclick = async () => {
     ok.disabled = no.disabled = true;
     const { ok: good, body } = await api(`/api/reservations/${c.reservationId}/confirm`, { method: "POST" });
-    card.appendChild(el("div", "result", good ? `예약 확정 · ${body.seatNote}` : (body.message || "확정하지 못했어요.")));
+    card.appendChild(el("div", "result", good ? `✓ 예약 확정 · ${body.seatNote}` : `✗ ${body.message || "확정하지 못했어요."}`));
     if (good) card.classList.add("done");
-    traceAction(`사용자가 승인 버튼을 눌렀어요 → POST /api/reservations/${c.reservationId}/confirm`, body, good);
+    traceAction("입주민이 [승인]을 눌렀어요 → 예약 확정", body, good, good ? `${c.facility} ${dayKo(c.date)} ${hm(c.start)}~${hm(c.end)} · ${body.seatNote}` : body.message);
     scroll();
   };
   no.onclick = async () => {
     ok.disabled = no.disabled = true;
     const { body } = await api(`/api/reservations/${c.reservationId}/cancel`, { method: "POST" });
     card.appendChild(el("div", "result", "예약 요청을 취소했어요."));
-    traceAction(`사용자가 취소 버튼을 눌렀어요 → POST /api/reservations/${c.reservationId}/cancel`, body, true);
+    traceAction("입주민이 [취소]를 눌렀어요 → 예약 요청 취소", body, true);
     scroll();
   };
   return card;
@@ -477,9 +500,9 @@ function alternativeCard(v) {
     const p = await api("/api/reservations/preview", { method: "POST", body: JSON.stringify({ facility: v.facility, date: a.date, start: hm(a.start), hours: a.hours }) });
     if (!p.ok) { card.appendChild(el("div", "result", p.body.message)); return; }
     const c = await api(`/api/reservations/${p.body.reservationId}/confirm`, { method: "POST" });
-    card.appendChild(el("div", "result", c.ok ? `예약 확정 · ${c.body.seatNote}` : (c.body.message || "확정하지 못했어요.")));
+    card.appendChild(el("div", "result", c.ok ? `✓ 예약 확정 · ${c.body.seatNote}` : `✗ ${c.body.message || "확정하지 못했어요."}`));
     if (c.ok) card.classList.add("done");
-    traceAction("사용자가 대안 예약 버튼을 눌렀어요 → 미리보기 후 승인", c.body, c.ok);
+    traceAction(`입주민이 [${a.hours}시간으로 예약]을 눌렀어요 → 규칙 다시 확인 후 확정`, c.body, c.ok, c.ok ? `${v.facility} ${dayKo(a.date)} ${hm(a.start)}~${hm(a.end)} · ${c.body.seatNote}` : c.body.message);
     scroll();
   };
   no.onclick = () => { ok.disabled = no.disabled = true; card.appendChild(el("div", "result", "예약하지 않았어요.")); };
@@ -500,16 +523,16 @@ function defectCard(c) {
   ok.onclick = async () => {
     ok.disabled = no.disabled = true;
     const { ok: good, body } = await api(`/api/defects/${c.reportId}/confirm`, { method: "POST" });
-    card.appendChild(el("div", "result", good ? `접수 완료 · 접수번호 ${body.receiptNo}` : (body.message || "접수하지 못했어요.")));
+    card.appendChild(el("div", "result", good ? `✓ 접수 완료 · 접수번호 ${body.receiptNo}` : `✗ ${body.message || "접수하지 못했어요."}`));
     if (good) card.classList.add("done");
-    traceAction(`사용자가 접수 버튼을 눌렀어요 → POST /api/defects/${c.reportId}/confirm`, body, good);
+    traceAction("입주민이 [접수]를 눌렀어요 → AS 접수 확정", body, good, good ? `접수번호 ${body.receiptNo} · 연락 기한 ${dayKo(c.contactBy)}` : body.message);
     scroll();
   };
   no.onclick = async () => {
     ok.disabled = no.disabled = true;
     const { body } = await api(`/api/defects/${c.reportId}/cancel`, { method: "POST" });
     card.appendChild(el("div", "result", "접수 요청을 취소했어요."));
-    traceAction(`사용자가 취소 버튼을 눌렀어요 → POST /api/defects/${c.reportId}/cancel`, body, true);
+    traceAction("입주민이 [취소]를 눌렀어요 → AS 접수 요청 취소", body, true);
     scroll();
   };
   return card;
@@ -522,36 +545,67 @@ function renderTrace(q, r) {
   const t = el("div", "turn");
   t.appendChild(el("div", "q", "Q. " + q));
   const tags = el("div", "tags");
-  tags.appendChild(el("span", "tag route", "라우팅: " + (ROUTE_KO[r.route] || r.route)));
-  tags.appendChild(el("span", "tag", "답변: " + (r.answerSource === "LLM" ? "LLM 문장" : "템플릿(키 없이 동작)")));
-  if (r.llmNote) tags.appendChild(el("span", "tag", r.llmNote));
+  tags.appendChild(el("span", "tag route", "질문 종류: " + (ROUTE_KO[r.route] || r.route)));
+  tags.appendChild(el("span", "tag", r.answerSource === "LLM" ? "답변: AI가 근거로 쓴 문장" : "답변: 근거 문장·도구 값 그대로"));
+  if (r.llmNote && r.llmNote.includes("근거 없는 숫자")) tags.appendChild(el("span", "tag bad", "✗ AI 문장에 근거 없는 숫자 → 버리고 근거로 답함"));
   if (r.followUp) tags.appendChild(el("span", "tag good", r.followUp));
-  tags.appendChild(el("span", "tag " + (r.numberCheck.passed ? "good" : "bad"), r.numberCheck.passed ? "숫자 검사 통과" : "숫자 불일치: " + r.numberCheck.mismatches.join(", ")));
-  if (r.notFound) tags.appendChild(el("span", "tag bad", "근거 없음 → 답하지 않음"));
-  tags.appendChild(el("span", "tag", `${r.elapsedMs}ms`));
+  tags.appendChild(el("span", "tag " + (r.numberCheck.passed ? "good" : "bad"), r.numberCheck.passed ? "✓ 숫자 검사 통과" : "✗ 숫자 불일치: " + r.numberCheck.mismatches.join(", ")));
+  if (r.notFound && r.route !== "OUT_OF_SCOPE") tags.appendChild(el("span", "tag bad", "근거 없음 → 지어내지 않음"));
+  tags.appendChild(el("span", "tag", `응답 ${r.elapsedMs}ms`));
   t.appendChild(tags);
   r.toolCalls.forEach((tc, i) => {
     const s = el("div", "step");
-    s.innerHTML = `${i + 1}. 도구 <span class="name">${tc.name}</span> (${tc.latencyMs}ms)`;
-    const pre = el("pre", null, "인자 " + pretty(tc.args) + "\n결과 " + pretty(tc.result));
-    s.appendChild(pre); t.appendChild(s);
+    s.innerHTML = `${i + 1}. <span class="name">${TOOL_KO[tc.name] || tc.name}</span> <span class="code">${tc.name} · ${tc.latencyMs}ms</span>`;
+    const sum = toolSummary(tc);
+    if (sum) s.appendChild(el("div", "sum", sum));
+    s.appendChild(rawData("보낸 값 " + pretty(tc.args) + "\n받은 값 " + pretty(tc.result)));
+    t.appendChild(s);
   });
   if (r.gate) {
     const g = r.gate;
     const s = el("div", "step");
-    s.innerHTML = `근거 판정: <b>${g.answerable ? "답함" : "찾지 못함"}</b> · 의미 유사도 ${Number(g.topCosine).toFixed(3)} · 핵심어 [${(g.coreTerms || []).join(", ")}] 포함률 ${Math.round(g.coverage * 100)}%`;
+    s.innerHTML = `근거 확인: <b>${g.answerable ? "✓ 통과" : "✗ 근거 없음"}</b> · 질문 핵심어 [${(g.coreTerms || []).join(", ")}] 중 ${Math.round(g.coverage * 100)}%가 문서 한 줄에 있음 · 의미 유사도 ${Number(g.topCosine).toFixed(2)}`;
     if (!g.answerable) s.appendChild(el("div", null, "이유: " + g.reason));
     t.appendChild(s);
   }
+  if (r.llmNote) t.appendChild(rawData(r.llmNote, "답변 작성 기록 보기"));
   trace.prepend(t);
 }
 
-function traceAction(text, body, good) {
+function traceAction(text, body, good, summary) {
   const t = el("div", "turn");
   t.appendChild(el("div", "q", text));
-  t.appendChild(el("span", "tag " + (good ? "good" : "bad"), good ? "사람이 승인한 실행" : "실행 거절"));
-  t.appendChild(el("pre", null, pretty(body)));
+  t.appendChild(el("span", "tag " + (good ? "good" : "bad"), good ? "✓ 사람이 승인한 실행" : "✗ 실행하지 않음"));
+  if (summary) t.appendChild(el("div", "step sum", summary));
+  t.appendChild(rawData(body));
   $("trace").prepend(t);
+}
+
+/** 원본 데이터(JSON)는 접어 둔다. 개발자·심사위원이 필요할 때만 연다. */
+function rawData(o, label = "원본 데이터 보기") {
+  const d = el("details", "raw");
+  d.appendChild(el("summary", null, label));
+  d.appendChild(el("pre", null, typeof o === "string" ? o : pretty(o)));
+  return d;
+}
+
+const TOOL_KO = { search_docs: "단지 문서 검색", get_energy_usage: "에너지 사용량 조회", reserve_facility: "예약 규칙 확인", request_defect_repair: "AS 접수 미리보기" };
+/** 도구 결과를 입주민이 읽을 한 줄로. */
+function toolSummary(tc) {
+  const r = tc.result || {};
+  if (r.error) return `확인 결과: ${r.message || r.error}`;
+  switch (tc.name) {
+    case "search_docs":
+      return r.answerable ? `근거 문서를 찾았어요: ${(r.hits || []).slice(0, 3).map(h => h[0] + "번").join(", ")}` : "질문에 맞는 근거 문장을 찾지 못했어요";
+    case "get_energy_usage":
+      return `${r.month} ${r.typeKorean} ${r.value}${r.unit} · 전월 대비 ${r.vsPrevMonthPct > 0 ? "+" : ""}${r.vsPrevMonthPct}% · 같은 평형 평균 대비 ${r.vsPeerPct > 0 ? "+" : ""}${r.vsPeerPct}%`;
+    case "reserve_facility":
+      return `${r.facility} ${dayKo(r.date)} ${hm(r.start)}~${hm(r.end)} (${r.hours}시간) 미리보기 · 아직 확정 아님`;
+    case "request_defect_repair":
+      return `${r.category} 접수 미리보기 · 연락 기한 ${dayKo(r.contactBy)} · 아직 접수 전`;
+    default:
+      return "";
+  }
 }
 
 async function loadDocs() {
@@ -569,7 +623,7 @@ $("upload").onclick = async () => {
   const r = await api("/api/docs", { method: "POST", body: JSON.stringify({ title, docType: "NOTICE", body }) });
   const box = $("uploadResult"); box.style.display = "block";
   box.textContent = r.ok ? `공지 ${r.body.docNo}번 등록 · 청크 ${r.body.chunksAdded}개 색인 · ${(r.body.elapsedMs / 1000).toFixed(1)}초 → 바로 질문해 보세요` : (r.body.message || "실패");
-  traceAction("관리자가 공지를 올렸어요 → POST /api/docs (증분 색인)", r.body, r.ok);
+  traceAction("관리자가 공지를 올렸어요 → 바로 검색에 반영", r.body, r.ok, r.ok ? `공지 ${r.body.docNo}번 · 문단 ${r.body.chunksAdded}개 색인 · ${(r.body.elapsedMs / 1000).toFixed(1)}초` : r.body.message);
   loadDocs();
 };
 $("reset").onclick = async () => {
@@ -614,7 +668,7 @@ const SCENES = {
 
 /** 가로채기 시험 장면: 실제 AnswerComposer 경로에 일부러 틀린 모델 응답(52%)을 넣고 NumberGuard가 막는 모습. */
 async function runGuardTest() {
-  const badge = el("div", "testbadge", "시험: 일부러 틀린 숫자를 넣은 모델 응답");
+  const badge = el("div", "testbadge", "시험 장면 · 일부러 틀린 숫자를 넣은 AI 응답");
   document.body.appendChild(badge);
   const chat = $("chat");
   const { ok, body: g } = await api("/api/demo/guard-test", { method: "POST" });
@@ -626,7 +680,7 @@ async function runGuardTest() {
   const matches = (g.numberCheck && g.numberCheck.matches) || [];
   decorateNumbers(draft, g.draft, matches);
   draft.querySelectorAll(".num").forEach(n => n.classList.add("checking"));
-  draft.insertAdjacentHTML("afterbegin", '<span class="who">모델 초안 (검사 전)</span>');
+  draft.insertAdjacentHTML("afterbegin", '<span class="who">AI 초안 (숫자 검사 전)</span>');
   scroll();
   await sleep(700);
   const nums = [...draft.querySelectorAll(".num")];
@@ -635,17 +689,17 @@ async function runGuardTest() {
     n.classList.remove("checking");
     if (n.classList.contains("bad")) n.classList.add("struck");
   }
-  draft.querySelector(".who").textContent = g.numberCheck.passed ? "모델 초안 · 숫자 검사 통과" : "모델 초안 · 숫자 검사 실패 → 쓰지 않음";
+  draft.querySelector(".who").textContent = g.numberCheck.passed ? "AI 초안 · ✓ 숫자 검사 통과" : "AI 초안 · ✗ 숫자 검사 실패 → 쓰지 않음";
 
   const t = el("div", "turn");
   t.appendChild(el("div", "q", "Q. " + g.question + "  (시험 장면)"));
   const tags = el("div", "tags");
-  tags.appendChild(el("span", "tag", "시험: 고정 문자열을 돌려주는 1회용 LLM 클라이언트(운영 설정 그대로)"));
-  tags.appendChild(el("span", "tag bad", `✗ NumberGuard: 근거에 없는 숫자 [${g.numberCheck.mismatches.join(", ")}] → 템플릿으로 대체`));
+  tags.appendChild(el("span", "tag", "시험: 일부러 틀린 숫자를 넣은 AI 문장(실제 서비스 설정은 그대로)"));
+  tags.appendChild(el("span", "tag bad", `✗ 숫자 검사(NumberGuard): 근거에 없는 숫자 [${g.numberCheck.mismatches.join(", ")}] → AI 문장을 버리고 도구 값으로 답함`));
   t.appendChild(tags);
   (g.handler.toolCalls || []).forEach((tc, i) => {
     const st = el("div", "step");
-    st.innerHTML = `${i + 1}. 도구 <span class="name">${tc.name}</span> → 전월 대비 <b>${tc.result.vsPrevMonthPct}%</b> (모델 초안은 52%)`;
+    st.innerHTML = `${i + 1}. <span class="name">${TOOL_KO[tc.name] || tc.name}</span> → 전월 대비 <b>${tc.result.vsPrevMonthPct}%</b> (AI 초안은 52%)`;
     t.appendChild(st);
   });
   $("trace").prepend(t);
@@ -705,6 +759,7 @@ async function runScene(key) {
     await api("/api/demo/reset", { method: "POST" });
     $("chat").innerHTML = ""; sessionId = null;
     $("trace").innerHTML = "";
+    greet();
     for (const k of order) {
       sessionId = null;
       for (const step of SCENES[k]) {
@@ -751,6 +806,7 @@ if (new URLSearchParams(location.search).get("video") === "1") document.body.cla
 })();
 
 renderChips();
+greet();
 loadClock();
 </script>
 </body>

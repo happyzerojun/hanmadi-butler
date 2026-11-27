@@ -40,5 +40,6 @@
 ## 촬영 체크리스트
 1. `docker compose up -d` → `.\gradlew.bat bootRun` → 크롬 `http://localhost:8090/?video=1`, 창 크기 1280×720
 2. (키 수령 후) `POST /api/llm/mode {"mode":"REPLAY"}` 확인, 녹화본이 `seed/recordings`에 있는지 확인
-3. 화면 녹화 시작 → 키보드 `0`(A→B→C→AS→시험). `app.demo.enabled=true`(기본값)인지 확인(꺼져 있으면 시험 장면 API가 404)
-4. 알림·메신저 끄기, 실제 개인정보가 화면에 없는지 확인
+3. 녹화 전에 자동 실행을 한 번 돌려 둔다(앱을 막 띄운 첫 실행은 데모 초기화가 느려 첫 자막까지 약 7초 빈 화면이 생긴다. 두 번째부터 약 1초)
+4. 화면 녹화 시작 → 키보드 `0`(A→B→C→AS→시험). `app.demo.enabled=true`(기본값)인지 확인(꺼져 있으면 시험 장면 API가 404)
+5. 알림·메신저 끄기, 실제 개인정보가 화면에 없는지 확인

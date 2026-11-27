@@ -111,4 +111,20 @@ class NumberGuardTest {
         assertThat(c.matches()).extracting(NumberMatch::token)
                 .containsExactly("340kWh", "240kWh", "42%", "240kWh", "42%");
     }
+
+    @Test
+    void 시각은_한_덩어리로_보고_같은_숫자는_같은_근거_줄에_붙인다() {
+        var ev = List.of(Evidence.tool("reserve_facility · 시간", "14:00~18:00"));
+        var c = guard.check("14:00~18:00, 4시간", List.of(Evidence.tool("reserve_facility · 시간", "14:00~18:00"),
+                Evidence.tool("reserve_facility · 길이", "4시간")));
+        assertThat(c.matches()).extracting(NumberMatch::token).containsExactly("14:00", "18:00", "4시간");
+        assertThat(guard.check("15:00", ev).passed()).isFalse();
+        // 공지 06 일시 줄의 "10시"가 다른 문서(02)의 "오후 10시"로 붙지 않는다
+        var notice = new Citation("06", "[공지] 승강기", null, "- 일시: 2026년 12월 8일(화) 오전 10시 ~ 오후 3시", 0, 1);
+        var noise = new Citation("02", "층간소음", "주의 시간", "- 오후 10시부터 오전 7시까지", -1, 1);
+        var e2 = new java.util.ArrayList<Evidence>(Evidence.citation(notice));
+        e2.addAll(Evidence.citation(noise));
+        assertThat(guard.check("12월 8일 오전 10시 ~ 오후 3시", e2).matches()).extracting(NumberMatch::sourceLabel)
+                .containsOnly("공지 06 · 일시");
+    }
 }

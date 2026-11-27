@@ -37,6 +37,8 @@ public class NumberGuard {
 
     /** "1·2호기", "101, 102동"처럼 나열한 번호. 각각 단위를 붙여 따로 검사한다. */
     private static final Pattern LISTED = Pattern.compile("(\\d+(?:\\s*[·,]\\s*\\d+)+)\\s*(호기|동|호)");
+    /** "14:00" 같은 시각은 한 덩어리로 본다(14·00으로 쪼개지 않게). */
+    private static final Pattern CLOCK = Pattern.compile("(?<![\\d:])(\\d{1,2}):(\\d{2})(?::\\d{2})?(?![\\d:])");
     private static final Pattern WEEKDAY = Pattern.compile("([월화수목금토일])요일|\\(([월화수목금토일])\\)");
 
     /** 답에서 뽑은 숫자 하나. surface는 답에 쓰인 그대로. */
@@ -90,8 +92,9 @@ public class NumberGuard {
         record Found(int start, String failKey, NumberMatch match) {
         }
         List<Found> found = new ArrayList<>();
-        // 같은 숫자가 답에 두 번 나오면(예: 전월 240kWh, 평균 240kWh) 같은 우선순위 안에서 아직 덜 쓴 근거를 고른다.
-        int[] used = new int[ordered.size()];
+        // 같은 숫자가 답에 두 번 나오면(예: 전월 240kWh, 평균 240kWh) 같은 우선순위 안에서 그 숫자에 아직 덜 쓴 근거를 고른다.
+        // (근거별·숫자별로 센다. 근거 전체 사용 횟수로 세면 "10시"가 다른 문서의 "오후 10시"로 잘못 붙는다)
+        java.util.Map<String, Integer> used = new java.util.HashMap<>();
         for (Token t : tokens(answer)) {
             String source = null;
             int best = -1;
@@ -102,7 +105,7 @@ public class NumberGuard {
                 for (Token e : evTokens.get(i)) {
                     boolean same = t.unit() == null ? e.number().equals(t.number()) : e.key().equals(t.key());
                     if (same) {
-                        if (best < 0 || used[i] < used[best]) {
+                        if (best < 0 || used.getOrDefault(i + "|" + t.key(), 0) < used.getOrDefault(best + "|" + t.key(), 0)) {
                             best = i;
                         }
                         break;
@@ -110,7 +113,7 @@ public class NumberGuard {
                 }
             }
             if (best >= 0) {
-                used[best]++;
+                used.merge(best + "|" + t.key(), 1, Integer::sum);
                 source = ordered.get(best).label();
             }
             found.add(new Found(t.start(), t.key(), new NumberMatch(t.surface(), source != null, source)));
@@ -196,9 +199,18 @@ public class NumberGuard {
                 listedStarts.add(k);
             }
         }
+        Matcher clock = CLOCK.matcher(text);
+        Set<Integer> clockPos = new LinkedHashSet<>();
+        while (clock.find()) {
+            String hm = Integer.parseInt(clock.group(1)) + ":" + clock.group(2);
+            out.add(new Token(hm, "시각", clock.group(1) + ":" + clock.group(2), clock.start()));
+            for (int k = clock.start(); k < clock.end(); k++) {
+                clockPos.add(k);
+            }
+        }
         Matcher m = NUMBER.matcher(text);
         while (m.find()) {
-            if (listedStarts.contains(m.start())) {
+            if (listedStarts.contains(m.start()) || clockPos.contains(m.start())) {
                 continue;
             }
             out.add(new Token(normalizeNumber(m.group(1)), normalizeUnit(m.group(2)), m.group().strip(), m.start()));

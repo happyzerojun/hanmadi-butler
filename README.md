@@ -59,6 +59,47 @@ docker compose up -d            # DB (localhost:55432)
 - 데모 기준 시각은 `2026-11-30(월) 10:00 KST`로 고정되어 있습니다(`app.demo.*`). 영상·평가 재현을 위해서입니다.
 - API 키는 환경변수(`.env`의 `ANTHROPIC_API_KEY`)로만 넣습니다. 저장소에 키를 넣지 않습니다.
 
+## 저사양 실행 (Windows 8GB 현장 노트북)
+
+현장 노트북 기준: RAM 8GB, Docker(WSL) 메모리 3GB 제한. 맥에서 같은 제한(DB 컨테이너 512MB, 앱 힙 768MB)으로 영상 자동 실행(`?video=1`, `0` 키)과 평가를 끝까지 돌려 확인했습니다(2026-11-27).
+
+| 구성 요소 | 최대 메모리(실측, Mac) | 비고 |
+|---|---|---|
+| 앱 (jar 직접 실행, 힙 768MB) | 약 1.06GB | 힙 + 임베딩 모델(ONNX int8) 네이티브 메모리 |
+| DB 컨테이너 (512MB 제한) | 약 56MB | 문서가 작아 여유가 큼 |
+| 평가 `gradlew eval` | 약 1.0GB | 앱과 동시에 돌리지 않습니다 |
+| Gradle 데몬 | 약 0.86GB | **현장에서는 띄우지 않습니다** (아래 jar 실행) |
+
+Windows 수치는 Mac 실측에서 옮긴 추정입니다. 12/7 전 리허설에서 작업 관리자로 다시 확인합니다.
+
+```powershell
+# 처음 1회(집에서): 빌드와 모델 받기, 그 다음 Gradle 데몬 종료
+.\gradlew.bat bootJar downloadModel
+.\gradlew.bat --stop
+# DB(512MB 제한)
+docker compose -f compose.yaml -f compose.lowmem.yaml up -d
+# 앱(jar 직접 실행, 힙 768MB) → http://localhost:8090/?video=1
+powershell -ExecutionPolicy Bypass -File scripts\run-lowmem.ps1
+```
+
+- Mac/Linux는 `scripts/run-lowmem.sh`. 개발 중 Gradle로 띄울 때는 `./gradlew bootRun -PlowMem`.
+- **테스트(`gradlew test`, Testcontainers DB가 하나 더 뜸)와 앱 실행을 동시에 하지 않습니다.** 테스트 JVM(768MB) + 테스트 DB + Gradle 데몬 + 앱이 겹치면 8GB를 넘길 수 있습니다(추정). 테스트 후 `gradlew --stop`.
+- WSL 안에는 DB 하나만 띄웁니다. 다른 Docker 프로젝트 컨테이너는 끕니다.
+- `%UserProfile%\.wslconfig` 예시: `[wsl2]` 아래 `memory=3GB`.
+- 화면 녹화 프로그램과 브라우저 탭 하나 외의 앱은 닫습니다.
+
+### 12/7 전 Windows 리허설 체크리스트 (1회)
+
+- [ ] `git pull` 후 `.\gradlew.bat bootJar downloadModel`, `.\gradlew.bat --stop`
+- [ ] `GRADLE_USER_HOME`이 영문 경로인지 확인(한글 사용자 이름일 때)
+- [ ] `.wslconfig` 3GB, 다른 컨테이너 모두 정지, `docker compose -f compose.yaml -f compose.lowmem.yaml up -d`
+- [ ] `scripts\run-lowmem.ps1`로 기동, 기동 시간 기록
+- [ ] `http://localhost:8090/?video=1`에서 `0` 키: A → B → C → AS 끝까지, 장면 A 첫 질문은 "찾지 못했어요"
+- [ ] 작업 관리자에서 java 최대 메모리, 전체 메모리 사용률 기록(목표: 전체 85% 미만, 추정 기준)
+- [ ] 녹화 프로그램을 켠 상태로 한 번 더 자동 실행(끊김 여부)
+- [ ] 인터넷을 끄고 자동 실행(replay·템플릿만으로 도는지)
+- [ ] 앱 종료 후 `.\gradlew.bat eval` 단독 실행, 결과 파일 생성 확인
+
 ## 블라인드 평가(사람이 쓴 질문, AI 미열람)
 
 개발에 쓴 AI가 본 적 없는 질문으로 정확도를 잰다. 시험 세트(20문항)는 설계 중에 AI가 읽었기 때문이다.

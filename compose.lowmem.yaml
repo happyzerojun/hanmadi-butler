@@ -1,0 +1,16 @@
+# 저사양(Windows 8GB, WSL 메모리 3GB) 프로필. 기본 compose.yaml 위에 덮어쓴다.
+#   docker compose -f compose.yaml -f compose.lowmem.yaml up -d
+# DB 컨테이너를 512MB로 묶고 PostgreSQL 버퍼를 줄인다. 데이터가 작아(문서 10~11개, 청크 수십 개) 성능 차이는 없다.
+services:
+  db:
+    mem_limit: 512m
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - max_connections=20

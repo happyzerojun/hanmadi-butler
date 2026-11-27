@@ -76,8 +76,14 @@ tasks.withType(JavaCompile).configureEach {
 
 def jvmDefaults = ['-Dfile.encoding=UTF-8', '-Duser.timezone=Asia/Seoul']
 
+// 저사양(Windows 8GB) 실행: ./gradlew bootRun -PlowMem  (힙 768MB, 직렬 GC로 메모리 상한을 고정)
+def lowMemArgs = ['-Xmx768m', '-XX:MaxMetaspaceSize=192m', '-XX:+UseSerialGC', '-Xss512k']
+
 tasks.named('bootRun') {
     jvmArgs jvmDefaults
+    if (project.hasProperty('lowMem')) {
+        jvmArgs lowMemArgs
+    }
     // ONNX Runtime 등 네이티브 라이브러리가 임시 폴더에 풀리므로, 한글 사용자 경로를 피해 빌드 폴더를 쓴다.
     def runTmp = layout.buildDirectory.dir('tmp/run-io').get().asFile
     doFirst { runTmp.mkdirs() }

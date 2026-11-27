@@ -35,7 +35,8 @@ class McpToolsTest {
     @Test
     void MCP_도구_3개가_등록된다() {
         assertThat(Arrays.stream(provider.getToolCallbacks()).map(t -> t.getToolDefinition().name()))
-                .containsExactlyInAnyOrder("search_docs", "get_energy_usage", "reserve_facility");
+                .containsExactlyInAnyOrder("search_docs", "get_energy_usage", "reserve_facility",
+                        "request_defect_repair");
     }
 
     @Test

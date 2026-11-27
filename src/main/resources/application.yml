@@ -15,7 +15,7 @@ spring:
         version: 0.1.0
         type: SYNC
         protocol: STREAMABLE   # http://localhost:8090/mcp
-        instructions: 가상 단지 한울마을의 생활 비서 도구. 문서 검색, 세대 에너지 조회, 독서실 예약 미리보기만 제공한다. 예약 확정은 사람이 앱 화면에서만 한다.
+        instructions: 가상 단지 한울마을의 생활 비서 도구. 문서 검색, 세대 에너지 조회, 독서실 예약 미리보기, 하자보수 AS 접수 미리보기만 제공한다. 확정은 사람이 앱 화면에서만 한다.
   jackson:
     generator:
       write-bigdecimal-as-plain: true

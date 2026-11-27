@@ -10,7 +10,7 @@ public final class AssistantModels {
     private AssistantModels() {
     }
 
-    public enum Route { DOCS, ENERGY, RESERVATION, OUT_OF_SCOPE }
+    public enum Route { DOCS, ENERGY, RESERVATION, DEFECT, OUT_OF_SCOPE }
 
     public enum AnswerSource { TEMPLATE, LLM }
 

@@ -42,7 +42,7 @@ import com.hanmadi.butler.core.conversation.ToolCallLogRepository;
 public class ChatService {
 
     public static final String OUT_OF_SCOPE_TEXT =
-            "이 비서는 단지 공지·규약, 에너지 사용량, 독서실 예약을 도와드려요. 그 밖의 질문은 처리하지 않아요.";
+            "이 비서는 단지 공지·규약, 에너지 사용량, 독서실 예약, 하자보수 AS 접수를 도와드려요. 그 밖의 질문은 처리하지 않아요.";
     public static final long COMPLEX_ID = 1L;
 
     private final List<DomainHandler> handlers;

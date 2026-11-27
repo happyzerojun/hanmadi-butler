@@ -12,6 +12,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 
 import com.hanmadi.butler.core.assistant.DocsAnswerer;
+import com.hanmadi.butler.domain.defect.DefectRequestParser;
+import com.hanmadi.butler.domain.defect.DefectService;
 import com.hanmadi.butler.domain.energy.EnergyQueryService;
 import com.hanmadi.butler.domain.energy.EnergyQueryService.NoDataException;
 import com.hanmadi.butler.domain.energy.EnergyType;
@@ -32,8 +34,13 @@ public class ButlerMcpTools {
     private final DocsAnswerer docs;
     private final EnergyQueryService energy;
     private final ReservationService reservations;
+    private final DefectService defects;
+    private final DefectRequestParser defectParser;
 
-    public ButlerMcpTools(DocsAnswerer docs, EnergyQueryService energy, ReservationService reservations) {
+    public ButlerMcpTools(DocsAnswerer docs, EnergyQueryService energy, ReservationService reservations,
+                          DefectService defects, DefectRequestParser defectParser) {
+        this.defects = defects;
+        this.defectParser = defectParser;
         this.docs = docs;
         this.energy = energy;
         this.reservations = reservations;
@@ -91,7 +98,21 @@ public class ButlerMcpTools {
         }
     }
 
+    @Tool(name = "request_defect_repair", description = "하자보수 AS 접수 확인 카드를 만든다. 접수하지 않는다. "
+            + "연락 기한(영업일 기준), 하자담보 기간, 긴급 연락처는 단지 안내 문서에서 읽어 돌려준다. "
+            + "confirm=true는 지원하지 않으며, 접수 확정은 입주민이 앱 화면의 확인 카드에서 승인해야 한다.")
+    public Object requestDefectRepair(
+            @ToolParam(description = "하자 내용(입주민이 말한 그대로, 예: 욕실 타일이 깨졌어요)") String description,
+            @ToolParam(description = "항상 false. true는 거부된다", required = false) Boolean confirm) {
+        if (Boolean.TRUE.equals(confirm)) {
+            return Map.of("error", "CONFIRM_NOT_ALLOWED",
+                    "message", "AS 접수 확정은 입주민이 앱 화면의 확인 카드에서 승인해야 합니다.");
+        }
+        var p = defectParser.parse(description);
+        return defects.preview(HOUSEHOLD_ID, p.category(), p.location(), description, p.urgent());
+    }
+
     List<String> toolNames() {
-        return List.of("search_docs", "get_energy_usage", "reserve_facility");
+        return List.of("search_docs", "get_energy_usage", "reserve_facility", "request_defect_repair");
     }
 }

@@ -38,7 +38,7 @@ public class DemoResetService {
             "tool_call_log", "chat_message", "chat_session",
             "doc_chunk", "doc",
             "energy_usage", "energy_peer_avg",
-            "reservation", "facility_seat", "facility",
+            "defect_report", "reservation", "facility_seat", "facility",
             "household", "complex");
 
     private final EntityManager em;
@@ -75,6 +75,7 @@ public class DemoResetService {
     @Transactional
     public Summary reset() {
         em.createNativeQuery("TRUNCATE " + String.join(", ", TABLES) + " RESTART IDENTITY CASCADE").executeUpdate();
+        em.createNativeQuery("ALTER SEQUENCE defect_receipt_seq RESTART WITH 1").executeUpdate();
         em.clear();
 
         LocalDateTime now = LocalDateTime.now(clock);

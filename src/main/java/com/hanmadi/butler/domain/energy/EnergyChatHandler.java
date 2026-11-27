@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hanmadi.butler.core.assistant.AssistantModels.Citation;
+import com.hanmadi.butler.core.assistant.AssistantModels.Evidence;
 import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
 import com.hanmadi.butler.core.assistant.AssistantModels.Route;
 import com.hanmadi.butler.core.assistant.AssistantModels.ToolCall;
@@ -75,7 +76,7 @@ public class EnergyChatHandler implements DomainHandler {
                     ms(t0));
             String answer = monthLabel(p.month()) + " " + p.type().korean() + " 사용량 데이터가 없어요.";
             return new HandlerResult(Route.ENERGY, answer, List.of(), List.of(tc), null, null, FOOTER, true, null,
-                    List.of(question, args.toString()));
+                    List.of(Evidence.question(question), Evidence.tool("get_energy_usage · 요청", args.toString())));
         }
         var tc = new ToolCall("get_energy_usage", args, om.valueToTree(r), ms(t0));
 
@@ -118,14 +119,22 @@ public class EnergyChatHandler implements DomainHandler {
         chart.put("series", r.series());
 
         // 숫자 검사의 기준: 도구가 계산한 값만(JSON 직렬화 형식과 무관하게 평문으로 넣는다)
-        List<String> evidence = new ArrayList<>(List.of(question, r.month(), String.valueOf(r.prevMonth()),
-                plain(r.value()), plain(r.prevValue()), plain(r.peerValue()), String.valueOf(r.vsPrevMonthPct()),
-                String.valueOf(r.vsPeerPct()), r.peerAreaBand(),
-                // 단위가 붙은 형태(숫자 검사는 단위까지 비교한다)
-                monthLabel(p.month()), r.prevMonth() == null ? "" : monthLabel(YearMonth.parse(r.prevMonth())),
-                plain(r.value()) + r.unit(), plain(r.prevValue()) + r.unit(), plain(r.peerValue()) + r.unit(),
-                r.vsPrevMonthPct() + "%", r.vsPeerPct() + "%", r.peerAreaBand() + "㎡"));
-        citations.forEach(c -> evidence.add(c.text()));
+        // 숫자마다 출처 라벨을 붙인다(화면의 출처 칩). 평문·단위 붙은 형태를 함께 넣는다(숫자 검사는 단위까지 비교).
+        String tool = "get_energy_usage · ";
+        String series = r.type().name().toLowerCase() + "_" + r.unit().toLowerCase();
+        List<Evidence> evidence = new ArrayList<>(List.of(Evidence.question(question),
+                Evidence.tool(tool + r.month() + " " + series, plain(r.value()) + " " + plain(r.value()) + r.unit()),
+                Evidence.tool(tool + r.prevMonth() + " " + series,
+                        plain(r.prevValue()) + " " + plain(r.prevValue()) + r.unit()),
+                Evidence.tool(tool + r.month() + " " + r.peerAreaBand() + "㎡대 평균 " + series,
+                        plain(r.peerValue()) + " " + plain(r.peerValue()) + r.unit()),
+                Evidence.tool(tool + "전월 대비 증감률", r.vsPrevMonthPct() + " " + r.vsPrevMonthPct() + "%"),
+                Evidence.tool(tool + "같은 평형 평균 대비 증감률", r.vsPeerPct() + " " + r.vsPeerPct() + "%"),
+                Evidence.tool(tool + "평형대", r.peerAreaBand() + " " + r.peerAreaBand() + "㎡"),
+                Evidence.tool(tool + "조회 월 " + r.month(), r.month() + " " + monthLabel(p.month())),
+                Evidence.tool(tool + "전월 " + r.prevMonth(), String.valueOf(r.prevMonth()) + " "
+                        + (r.prevMonth() == null ? "" : monthLabel(YearMonth.parse(r.prevMonth()))))));
+        citations.forEach(c -> evidence.addAll(Evidence.citation(c)));
         return new HandlerResult(Route.ENERGY, a.toString(), citations, List.of(tc), null, chart, FOOTER, false,
                 null, evidence);
     }

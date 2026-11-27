@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
+import com.hanmadi.butler.core.assistant.AssistantModels.Evidence;
 import com.hanmadi.butler.core.assistant.AssistantModels.Route;
 import com.hanmadi.butler.core.assistant.AssistantModels.ToolCall;
 import com.hanmadi.butler.common.Josa;
@@ -57,7 +58,7 @@ public class ReservationChatHandler implements DomainHandler {
             String need = String.join(", ", p.missing().stream().map(ReservationChatHandler::label).toList());
             String answer = "예약하려면 " + Josa.eulReul(need) + " 알려 주세요. 예: \"토요일 오후 2시에 독서실 3시간 잡아줘\"";
             return new HandlerResult(Route.RESERVATION, answer, List.of(), List.of(), null, null, null, false, null,
-                    List.of(question, answer));
+                    List.of(Evidence.question(question), Evidence.draft(answer)));
         }
         long t0 = System.nanoTime();
         var args = om.createObjectNode().put("facility", p.facility()).put("date", p.date().toString())
@@ -71,8 +72,10 @@ public class ReservationChatHandler implements DomainHandler {
             cardView.put("kind", "confirm");
             cardView.put("card", card);
             return new HandlerResult(Route.RESERVATION, answer, List.of(), List.of(tc), cardView, null, null, false,
-                    null, List.of(question, tc.result().toString(), dateLabel(card.date()), card.start() + "~" + card.end(),
-                            card.hours() + "시간"));
+                    null, List.of(Evidence.question(question), Evidence.tool("reserve_facility · 결과", tc.result().toString()),
+                            Evidence.tool("reserve_facility · 날짜", dateLabel(card.date())),
+                            Evidence.tool("reserve_facility · 시간", card.start() + "~" + card.end()),
+                            Evidence.tool("reserve_facility · 길이", card.hours() + "시간")));
         } catch (ReservationException e) {
             var result = om.createObjectNode().put("error", e.code().name())
                     .put("rule", e.rule() == null ? null : e.rule().name()).put("message", e.getMessage());
@@ -89,9 +92,12 @@ public class ReservationChatHandler implements DomainHandler {
                 cardView.put("facility", p.facility());
                 cardView.put("alternatives", e.alternatives());
             }
-            List<String> evidence = new ArrayList<>(List.of(question, result.toString(), e.getMessage()));
+            List<Evidence> evidence = new ArrayList<>(List.of(Evidence.question(question),
+                    Evidence.tool("reserve_facility · 결과", result.toString()),
+                    Evidence.tool("예약 규칙(코드)", e.getMessage())));
             for (Alternative alt : e.alternatives()) {
-                evidence.add(dateLabel(alt.date()) + " " + alt.start() + "~" + alt.end() + " " + alt.hours() + "시간");
+                evidence.add(Evidence.tool("reserve_facility · 대안",
+                        dateLabel(alt.date()) + " " + alt.start() + "~" + alt.end() + " " + alt.hours() + "시간"));
             }
             return new HandlerResult(Route.RESERVATION, a.toString(), List.of(), List.of(tc), cardView, null, null,
                     false, null, evidence);

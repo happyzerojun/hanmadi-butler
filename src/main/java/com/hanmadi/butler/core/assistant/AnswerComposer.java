@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 import com.hanmadi.butler.core.assistant.AssistantModels.AnswerSource;
+import com.hanmadi.butler.core.assistant.AssistantModels.Evidence;
 import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
 import com.hanmadi.butler.core.assistant.AssistantModels.NumberCheck;
 import com.hanmadi.butler.core.assistant.AssistantModels.Route;
@@ -48,8 +49,8 @@ public class AnswerComposer {
 
     public Composed compose(String question, HandlerResult r) {
         // 근거 = 처리기가 준 원문(도구 결과·인용 문단·질문) + 코드가 그 값으로 만든 초안
-        List<String> evidence = new ArrayList<>(r.evidence());
-        evidence.add(r.answer());
+        List<Evidence> evidence = new ArrayList<>(r.evidence());
+        evidence.add(Evidence.draft(r.answer()));
         NumberCheck templateCheck = guard.check(r.answer(), evidence);
         boolean polish = !r.notFound() && (r.route() == Route.DOCS || r.route() == Route.ENERGY);
         if (!polish) {

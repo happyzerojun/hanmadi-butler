@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hanmadi.butler.core.assistant.AssistantModels.Citation;
+import com.hanmadi.butler.core.assistant.AssistantModels.Evidence;
 import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
 import com.hanmadi.butler.core.assistant.AssistantModels.Route;
 import com.hanmadi.butler.core.assistant.AssistantModels.ToolCall;
@@ -77,9 +78,10 @@ public class DefectChatHandler implements DomainHandler {
         view.put("kind", "defect");
         view.put("card", card);
 
-        List<String> evidence = new ArrayList<>(List.of(question, dateLabel(card.contactBy()),
-                card.businessDays() + "일"));
-        citations.forEach(c -> evidence.add(c.text()));
+        List<Evidence> evidence = new ArrayList<>(List.of(Evidence.question(question),
+                Evidence.tool("request_defect_repair · 연락 기한", dateLabel(card.contactBy())),
+                Evidence.tool("request_defect_repair · 영업일", card.businessDays() + "일")));
+        citations.forEach(c -> evidence.addAll(Evidence.citation(c)));
         return new HandlerResult(Route.DEFECT, a.toString(), citations, List.of(tc), view, null, null, false, null,
                 evidence);
     }

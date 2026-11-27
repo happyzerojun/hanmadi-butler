@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hanmadi.butler.core.assistant.AssistantModels.Citation;
+import com.hanmadi.butler.core.assistant.AssistantModels.Evidence;
 import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
 import com.hanmadi.butler.core.assistant.AssistantModels.Route;
 import com.hanmadi.butler.core.assistant.AssistantModels.ToolCall;
@@ -80,9 +81,9 @@ public class DocsAnswerer {
         quote = quote.replaceFirst("^\\s*[-*]\\s*", "").strip();
         String where = top.docTitle() + (top.section() == null ? "" : " · " + top.section());
         String answer = "단지 문서에서 찾았어요.\n“" + quote + "”\n— " + where;
-        List<String> evidence = new ArrayList<>();
-        evidence.add(question);
-        s.citations().forEach(c -> evidence.add(c.docTitle() + " " + c.section() + " " + c.text()));
+        List<Evidence> evidence = new ArrayList<>();
+        evidence.add(Evidence.question(question));
+        s.citations().forEach(c -> evidence.addAll(Evidence.citation(c)));
         return new HandlerResult(Route.DOCS, answer, s.citations(), List.of(s.toolCall()), null, null, null, false,
                 gateJson, evidence);
     }

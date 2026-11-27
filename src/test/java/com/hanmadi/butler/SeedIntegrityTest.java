@@ -59,6 +59,14 @@ class SeedIntegrityTest {
         }
     }
 
+    @Test
+    void 삼차_검증_세트_20문항의_정답_문서가_존재하고_근거_없음과_답_있음이_반반이다() throws IOException {
+        assertAnswersExist("eval/dev3_questions.md", 20);
+        long notFound = Files.readAllLines(SEED.resolve("eval/dev3_questions.md"), StandardCharsets.UTF_8).stream()
+                .map(ROW::matcher).filter(Matcher::find).filter(m -> m.group(3).equals("없음")).count();
+        assertThat(notFound).isEqualTo(10);
+    }
+
     private void assertAnswersExist(String file, int expectedCount) throws IOException {
         Set<String> docNos = docNos();
         List<String[]> rows = Files.readAllLines(SEED.resolve(file), StandardCharsets.UTF_8).stream()

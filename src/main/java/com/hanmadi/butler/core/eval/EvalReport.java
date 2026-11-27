@@ -25,7 +25,8 @@ public final class EvalReport {
         md.append("- 실행: ").append(at).append(" (데모 기준 시각), 커밋 ").append(gitCommit == null ? "-" : gitCommit)
                 .append('\n');
         md.append("- 세트: 시험(TEST, eval_questions.md 20문항)은 측정만, 검증(DEV, dev_questions.md 22문항)으로만 조정, ")
-                .append("2차 검증(DEV2, dev2_questions.md)은 조정이 끝난 뒤 일반화 확인용으로만 측정\n");
+                .append("3차 검증(DEV3, dev3_questions.md)은 '가까운 오답' 근거 없음 조정용, ")
+                .append("2차 검증(DEV2, dev2_questions.md)은 조정에 쓰지 않음(E11 이후에는 실패 유형을 본 뒤라 깨끗한 일반화 세트가 아님)\n");
         md.append("- 답변: LLM 모드에 따름(키·녹화본이 없으면 템플릿). 임베딩: multilingual-e5-small int8. 게이트: ").append(gateProps).append('\n');
         md.append("- 모든 단지·문서·수치는 가상 데이터\n\n");
 
@@ -36,7 +37,8 @@ public final class EvalReport {
             }
             md.append("## ").append(split == Split.TEST ? "시험 세트(TEST)"
                     : split == Split.DEV ? "검증 세트(DEV)"
-                    : split == Split.DEV2 ? "2차 검증 세트(DEV2, 조정 뒤 한 번만 측정·조정에 쓰지 않음)"
+                    : split == Split.DEV3 ? "3차 검증 세트(DEV3, '가까운 오답' 근거 없음 조정용)"
+                    : split == Split.DEV2 ? "2차 검증 세트(DEV2, 조정에 쓰지 않음. E11 이후 재측정은 실패 유형을 본 뒤라 깨끗한 일반화 수치가 아님)"
                     : "블라인드 세트(HOLDOUT, 사람이 작성·AI 미열람)").append("\n\n");
             md.append("### 검색 방식 비교\n\n");
             md.append("| 방식 | 동의어 | hit@1 | hit@3 | hit@5 | MRR | 근거 없음 정확도 | 답할지 말지 정확도 | 답했고 1위가 정답 |\n");

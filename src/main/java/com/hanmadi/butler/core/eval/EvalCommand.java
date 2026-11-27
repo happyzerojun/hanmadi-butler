@@ -66,7 +66,7 @@ public class EvalCommand implements ApplicationRunner {
         boolean hasHoldout = !questions.findBySplitOrderById(Split.HOLDOUT).isEmpty();
         for (Split split : Split.values()) {
             if ((split == Split.HOLDOUT && !hasHoldout)
-                    || (split == Split.DEV2 && questions.findBySplitOrderById(Split.DEV2).isEmpty())) {
+                    || ((split == Split.DEV2 || split == Split.DEV3) && questions.findBySplitOrderById(split).isEmpty())) {
                 continue;
             }
             all.add(runner.run(new Config(split, SearchMode.BM25, false, changed, null, commit)));

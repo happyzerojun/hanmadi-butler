@@ -38,10 +38,29 @@ public class AnswerabilityGate {
      */
     public enum Scope { TOP_CHUNKS, CORPUS, DOCUMENT, TOP_DOCS, LINE }
 
+    /**
+     * '가까운 오답'(시설·주제는 문서에 있는데 묻는 세부가 없음) 거절 규칙(E11). 여러 개를 함께 켤 수 있다.
+     * UNKNOWN_TERM(E11a): 핵심어(동의어 포함) 중 단지 문서 어디에도 없는 말이 하나라도 있으면 거절.
+     * RAREST_ON_LINE(E11b): 문서 빈도가 가장 낮은 핵심어가 기준 줄(핵심어가 가장 많이 함께 있는 줄)에 있어야 한다.
+     */
+    public enum NearMiss { UNKNOWN_TERM, RAREST_ON_LINE, ANSWER_FORM }
+
+    /** E11d: 금액을 묻는 말. 기준 줄에 "3만 원" 같은 금액이 있어야 한다. */
+    private static final java.util.regex.Pattern ASKS_PRICE =
+            java.util.regex.Pattern.compile("얼마|가격|요금|이용료|대여비");
+    private static final java.util.regex.Pattern PRICE =
+            java.util.regex.Pattern.compile("\\d[\\d,]*\\s*(만|천)?\\s*원");
+    /** E11d: "몇 장/몇 대/몇 명…"처럼 개수·단위를 묻는 말. 기준 줄에 그 단위가 붙은 숫자가 있어야 한다. */
+    private static final java.util.regex.Pattern ASKS_COUNT = java.util.regex.Pattern.compile(
+            "몇\\s*(시간|호기|퍼센트|데시벨|장|대|명|번|회|개|박|층|살|세|년|일|분|시)");
+
     @ConfigurationProperties(prefix = "app.search.gate")
     public record Props(double minCosine, double minCoverage, int topChunks, Scope scope, boolean subtokens,
-                        int minTermLength) {
+                        int minTermLength, List<NearMiss> nearMiss) {
         public Props {
+            if (nearMiss == null) {
+                nearMiss = List.of();
+            }
             if (minTermLength <= 0) {
                 minTermLength = 1;
             }
@@ -145,6 +164,7 @@ public class AnswerabilityGate {
             return new Verdict(false, retrieval.topCosine(), 0, terms, terms, "확인할 핵심어 없음(한 글자 조각만 있음)");
         }
         List<String> missing;
+        List<String> bestLines = new ArrayList<>();
         if (props.scope() == Scope.DOCUMENT || props.scope() == Scope.TOP_DOCS || props.scope() == Scope.LINE) {
             missing = new ArrayList<>(terms);
             java.util.Collection<String> docs = props.scope() == Scope.DOCUMENT ? corpus.documents()
@@ -154,6 +174,10 @@ public class AnswerabilityGate {
                 List<String> m = missingIn(terms, doc::contains, ruleTargets);
                 if (m.size() < missing.size()) {
                     missing = m;
+                    bestLines.clear();
+                }
+                if (m.size() == missing.size() && m.size() < terms.size()) {
+                    bestLines.add(doc);
                 }
             }
         } else {
@@ -172,6 +196,60 @@ public class AnswerabilityGate {
                     String.format("핵심어 포함률 %.2f < 기준 %.2f, 단지 문서에 없는 말: %s", coverage, props.minCoverage(),
                             missing));
         }
+        if (props.nearMiss().contains(NearMiss.UNKNOWN_TERM)) {
+            List<String> unknown = missingIn(terms, corpus::contains, ruleTargets);
+            if (!unknown.isEmpty()) {
+                return new Verdict(false, cos, coverage, terms, missing,
+                        "단지 문서 어디에도 없는 말: " + unknown + " (묻는 세부 정보가 문서에 없음)");
+            }
+        }
+        if (props.nearMiss().contains(NearMiss.RAREST_ON_LINE) && props.scope() == Scope.LINE && !terms.isEmpty()) {
+            // 문서 빈도(그 말이나 동의어가 나오는 단지 문서 수)가 가장 낮은 핵심어들
+            java.util.Map<String, Long> df = new java.util.LinkedHashMap<>();
+            for (String t : terms) {
+                df.put(t, corpus.documents().stream()
+                        .filter(d -> present(t, d::contains, ruleTargets)).count());
+            }
+            long min = java.util.Collections.min(df.values());
+            List<String> rarest = df.entrySet().stream().filter(e -> e.getValue() == min).map(java.util.Map.Entry::getKey)
+                    .toList();
+            boolean onLine = min > 0 && bestLines.stream()
+                    .anyMatch(l -> rarest.stream().anyMatch(t -> present(t, l::contains, ruleTargets)));
+            if (!onLine) {
+                return new Verdict(false, cos, coverage, terms, missing,
+                        "가장 드문 핵심어 " + rarest + "가 기준 줄에 없음 (묻는 세부 정보가 문서에 없음)");
+            }
+        }
+        if (props.nearMiss().contains(NearMiss.ANSWER_FORM) && props.scope() == Scope.LINE) {
+            String form = askedForm(query);
+            if (form != null && bestLines.stream().noneMatch(l -> hasForm(l, form))) {
+                return new Verdict(false, cos, coverage, terms, missing,
+                        "질문이 묻는 " + ("price".equals(form) ? "금액" : "'" + form + "' 단위 값") + "이 기준 줄에 없음"
+                                + " (묻는 세부 정보가 문서에 없음)");
+            }
+        }
         return new Verdict(true, cos, coverage, terms, missing, "통과");
+    }
+
+    /** 질문이 묻는 답의 형식: "price"(금액), 개수 단위(예: "장", "명"), 없으면 null. */
+    static String askedForm(String query) {
+        var c = ASKS_COUNT.matcher(query);
+        if (c.find()) {
+            return c.group(1);
+        }
+        return ASKS_PRICE.matcher(query).find() ? "price" : null;
+    }
+
+    static boolean hasForm(String line, String form) {
+        if ("price".equals(form)) {
+            return PRICE.matcher(line).find();
+        }
+        String units = switch (form) {
+            case "번", "회" -> "번|회";
+            case "살", "세" -> "살|세";
+            case "퍼센트" -> "퍼센트|%";
+            default -> java.util.regex.Pattern.quote(form);
+        };
+        return java.util.regex.Pattern.compile("\\d\\s*(" + units + ")").matcher(line).find();
     }
 }

@@ -46,7 +46,7 @@ class RetrievalComparisonTest {
         reset.reset();
 
         // 블라인드(HOLDOUT) 문항은 출력하지 않는다(개발 중 열람 금지).
-        for (Split split : new Split[] {Split.TEST, Split.DEV}) {
+        for (Split split : new Split[] {Split.TEST, Split.DEV, Split.DEV3}) {
             List<EvalQuestion> qs = questions.findBySplitOrderById(split);
             System.out.println("\n== " + split + " ==");
             System.out.println("방식 | 동의어 | hit@1 | hit@3 | hit@5 | MRR | 근거없음 문항 1위 코사인");
@@ -99,6 +99,13 @@ class RetrievalComparisonTest {
             var rr = retriever.retrieve(1L, c.get(0), 20, Options.defaults());
             assertThat(gate.judge(c.get(0), rr).answerable()).as(c.get(0)).isTrue();
             assertThat(rr.ranked().get(0).docNo()).as(c.get(0)).isEqualTo(c.get(1));
+        }
+        // E11d 묻는 답 형식: 금액·개수를 묻는데 문서 줄에 그 값이 없으면 거절, 있으면 답함(DEV3 + 어느 세트에도 없는 질문)
+        for (String q : List.of("대형 폐기물 스티커는 얼마야?", "하자 사진은 몇 장까지 올릴 수 있어?")) {
+            assertThat(gate.judge(q, retriever.retrieve(1L, q, 20, Options.defaults())).answerable()).as(q).isFalse();
+        }
+        for (String q : List.of("게스트룸 평일 요금은 얼마야?", "피트니스에 한 번에 몇 명까지 들어갈 수 있어?")) {
+            assertThat(gate.judge(q, retriever.retrieve(1L, q, 20, Options.defaults())).answerable()).as(q).isTrue();
         }
         assertThat(gate.judge("비닐은 무슨 요일에 버려?",
                 retriever.retrieve(1L, "비닐은 무슨 요일에 버려?", 20, Options.defaults())).answerable()).isTrue();

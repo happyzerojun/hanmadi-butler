@@ -121,6 +121,28 @@
   .drawer textarea { height: 220px; resize: vertical; }
   .upload-result { background: var(--green-soft); color: var(--green); border-radius: 8px; padding: 10px; font-weight: 700; display: none; }
   .doclist { font-size: 12.5px; color: var(--ink-2); }
+
+  /* 시나리오 자동 실행 */
+  .scenes { display: flex; gap: 6px; align-items: center; }
+  .scenes select { font: inherit; font-size: 13px; border-radius: 8px; border: 0; padding: 5px 8px; }
+  .run { background: #f5c451; color: #2a2100; border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 800; font-size: 13px; }
+  .run:disabled { opacity: .6; }
+  .caption { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(20,35,60,.92); color: #fff;
+             padding: 8px 18px; border-radius: 999px; font-weight: 700; font-size: 15px; display: none; z-index: 20; }
+  .caption.on { display: block; }
+
+  /* 영상 모드(?video=1): 1280×720 한 화면에 휴대폰과 패널이 다 보이게 */
+  body.video .topbar { padding: 8px 18px; }
+  body.video .brand { font-size: 17px; }
+  body.video .stage { grid-template-columns: 360px 1fr; gap: 18px; padding: 12px 18px; max-width: 1280px; }
+  body.video .phone { height: 640px; border-radius: 32px; padding: 10px; }
+  body.video .screen { border-radius: 24px; }
+  body.video .panel { height: 640px; }
+  body.video .msg { font-size: 13.5px; }
+  body.video .scenes, body.video #openAdmin, body.video #reset { display: none; }
+  body.video .trace pre { max-height: 120px; }
+  body.video .chips { display: none; }
+  .composer button { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -129,6 +151,16 @@
   <span class="badge">가상 단지 · 가상 데이터 · 컨셉 시안</span>
   <span class="clock" id="clock">데모 기준 시각 확인 중…</span>
   <div class="spacer"></div>
+  <div class="scenes" title="영상 시나리오를 정해진 순서대로 자동 실행(키보드 1·2·3·4, 0=전체)">
+    <select id="sceneSel">
+      <option value="all">전체(A→B→C)</option>
+      <option value="A">장면 A · 공지·규약</option>
+      <option value="B">장면 B · 에너지</option>
+      <option value="C">장면 C · 독서실 예약</option>
+      <option value="AS">장면 AS · 하자 접수</option>
+    </select>
+    <button class="run" id="runScene">▶ 자동 실행</button>
+  </div>
   <button class="ghost" id="openAdmin">관리자 · 공지 올리기</button>
   <button class="ghost" id="reset">데모 초기화</button>
 </div>
@@ -157,6 +189,7 @@
   </section>
 </div>
 
+<div class="caption" id="caption"></div>
 <aside class="drawer" id="drawer">
   <header><b>관리자 · 공지 올리기</b><button class="ghost" id="closeAdmin">닫기</button></header>
   <div class="body">
@@ -436,6 +469,103 @@ $("reset").onclick = async () => {
   await api("/api/demo/reset", { method: "POST" });
   location.reload();
 };
+
+/* ───────── 영상 시나리오 자동 실행 ─────────
+   실제 앱을 사람이 쓰는 순서 그대로 누른다(타이핑 → 보내기 → 카드 버튼). 별도 연출 데이터는 없다. */
+const SCENES = {
+  A: [
+    { caption: "장면 A · 공지·규약을 출처와 함께" },
+    { ask: "다음 주에 엘리베이터 점검 있어?" },
+    { ask: "비닐은 무슨 요일에 버려?" },
+    { caption: "근거가 없으면 지어내지 않아요" },
+    { ask: "수영장 운영 시간 알려줘" },
+    { caption: "새 공지를 올리면 바로 반영돼요" },
+    { ask: "주차장 도장 공사 언제야?" },
+    { uploadNotice: true },
+    { ask: "주차장 도장 공사 언제야?" },
+  ],
+  B: [
+    { caption: "장면 B · 숫자는 도구가 계산" },
+    { ask: "이번 달 전기 왜 많이 나왔어?" },
+    { ask: "가스는?" },
+  ],
+  C: [
+    { caption: "장면 C · 실행은 확인 카드 승인 후에만" },
+    { ask: "토요일 오후 2시에 독서실 6시간 잡아줘" },
+    { click: "4시간으로 예약" },
+  ],
+  AS: [
+    { caption: "하자보수 AS 접수 · 문서 근거 + 확인 카드" },
+    { ask: "욕실 타일이 깨졌어, AS 접수해 줘" },
+    { click: "접수" },
+  ],
+};
+
+async function typeAndSend(text) {
+  const input = $("input");
+  input.value = "";
+  for (const ch of text) { input.value += ch; await sleep(55); }
+  await sleep(300);
+  await send(input.value);
+}
+
+async function clickLastButton(label) {
+  const buttons = [...document.querySelectorAll("#chat .card .btn.ok")].filter(b => b.textContent.trim() === label && !b.disabled);
+  const b = buttons[buttons.length - 1];
+  if (!b) return;
+  b.scrollIntoView({ block: "center" });
+  await sleep(700);
+  b.click();
+  await sleep(1200);
+}
+
+async function uploadDemoNotice() {
+  $("drawer").classList.add("open");
+  await loadDocs();
+  await sleep(800);
+  $("loadDemo").click();
+  await sleep(1500);
+  $("upload").click();
+  await sleep(2200);
+  $("drawer").classList.remove("open");
+  await sleep(500);
+}
+
+function caption(text) {
+  const c = $("caption");
+  c.textContent = text; c.classList.add("on");
+  setTimeout(() => c.classList.remove("on"), 2600);
+}
+
+async function runScene(key) {
+  const order = key === "all" ? ["A", "B", "C"] : [key];
+  $("runScene").disabled = true;
+  try {
+    await api("/api/demo/reset", { method: "POST" });
+    $("chat").innerHTML = ""; sessionId = null;
+    $("trace").innerHTML = "";
+    for (const k of order) {
+      sessionId = null;
+      for (const step of SCENES[k]) {
+        if (step.caption) { caption(step.caption); await sleep(1600); }
+        if (step.ask) { await typeAndSend(step.ask); await sleep(1800); }
+        if (step.click) { await clickLastButton(step.click); }
+        if (step.uploadNotice) { await uploadDemoNotice(); }
+      }
+      await sleep(1200);
+    }
+  } finally {
+    $("runScene").disabled = false;
+  }
+}
+
+$("runScene").onclick = () => runScene($("sceneSel").value);
+document.addEventListener("keydown", (e) => {
+  if (document.activeElement === $("input") || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  const map = { "1": "A", "2": "B", "3": "C", "4": "AS", "0": "all" };
+  if (map[e.key] && !$("runScene").disabled) runScene(map[e.key]);
+});
+if (new URLSearchParams(location.search).get("video") === "1") document.body.classList.add("video");
 
 /** 음성 입력: 크롬 내장 음성 인식(ko-KR). 지원하지 않는 브라우저에서는 버튼을 숨긴다. */
 (function setupMic() {

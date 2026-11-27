@@ -1,0 +1,89 @@
+package com.hanmadi.butler.core.assistant;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hanmadi.butler.core.assistant.AssistantModels.Citation;
+import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
+import com.hanmadi.butler.core.assistant.AssistantModels.Route;
+import com.hanmadi.butler.core.assistant.AssistantModels.ToolCall;
+import com.hanmadi.butler.core.search.AnswerabilityGate;
+import com.hanmadi.butler.core.search.AnswerabilityGate.Verdict;
+import com.hanmadi.butler.core.search.HybridRetriever;
+import com.hanmadi.butler.core.search.HybridRetriever.Options;
+import com.hanmadi.butler.core.search.LineHighlighter;
+import com.hanmadi.butler.core.search.ScoredChunk;
+
+/**
+ * 문서 질의(FR-01, FR-02). search_docs 도구 = 하이브리드 검색 + 찾지 못함 게이트 + 형광펜 줄.
+ * 답변은 근거 문장을 그대로 옮긴 템플릿이라 키가 없어도 틀린 숫자가 나올 수 없다(설계 5.2).
+ */
+@Component
+public class DocsAnswerer {
+
+    public static final String NOT_FOUND_TEXT = "단지 문서에서 관련 내용을 찾지 못했어요. 관리사무소에 문의해 주세요.";
+    static final int SHOWN = 3;
+
+    private final HybridRetriever retriever;
+    private final AnswerabilityGate gate;
+    private final LineHighlighter highlighter;
+    private final ObjectMapper om;
+
+    public DocsAnswerer(HybridRetriever retriever, AnswerabilityGate gate, LineHighlighter highlighter,
+                        ObjectMapper om) {
+        this.retriever = retriever;
+        this.gate = gate;
+        this.highlighter = highlighter;
+        this.om = om;
+    }
+
+    public record SearchResult(boolean answerable, List<Citation> citations, Verdict verdict, ToolCall toolCall) {
+    }
+
+    /** search_docs 도구. 게이트를 통과하지 못하면 citations는 비어 있다. */
+    public SearchResult searchDocs(Long complexId, String question) {
+        long t0 = System.nanoTime();
+        var r = retriever.retrieve(complexId, question, 20, Options.defaults());
+        Verdict v = gate.judge(question, r);
+        List<Citation> citations = new ArrayList<>();
+        if (v.answerable()) {
+            List<ScoredChunk> top = r.ranked().subList(0, Math.min(SHOWN, r.ranked().size()));
+            for (int i = 0; i < top.size(); i++) {
+                ScoredChunk c = top.get(i);
+                int line = i == 0 ? highlighter.bestLine(question, c.text()) : -1;
+                citations.add(new Citation(c.docNo(), c.docTitle(), c.section(), c.text(), line, c.score()));
+            }
+        }
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        var args = om.createObjectNode().put("question", question).put("mode", "HYBRID").put("synonyms", true);
+        var result = om.createObjectNode();
+        result.put("answerable", v.answerable());
+        result.set("hits", om.valueToTree(citations.stream()
+                .map(c -> new Object[] {c.docNo(), c.section(), Math.round(c.score() * 10000) / 10000.0}).toList()));
+        return new SearchResult(v.answerable(), citations, v, new ToolCall("search_docs", args, result, ms));
+    }
+
+    public HandlerResult answer(Long complexId, String question) {
+        SearchResult s = searchDocs(complexId, question);
+        var gateJson = om.valueToTree(s.verdict());
+        if (!s.answerable()) {
+            return new HandlerResult(Route.DOCS, NOT_FOUND_TEXT, List.of(), List.of(s.toolCall()), null, null, null,
+                    true, gateJson, List.of());
+        }
+        Citation top = s.citations().get(0);
+        String quote = top.highlightLine() >= 0
+                ? top.text().lines().toList().get(top.highlightLine())
+                : top.text().lines().findFirst().orElse("");
+        quote = quote.replaceFirst("^\\s*[-*]\\s*", "").strip();
+        String where = top.docTitle() + (top.section() == null ? "" : " · " + top.section());
+        String answer = "단지 문서에서 찾았어요. [" + where + "]\n\"" + quote + "\"";
+        List<String> evidence = new ArrayList<>();
+        evidence.add(question);
+        s.citations().forEach(c -> evidence.add(c.docTitle() + " " + c.section() + " " + c.text()));
+        return new HandlerResult(Route.DOCS, answer, s.citations(), List.of(s.toolCall()), null, null, null, false,
+                gateJson, evidence);
+    }
+}

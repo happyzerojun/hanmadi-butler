@@ -59,7 +59,8 @@ public class ReservationService {
         }
     }
 
-    @Transactional
+    /** 규칙 위반은 쓰기 전에 던지므로, 바깥 대화 트랜잭션을 되돌리지 않는다. */
+    @Transactional(noRollbackFor = ReservationException.class)
     public Card preview(Long householdId, String facilityName, LocalDate date, LocalTime start, int hours) {
         LocalDateTime now = LocalDateTime.now(clock);
         Household h = household(householdId);

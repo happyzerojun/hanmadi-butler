@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Component;
 
@@ -17,6 +18,10 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class LineHighlighter {
+
+    /** "언제·며칠·몇 시" 질문이면 날짜·시각이 든 줄만 후보로 삼는다(질문 유형 → 답 유형). */
+    static final Pattern WHEN_QUESTION = Pattern.compile("(언제|며칠|몇\\s*시(?!간)|날짜|일정|기간)");
+    static final Pattern WHEN_LINE = Pattern.compile("(\\d+\\s*월|\\d+\\s*일|\\d+\\s*시|요일|오전|오후)");
 
     private final KoreanTextAnalyzer analyzer;
     private final SynonymDictionary synonyms;
@@ -34,17 +39,28 @@ public class LineHighlighter {
         if (lines.isEmpty()) {
             return -1;
         }
-        return embedder.available() ? byCosine(query, lines) : byOverlap(query, lines);
+        List<Integer> candidates = new java.util.ArrayList<>();
+        boolean whenQ = WHEN_QUESTION.matcher(query).find();
+        for (int i = 0; i < lines.size(); i++) {
+            if (!lines.get(i).isBlank() && (!whenQ || WHEN_LINE.matcher(lines.get(i)).find())) {
+                candidates.add(i);
+            }
+        }
+        if (candidates.isEmpty()) {
+            for (int i = 0; i < lines.size(); i++) {
+                if (!lines.get(i).isBlank()) {
+                    candidates.add(i);
+                }
+            }
+        }
+        return embedder.available() ? byCosine(query, lines, candidates) : byOverlap(query, lines, candidates);
     }
 
-    private int byCosine(String query, List<String> lines) {
+    private int byCosine(String query, List<String> lines, List<Integer> candidates) {
         float[] q = embedder.embedQuery(query);
         int best = -1;
         double bestCos = Double.NEGATIVE_INFINITY;
-        for (int i = 0; i < lines.size(); i++) {
-            if (lines.get(i).isBlank()) {
-                continue;
-            }
+        for (int i : candidates) {
             float[] v = embedder.embedPassages(List.of(lines.get(i)))[0];
             double cos = 0;
             for (int d = 0; d < v.length; d++) {
@@ -58,13 +74,13 @@ public class LineHighlighter {
         return best;
     }
 
-    private int byOverlap(String query, List<String> lines) {
+    private int byOverlap(String query, List<String> lines, List<Integer> candidates) {
         List<String> qTokens = analyzer.tokens(query);
         Set<String> terms = new LinkedHashSet<>(qTokens);
         terms.addAll(synonyms.expand(qTokens));
         int best = -1;
         int bestScore = 0;
-        for (int i = 0; i < lines.size(); i++) {
+        for (int i : candidates) {
             Set<String> lineTokens = new HashSet<>(analyzer.tokens(lines.get(i)));
             int score = (int) terms.stream().filter(lineTokens::contains).count();
             if (score > bestScore) {

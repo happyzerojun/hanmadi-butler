@@ -54,7 +54,7 @@ public class EnergyQueryService {
         }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, noRollbackFor = NoDataException.class)
     public EnergyUsageResult usage(Long householdId, YearMonth month, EnergyType type) {
         Household h = households.findById(householdId)
                 .orElseThrow(() -> new NoDataException("세대를 찾지 못했다: " + householdId));
@@ -101,6 +101,10 @@ public class EnergyQueryService {
     }
 
     private static BigDecimal strip(BigDecimal v) {
-        return v == null ? null : v.stripTrailingZeros().scale() < 0 ? v.setScale(0) : v.stripTrailingZeros();
+        if (v == null) {
+            return null;
+        }
+        BigDecimal s = v.stripTrailingZeros();
+        return s.scale() < 0 ? s.setScale(0) : s;
     }
 }

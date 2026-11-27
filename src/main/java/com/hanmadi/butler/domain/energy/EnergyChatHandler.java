@@ -1,0 +1,155 @@
+package com.hanmadi.butler.domain.energy;
+
+import java.time.Clock;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hanmadi.butler.core.assistant.AssistantModels.Citation;
+import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
+import com.hanmadi.butler.core.assistant.AssistantModels.Route;
+import com.hanmadi.butler.core.assistant.AssistantModels.ToolCall;
+import com.hanmadi.butler.core.assistant.DomainHandler;
+import com.hanmadi.butler.core.ingest.DocChunk;
+import com.hanmadi.butler.core.ingest.DocChunkRepository;
+import com.hanmadi.butler.core.ingest.DocRepository;
+import com.hanmadi.butler.core.search.LineHighlighter;
+import com.hanmadi.butler.domain.energy.EnergyQueryService.EnergyUsageResult;
+import com.hanmadi.butler.domain.energy.EnergyQueryService.NoDataException;
+
+/**
+ * 에너지 질문(FR-04, FR-05, 장면 B). 숫자는 get_energy_usage 도구가 계산하고, 절감 방법은 09 문서를 인용한다.
+ * 원인은 단정하지 않는다. 문서에 있는 내용만 "이런 내용이 있어요"로 보여 준다.
+ */
+@Component
+public class EnergyChatHandler implements DomainHandler {
+
+    public static final String FOOTER = "숫자는 도구가 계산했어요. 모델이 만든 값이 아니에요.";
+    static final String SAVING_DOC_NO = "09";
+    static final long COMPLEX_ID = 1L;
+
+    private final EnergyRequestParser parser;
+    private final EnergyQueryService energy;
+    private final DocRepository docs;
+    private final DocChunkRepository chunks;
+    private final LineHighlighter highlighter;
+    private final Clock clock;
+    private final ObjectMapper om;
+
+    public EnergyChatHandler(EnergyRequestParser parser, EnergyQueryService energy, DocRepository docs,
+                             DocChunkRepository chunks, LineHighlighter highlighter, Clock clock, ObjectMapper om) {
+        this.parser = parser;
+        this.energy = energy;
+        this.docs = docs;
+        this.chunks = chunks;
+        this.highlighter = highlighter;
+        this.clock = clock;
+        this.om = om;
+    }
+
+    @Override
+    public int order() {
+        return 20;
+    }
+
+    @Override
+    public boolean matches(String question) {
+        return parser.isUsageQuestion(question);
+    }
+
+    @Override
+    public HandlerResult handle(String question, Long householdId) {
+        var p = parser.parse(question, YearMonth.now(clock));
+        long t0 = System.nanoTime();
+        var args = om.createObjectNode().put("month", p.month().toString()).put("type", p.type().name());
+        EnergyUsageResult r;
+        try {
+            r = energy.usage(householdId, p.month(), p.type());
+        } catch (NoDataException e) {
+            var tc = new ToolCall("get_energy_usage", args, om.createObjectNode().put("error", e.getMessage()),
+                    ms(t0));
+            String answer = monthLabel(p.month()) + " " + p.type().korean() + " 사용량 데이터가 없어요.";
+            return new HandlerResult(Route.ENERGY, answer, List.of(), List.of(tc), null, null, FOOTER, true, null,
+                    List.of(question, args.toString()));
+        }
+        var tc = new ToolCall("get_energy_usage", args, om.valueToTree(r), ms(t0));
+
+        StringBuilder a = new StringBuilder();
+        a.append(monthLabel(p.month())).append(' ').append(r.typeKorean()).append(" 사용량은 ")
+                .append(r.value().toPlainString()).append(r.unit()).append("예요.");
+        List<String> parts = new ArrayList<>();
+        if (r.vsPrevMonthPct() != null) {
+            parts.add("전월(" + monthLabel(YearMonth.parse(r.prevMonth())) + " " + r.prevValue().toPlainString()
+                    + r.unit() + ")보다 " + compare(r.vsPrevMonthPct()));
+        }
+        if (r.vsPeerPct() != null) {
+            parts.add("같은 " + r.peerAreaBand() + "㎡대 평균(" + r.peerValue().toPlainString() + r.unit() + ")보다 "
+                    + compare(r.vsPeerPct()));
+        }
+        for (String part : parts) {
+            a.append('\n').append(part).append('.');
+        }
+
+        List<Citation> citations = new ArrayList<>();
+        DocChunk tips = savingTips(p.type());
+        boolean higher = (r.vsPrevMonthPct() != null && r.vsPrevMonthPct() > 0)
+                || (r.vsPeerPct() != null && r.vsPeerPct() > 0);
+        if (tips != null && higher) {
+            a.append("\n원인은 단정할 수 없지만, 에너지 절감 안내에 이런 내용이 있어요.");
+            for (String line : tips.getText().lines().toList()) {
+                a.append("\n• ").append(line.replaceFirst("^\\s*[-*]\\s*", "").strip());
+            }
+            citations.add(new Citation(tips.getDoc().getDocNo(), tips.getDoc().getTitle(), tips.getSection(),
+                    tips.getText(), highlighter.bestLine(question, tips.getText()), 1.0));
+        }
+
+        Map<String, Object> chart = new LinkedHashMap<>();
+        chart.put("type", r.type());
+        chart.put("unit", r.unit());
+        chart.put("highlightMonth", r.month());
+        chart.put("series", r.series());
+
+        // 숫자 검사의 기준: 도구가 계산한 값만(JSON 직렬화 형식과 무관하게 평문으로 넣는다)
+        List<String> evidence = new ArrayList<>(List.of(question, r.month(), String.valueOf(r.prevMonth()),
+                plain(r.value()), plain(r.prevValue()), plain(r.peerValue()), String.valueOf(r.vsPrevMonthPct()),
+                String.valueOf(r.vsPeerPct()), r.peerAreaBand()));
+        citations.forEach(c -> evidence.add(c.text()));
+        return new HandlerResult(Route.ENERGY, a.toString(), citations, List.of(tc), null, chart, FOOTER, false,
+                null, evidence);
+    }
+
+    private DocChunk savingTips(EnergyType type) {
+        String key = switch (type) {
+            case ELECTRICITY -> "전기";
+            case GAS -> "가스";
+            case WATER -> "수도";
+        };
+        return docs.findByComplexIdAndDocNo(COMPLEX_ID, SAVING_DOC_NO)
+                .flatMap(d -> chunks.findByDocOrderByOrdinal(d).stream()
+                        .filter(c -> c.getSection() != null && c.getSection().contains(key)).findFirst())
+                .orElse(null);
+    }
+
+    static String compare(int pct) {
+        if (pct > 0) return pct + "% 많아요";
+        if (pct < 0) return (-pct) + "% 적어요";
+        return "같아요";
+    }
+
+    private static String plain(java.math.BigDecimal v) {
+        return v == null ? "" : v.toPlainString();
+    }
+
+    static String monthLabel(YearMonth m) {
+        return m.getYear() + "년 " + m.getMonthValue() + "월";
+    }
+
+    private static long ms(long t0) {
+        return (System.nanoTime() - t0) / 1_000_000;
+    }
+}

@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import com.hanmadi.butler.common.Josa;
 import com.hanmadi.butler.domain.reservation.ReservationException.Alternative;
 import com.hanmadi.butler.domain.reservation.ReservationException.Rule;
 
@@ -26,7 +27,7 @@ public final class ReservationRules {
         String name = f.getName();
         switch (f.getBookingType()) {
             case NONE -> throw ReservationException.rule(Rule.NOT_RESERVABLE,
-                    name + "은(는) 예약 없이 자유롭게 이용할 수 있어요.", List.of());
+                    Josa.eunNeun(name) + " 예약 없이 자유롭게 이용할 수 있어요.", List.of());
             case NIGHTLY -> throw ReservationException.rule(Rule.NOT_RESERVABLE,
                     name + " 예약은 이 비서가 처리하지 않아요. 관리사무소에 문의해 주세요.", List.of());
             case HOURLY -> {
@@ -54,12 +55,12 @@ public final class ReservationRules {
         }
         if (hours > f.getMaxHoursPerBooking()) {
             throw ReservationException.rule(Rule.MAX_HOURS_PER_BOOKING,
-                    name + "은(는) 1회 최대 " + f.getMaxHoursPerBooking() + "시간까지 예약할 수 있어요.",
+                    Josa.eunNeun(name) + " 1회 최대 " + f.getMaxHoursPerBooking() + "시간까지 예약할 수 있어요.",
                     alternative(f, date, start, f.getMaxHoursPerBooking(), confirmedHoursThatDay));
         }
         if (confirmedHoursThatDay + hours > f.getMaxHoursPerDay()) {
             throw ReservationException.rule(Rule.MAX_HOURS_PER_DAY,
-                    name + "은(는) 하루 최대 " + f.getMaxHoursPerDay() + "시간까지 예약할 수 있어요. 오늘 이미 "
+                    Josa.eunNeun(name) + " 하루 최대 " + f.getMaxHoursPerDay() + "시간까지 예약할 수 있어요. 오늘 이미 "
                             + confirmedHoursThatDay + "시간을 예약했어요.",
                     alternative(f, date, start, hours, confirmedHoursThatDay));
         }

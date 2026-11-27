@@ -1,0 +1,155 @@
+package com.hanmadi.butler;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+import com.hanmadi.butler.core.assistant.AssistantModels.ChatReply;
+import com.hanmadi.butler.core.assistant.AssistantModels.Route;
+import com.hanmadi.butler.core.assistant.ChatService;
+import com.hanmadi.butler.core.assistant.DocsAnswerer;
+import com.hanmadi.butler.core.ingest.DocumentService;
+import com.hanmadi.butler.core.ingest.SeedDocumentReader;
+import com.hanmadi.butler.demo.DemoResetService;
+import com.hanmadi.butler.domain.energy.EnergyChatHandler;
+import com.hanmadi.butler.domain.reservation.ReservationRepository;
+import com.hanmadi.butler.domain.reservation.ReservationStatus;
+
+/** 영상 장면 A·B·C를 대화 API 수준에서 끝까지 돌린다(템플릿 답변, 키 없음). */
+@SpringBootTest(properties = "app.seed.on-startup=never")
+@Import(TestcontainersConfig.class)
+class ChatFlowIntegrationTest {
+
+    @Autowired DemoResetService reset;
+    @Autowired ChatService chat;
+    @Autowired ReservationRepository reservations;
+    @Autowired DocumentService documents;
+    @Autowired SeedDocumentReader reader;
+
+    @BeforeEach
+    void setUp() {
+        reset.reset();
+    }
+
+    ChatReply ask(String q) {
+        ChatReply r = chat.chat(null, 1L, q);
+        System.out.printf("Q: %s%n[%s] %s%n  숫자검사=%s 도구=%s%n", q, r.route(), r.answer(), r.numberCheck(),
+                r.toolCalls().stream().map(t -> t.name() + t.result()).toList());
+        return r;
+    }
+
+    @Test
+    void 장면A_승강기_점검_공지를_출처와_함께_답한다() {
+        ChatReply r = ask("다음 주에 엘리베이터 점검 있어?");
+        assertThat(r.route()).isEqualTo(Route.DOCS);
+        assertThat(r.notFound()).isFalse();
+        assertThat(r.citations().get(0).docNo()).isEqualTo("06");
+        assertThat(r.citations().get(0).highlightLine()).isGreaterThanOrEqualTo(0);
+        assertThat(r.toolCalls()).extracting(t -> t.name()).containsExactly("search_docs");
+        assertThat(r.numberCheck().passed()).isTrue();
+        assertThat(r.virtualData()).isTrue();
+    }
+
+    @Test
+    void 장면A_비닐은_수요일() {
+        ChatReply r = ask("비닐은 무슨 요일에 버려?");
+        assertThat(r.citations().get(0).docNo()).isEqualTo("07");
+        assertThat(r.answer()).contains("수요일");
+    }
+
+    @Test
+    void 장면A_수영장은_찾지_못했다고_답한다() {
+        ChatReply r = ask("수영장 운영 시간 알려줘");
+        assertThat(r.notFound()).isTrue();
+        assertThat(r.answer()).isEqualTo(DocsAnswerer.NOT_FOUND_TEXT);
+        assertThat(r.citations()).isEmpty();
+    }
+
+    @Test
+    void 장면A_새_공지를_올리면_같은_질문에_바로_답한다() {
+        String q = "주차장 도장 공사 언제야?";
+        assertThat(ask(q).notFound()).isTrue();
+
+        var notice = reader.read(Path.of("seed/demo/11_공지_주차장도장공사.md"));
+        var up = documents.upsert(1L, null, notice.title(), notice.docType(), notice.body());
+        assertThat(up.docNo()).isEqualTo("11");
+        assertThat(up.chunksAdded()).isEqualTo(1);
+
+        ChatReply after = ask(q);
+        assertThat(after.notFound()).isFalse();
+        assertThat(after.citations().get(0).docNo()).isEqualTo("11");
+    }
+
+    @Test
+    void 장면B_이번_달_전기는_도구_숫자로_답한다() {
+        ChatReply r = ask("이번 달 전기 왜 많이 나왔어?");
+        assertThat(r.route()).isEqualTo(Route.ENERGY);
+        assertThat(r.answer()).contains("340kWh").contains("42% 많아요").contains("전열 기구");
+        assertThat(r.footer()).isEqualTo(EnergyChatHandler.FOOTER);
+        assertThat(r.toolCalls()).extracting(t -> t.name()).containsExactly("get_energy_usage");
+        assertThat(r.citations()).singleElement().satisfies(c -> assertThat(c.docNo()).isEqualTo("09"));
+        @SuppressWarnings("unchecked")
+        List<Object> series = (List<Object>) ((Map<String, Object>) r.chart()).get("series");
+        assertThat(series).hasSize(12);
+        assertThat(r.numberCheck().passed()).as(r.numberCheck().toString()).isTrue();
+    }
+
+    @Test
+    void 지난_7월_전기() {
+        ChatReply r = ask("지난 7월 전기 사용량은 얼마였어?");
+        assertThat(r.answer()).contains("2026년 7월").contains("330kWh");
+        assertThat(r.numberCheck().passed()).isTrue();
+    }
+
+    @Test
+    void 장면C_독서실_예약은_확인_카드만_만든다() {
+        ChatReply r = ask("토요일 오후 2시에 독서실 3시간 잡아줘");
+        assertThat(r.route()).isEqualTo(Route.RESERVATION);
+        assertThat(r.answer()).contains("12월 5일(토) 14:00~17:00, 3시간");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> card = (Map<String, Object>) r.card();
+        assertThat(card.get("kind")).isEqualTo("confirm");
+        assertThat(reservations.countByStatus(ReservationStatus.CONFIRMED)).isZero();
+        assertThat(r.toolCalls().get(0).args().get("confirm").asBoolean()).isFalse();
+        assertThat(r.numberCheck().passed()).isTrue();
+    }
+
+    @Test
+    void 장면C_6시간은_거절과_4시간_대안() {
+        ChatReply r = ask("토요일 오후 2시에 독서실 6시간 잡아줘");
+        assertThat(r.answer()).contains("1회 최대 4시간").contains("14:00~18:00, 4시간");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> card = (Map<String, Object>) r.card();
+        assertThat(card.get("kind")).isEqualTo("alternative");
+        assertThat(r.numberCheck().passed()).isTrue();
+    }
+
+    @Test
+    void 예약_규칙_질문은_문서로_답한다() {
+        ChatReply r = ask("독서실 하루에 몇 시간까지 예약할 수 있어?");
+        assertThat(r.route()).isEqualTo(Route.DOCS);
+        assertThat(r.citations().get(0).docNo()).isEqualTo("04");
+    }
+
+    @Test
+    void 빠진_정보는_되묻는다() {
+        ChatReply r = ask("독서실 잡아줘");
+        assertThat(r.route()).isEqualTo(Route.RESERVATION);
+        assertThat(r.answer()).contains("날짜").contains("시작 시각").contains("이용 시간");
+    }
+
+    @Test
+    void 범위_밖_질문() {
+        ChatReply r = ask("오늘 날씨 어때?");
+        assertThat(r.route()).isEqualTo(Route.OUT_OF_SCOPE);
+        assertThat(r.answer()).isEqualTo(ChatService.OUT_OF_SCOPE_TEXT);
+    }
+}

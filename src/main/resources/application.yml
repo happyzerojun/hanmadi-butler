@@ -51,6 +51,8 @@ app:
       min-cosine: 0.80
       min-coverage: 0.5
       top-chunks: 3
+      scope: corpus        # E7: 단지 문서 전체에서 핵심어 존재 확인(이전: top-chunks)
+      subtokens: false     # E7b 후보: 복합어 조각도 인정
   reservation:
     preview-ttl-minutes: 5   # 확인 카드 유효 시간
   llm:

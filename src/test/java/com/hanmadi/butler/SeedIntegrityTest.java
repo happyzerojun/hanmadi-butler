@@ -43,8 +43,8 @@ class SeedIntegrityTest {
     }
 
     @Test
-    void 검증_세트_12문항의_정답_문서가_존재한다() throws IOException {
-        assertAnswersExist("eval/dev_questions.md", 12);
+    void 검증_세트_22문항의_정답_문서가_존재한다() throws IOException {
+        assertAnswersExist("eval/dev_questions.md", 22);
     }
 
     private void assertAnswersExist(String file, int expectedCount) throws IOException {

@@ -28,8 +28,17 @@ import com.hanmadi.butler.core.search.HybridRetriever.Retrieval;
 public class AnswerabilityGate {
 
     @ConfigurationProperties(prefix = "app.search.gate")
-    public record Props(double minCosine, double minCoverage, int topChunks) {
+    /**
+     * scope: TOP_CHUNKS = 상위 문단에 핵심어가 있는가(E2, 초기안), CORPUS = 단지 문서 어디에라도 있는가(E7).
+     * subtokens: 복합어를 Nori로 쪼갠 2글자 이상 조각이 있어도 "있다"로 본다(E7).
+     */
+    public enum Scope { TOP_CHUNKS, CORPUS }
+
+    public record Props(double minCosine, double minCoverage, int topChunks, Scope scope, boolean subtokens) {
         public Props {
+            if (scope == null) {
+                scope = Scope.CORPUS;
+            }
             if (minCoverage <= 0) {
                 minCoverage = 0.5;
             }
@@ -48,9 +57,11 @@ public class AnswerabilityGate {
     private final SynonymDictionary synonyms;
     private final Props props;
     private final Set<String> generic;
+    private final CorpusText corpus;
 
     public AnswerabilityGate(KoreanTextAnalyzer analyzer, SynonymDictionary synonyms, Props props,
-                             SeedProperties seed) {
+                             SeedProperties seed, CorpusText corpus) {
+        this.corpus = corpus;
         this.analyzer = analyzer;
         this.synonyms = synonyms;
         this.props = props;
@@ -78,6 +89,21 @@ public class AnswerabilityGate {
         return new ArrayList<>(out);
     }
 
+    /** 그 말(또는 동의어, 설정에 따라 복합어 조각)이 텍스트에 있는가. */
+    private boolean present(String term, java.util.function.Predicate<String> inText) {
+        if (inText.test(term) || synonyms.rawSynonyms(term).stream().anyMatch(inText)) {
+            return true;
+        }
+        if (props.subtokens()) {
+            for (String part : analyzer.tokens(term)) {
+                if (part.length() >= 2 && !part.equals(term) && !generic.contains(part) && inText.test(part)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public Verdict judge(String query, Retrieval retrieval) {
         List<ScoredChunk> top = retrieval.ranked().subList(0, Math.min(props.topChunks(), retrieval.ranked().size()));
         if (top.isEmpty()) {
@@ -88,10 +114,10 @@ public class AnswerabilityGate {
                 .collect(Collectors.joining("\n"))
                 .toLowerCase();
         List<String> terms = coreTerms(query);
+        java.util.function.Predicate<String> inText = props.scope() == Scope.CORPUS ? corpus::contains : haystack::contains;
         List<String> missing = new ArrayList<>();
         for (String t : terms) {
-            boolean found = haystack.contains(t) || synonyms.rawSynonyms(t).stream().anyMatch(haystack::contains);
-            if (!found) {
+            if (!present(t, inText)) {
                 missing.add(t);
             }
         }
@@ -105,7 +131,7 @@ public class AnswerabilityGate {
         }
         if (coverage < props.minCoverage()) {
             return new Verdict(false, cos, coverage, terms, missing,
-                    String.format("핵심어 포함률 %.2f < 기준 %.2f, 문서에 없는 말: %s", coverage, props.minCoverage(),
+                    String.format("핵심어 포함률 %.2f < 기준 %.2f, 단지 문서에 없는 말: %s", coverage, props.minCoverage(),
                             missing));
         }
         return new Verdict(true, cos, coverage, terms, missing, "통과");

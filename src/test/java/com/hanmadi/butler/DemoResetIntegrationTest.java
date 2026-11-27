@@ -47,7 +47,7 @@ class DemoResetIntegrationTest {
         assertThat(summary.documents()).isEqualTo(10);
         assertThat(summary.energyMonths()).isEqualTo(12);
         assertThat(summary.testQuestions()).isEqualTo(20);
-        assertThat(summary.devQuestions()).isEqualTo(12);
+        assertThat(summary.devQuestions()).isEqualTo(22);
 
         var h = households.findByDongAndHo("101", "1203").orElseThrow();
         assertThat(h.getAreaBand()).isEqualTo("84");
@@ -95,6 +95,6 @@ class DemoResetIntegrationTest {
         assertThat(usages.count()).isEqualTo(36);
         assertThat(peers.count()).isEqualTo(36);
         assertThat(questions.findBySplitOrderById(Split.TEST).size()
-                + questions.findBySplitOrderById(Split.DEV).size()).isEqualTo(32);
+                + questions.findBySplitOrderById(Split.DEV).size()).isEqualTo(42);
     }
 }

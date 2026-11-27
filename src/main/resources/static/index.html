@@ -50,6 +50,10 @@
   .me { align-self: flex-end; background: var(--navy-2); color: #fff; border-bottom-right-radius: 4px; }
   .bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
   .bot.notfound { background: var(--warn-soft); border-color: #efc2b8; color: #6a2416; font-weight: 700; font-size: 15px; }
+  body.video .bot.notfound { font-size: 17px; padding: 12px 14px; }
+  /* 찾지 못함 아래 관련 문서 링크(결정 1): 답이 아니라 열람용이라 작게 */
+  .related { align-self: flex-start; max-width: 88%; font-size: 11.5px; line-height: 1.5; color: var(--ink-2); margin-top: -4px; white-space: normal; }
+  .related a { color: var(--navy-2); text-decoration: underline; cursor: pointer; }
   .bot.typing { color: var(--ink-2); font-style: italic; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); background: #fff; }
   .chip { border: 1px solid var(--green-2); color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 5px 10px; font-size: 12px; }
@@ -316,6 +320,7 @@ async function renderReply(r) {
   if (r.card && r.card.kind === "confirm") chat.appendChild(confirmCard(r.card.card));
   if (r.card && r.card.kind === "alternative") chat.appendChild(alternativeCard(r.card));
   if (r.card && r.card.kind === "defect") chat.appendChild(defectCard(r.card.card));
+  if (r.card && r.card.kind === "related") chat.appendChild(relatedLinks(r.card.docs));
   if (r.citations && r.citations.length && r.route === "DEFECT") chat.appendChild(evidence(r.citations));
   if (r.footer) chat.appendChild(el("div", "footer-note", r.footer));
   scroll();
@@ -371,10 +376,10 @@ function numberSummary(matches) {
   return box;
 }
 
-function evidence(cits) {
+function evidence(cits, head = "근거") {
   const box = el("div", "evidence");
   const top = cits[0];
-  box.appendChild(el("div", "src", `근거 · ${top.docTitle}${top.section ? " · " + top.section : ""}`));
+  box.appendChild(el("div", "src", `${head} · ${top.docTitle}${top.section ? " · " + top.section : ""}`));
   top.text.split("\n").forEach((line, i) => box.appendChild(el("div", "line" + (i === top.highlightLine ? " on" : ""), line)));
   if (cits.length > 1) {
     const more = el("button", "more", `다른 근거 보기 (${cits.length - 1})`); more.type = "button";
@@ -383,6 +388,27 @@ function evidence(cits) {
     more.onclick = () => others.classList.toggle("open");
     box.appendChild(more); box.appendChild(others);
   }
+  return box;
+}
+
+/** "관련 있어 보이는 문서: [제목 · 섹션]" 링크. 누르면 그 문단 원문을 근거 카드처럼 연다(형광펜 없음). */
+function relatedLinks(docs) {
+  const box = el("div", "related");
+  box.appendChild(document.createTextNode("관련 있어 보이는 문서: "));
+  const shortTitle = (t) => t.replace(/^\[공지\]\s*/, "").replace(/\s*\([^)]*\)\s*$/, "").replace(/^한울마을\s*/, "");
+  docs.forEach((d, i) => {
+    if (i) box.appendChild(document.createTextNode(", "));
+    // 줄바꿈이 자연스럽게 되도록 버튼 대신 링크(<a>)로 둔다
+    const b = el("a", null, `[${shortTitle(d.docTitle)}${d.section ? " · " + d.section : ""}]`); b.href = "#"; b.setAttribute("role", "button");
+    let opened = null;
+    b.onclick = (e) => {
+      e.preventDefault();
+      if (opened) { opened.remove(); opened = null; return; }
+      opened = evidence([d], "원문(답 아님)");
+      box.after(opened); scroll();
+    };
+    box.appendChild(b);
+  });
   return box;
 }
 

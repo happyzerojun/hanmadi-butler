@@ -82,7 +82,16 @@ class ChatFlowIntegrationTest {
     @Test
     void 장면A_새_공지를_올리면_같은_질문에_바로_답한다() {
         String q = "주차장 도장 공사 언제야?";
-        assertThat(ask(q).notFound()).isTrue();
+        ChatReply before = ask(q);
+        assertThat(before.notFound()).isTrue();
+        // 결정 1: 찾지 못함은 그대로, 관련 문서는 링크로만(답 문장·인용·형광펜·숫자 없음)
+        assertThat(before.answer()).isEqualTo(DocsAnswerer.NOT_FOUND_TEXT).doesNotContainPattern("\\d");
+        assertThat(before.citations()).isEmpty();
+        assertThat(before.numberCheck().passed()).isTrue();
+        var related = (DocsAnswerer.RelatedDocs) before.card();
+        assertThat(related.kind()).isEqualTo("related");
+        assertThat(related.docs()).hasSizeBetween(1, 2)
+                .allSatisfy(c -> assertThat(c.highlightLine()).isEqualTo(-1));
 
         var notice = reader.read(Path.of("seed/demo/11_공지_주차장도장공사.md"));
         var up = documents.upsert(1L, null, notice.title(), notice.docType(), notice.body());

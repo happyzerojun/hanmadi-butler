@@ -25,7 +25,9 @@ import com.hanmadi.butler.core.search.ScoredChunk;
 @Component
 public class DocsAnswerer {
 
-    public static final String NOT_FOUND_TEXT = "단지 문서에서 관련 내용을 찾지 못했어요. 관리사무소에 문의해 주세요.";
+    public static final String NOT_FOUND_TEXT = "정확한 답은 단지 문서에서 찾지 못했어요. 관리사무소에 문의해 주세요.";
+    /** 찾지 못함 응답 아래에 링크로만 붙이는 관련 문서 수(결정 1). */
+    static final int RELATED = 2;
     static final int SHOWN = 3;
 
     private final HybridRetriever retriever;
@@ -41,7 +43,18 @@ public class DocsAnswerer {
         this.om = om;
     }
 
-    public record SearchResult(boolean answerable, List<Citation> citations, Verdict verdict, ToolCall toolCall) {
+    /**
+     * @param related 근거 판정을 통과하지 못했을 때만 채운다. 검색 상위 문단의 문서·섹션(원문 열람용)이며 답 문장에는 쓰지 않는다.
+     */
+    public record SearchResult(boolean answerable, List<Citation> citations, Verdict verdict, ToolCall toolCall,
+                               List<Citation> related) {
+    }
+
+    /**
+     * 찾지 못함 응답 아래 "관련 있어 보이는 문서" 링크(결정 1). 답을 만들지 않으므로 형광펜(-1)·점수 없이
+     * 문서·섹션 제목과 원문만 담는다. 화면은 제목을 링크로 보여 주고, 누르면 원문을 연다.
+     */
+    public record RelatedDocs(String kind, List<Citation> docs) {
     }
 
     /** search_docs 도구. 게이트를 통과하지 못하면 citations는 비어 있다. */
@@ -64,14 +77,28 @@ public class DocsAnswerer {
         result.put("answerable", v.answerable());
         result.set("hits", om.valueToTree(citations.stream()
                 .map(c -> new Object[] {c.docNo(), c.section(), Math.round(c.score() * 10000) / 10000.0}).toList()));
-        return new SearchResult(v.answerable(), citations, v, new ToolCall("search_docs", args, result, ms));
+        List<Citation> related = new ArrayList<>();
+        if (!v.answerable()) {
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (ScoredChunk c : r.ranked()) {
+                if (related.size() >= RELATED) {
+                    break;
+                }
+                if (seen.add(c.docNo() + "|" + c.section())) {
+                    related.add(new Citation(c.docNo(), c.docTitle(), c.section(), c.text(), -1, 0));
+                }
+            }
+        }
+        return new SearchResult(v.answerable(), citations, v, new ToolCall("search_docs", args, result, ms), related);
     }
 
     public HandlerResult answer(Long complexId, String question) {
         SearchResult s = searchDocs(complexId, question);
         var gateJson = om.valueToTree(s.verdict());
         if (!s.answerable()) {
-            return new HandlerResult(Route.DOCS, NOT_FOUND_TEXT, List.of(), List.of(s.toolCall()), null, null, null,
+            // 답 문장·인용·형광펜 없이 관련 문서 링크만 붙인다. 판정과 평가 집계는 그대로 "찾지 못함".
+            Object card = s.related().isEmpty() ? null : new RelatedDocs("related", s.related());
+            return new HandlerResult(Route.DOCS, NOT_FOUND_TEXT, List.of(), List.of(s.toolCall()), card, null, null,
                     true, gateJson, List.of(Evidence.fixed(NOT_FOUND_TEXT)));
         }
         Citation top = s.citations().get(0);

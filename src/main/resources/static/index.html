@@ -319,6 +319,7 @@ function renderTrace(q, r) {
   tags.appendChild(el("span", "tag route", "라우팅: " + (ROUTE_KO[r.route] || r.route)));
   tags.appendChild(el("span", "tag", "답변: " + (r.answerSource === "LLM" ? "LLM 문장" : "템플릿(키 없이 동작)")));
   if (r.llmNote) tags.appendChild(el("span", "tag", r.llmNote));
+  if (r.followUp) tags.appendChild(el("span", "tag good", r.followUp));
   tags.appendChild(el("span", "tag " + (r.numberCheck.passed ? "good" : "bad"), r.numberCheck.passed ? "숫자 검사 통과" : "숫자 불일치: " + r.numberCheck.mismatches.join(", ")));
   if (r.notFound) tags.appendChild(el("span", "tag bad", "근거 없음 → 답하지 않음"));
   tags.appendChild(el("span", "tag", `${r.elapsedMs}ms`));

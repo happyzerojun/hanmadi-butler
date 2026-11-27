@@ -8,7 +8,11 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -51,10 +55,20 @@ public class ChatService {
     private final Clock clock;
     private final ObjectMapper om;
     private final Set<String> outOfScopeWords;
+    private final List<FollowUp> followUps;
+    /** 세션별 대화 기억(데모용 메모리 저장, 최근 200개 세션만). */
+    private final Map<Long, Map<String, Map<String, Object>>> memory = java.util.Collections.synchronizedMap(
+            new LinkedHashMap<>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<Long, Map<String, Map<String, Object>>> e) {
+                    return size() > 200;
+                }
+            });
 
     public ChatService(List<DomainHandler> handlers, DocsAnswerer docs, NumberGuard guard, AnswerComposer composer,
                        ChatSessionRepository sessions, ChatMessageRepository messages, ToolCallLogRepository toolLogs,
-                       Clock clock, ObjectMapper om, SeedProperties seed) {
+                       Clock clock, ObjectMapper om, SeedProperties seed, List<FollowUp> followUps) {
+        this.followUps = followUps;
         this.handlers = handlers.stream().sorted(Comparator.comparingInt(DomainHandler::order)).toList();
         this.docs = docs;
         this.guard = guard;
@@ -78,8 +92,22 @@ public class ChatService {
         }
         messages.save(new ChatMessage(session, MessageRole.USER, question, null, false, null, now));
 
-        HandlerResult r = route(question, householdId);
-        AnswerComposer.Composed c = composer.compose(question, r);
+        Map<String, Map<String, Object>> mem = memory.computeIfAbsent(session.getId(), k -> new HashMap<>());
+        String effective = question;
+        String followUpNote = null;
+        for (FollowUp f : followUps) {
+            Optional<String> rewritten = f.rewrite(question, mem.computeIfAbsent(f.name(), k -> new HashMap<>()));
+            if (rewritten.isPresent()) {
+                effective = rewritten.get();
+                followUpNote = "앞 대화를 이어받아 \"" + effective + "\"(으)로 처리";
+                break;
+            }
+        }
+        HandlerResult r = route(effective, householdId);
+        for (FollowUp f : followUps) {
+            f.remember(effective, r, mem.computeIfAbsent(f.name(), k -> new HashMap<>()));
+        }
+        AnswerComposer.Composed c = composer.compose(effective, r);
 
         ChatMessage saved = messages.save(new ChatMessage(session, MessageRole.ASSISTANT, c.answer(),
                 r.route().name(), r.notFound(), om.valueToTree(r.citations()), now));
@@ -89,7 +117,7 @@ public class ChatService {
         long ms = (System.nanoTime() - t0) / 1_000_000;
         return new ChatReply(session.getId(), saved.getId(), r.route(), c.answer(), c.source(),
                 r.notFound(), r.citations(), r.toolCalls(), r.card(), r.chart(), r.footer(), c.numberCheck(), r.gate(),
-                ms, true, c.note());
+                ms, true, c.note(), followUpNote);
     }
 
     /** 라우팅만(평가 러너도 쓴다). */

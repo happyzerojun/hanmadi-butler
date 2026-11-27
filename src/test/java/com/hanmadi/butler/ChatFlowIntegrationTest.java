@@ -159,4 +159,41 @@ class ChatFlowIntegrationTest {
         assertThat(r.route()).isEqualTo(Route.OUT_OF_SCOPE);
         assertThat(r.answer()).isEqualTo(ChatService.OUT_OF_SCOPE_TEXT);
     }
+
+    @Test
+    void 이어서_말하기_거절_뒤_그럼_4시간으로() {
+        ChatReply first = chat.chat(null, 1L, "토요일 오후 2시에 독서실 6시간 잡아줘");
+        ChatReply next = chat.chat(first.sessionId(), 1L, "그럼 4시간으로 해줘");
+        assertThat(next.followUp()).contains("12월 5일 14시에 독서실 4시간 잡아줘");
+        assertThat(next.route()).isEqualTo(Route.RESERVATION);
+        assertThat(next.answer()).contains("14:00~18:00, 4시간");
+        ChatReply moved = chat.chat(first.sessionId(), 1L, "3시로 바꿔줘");
+        assertThat(moved.answer()).contains("15:00~19:00, 4시간");
+    }
+
+    @Test
+    void 이어서_말하기_가스는() {
+        ChatReply first = chat.chat(null, 1L, "이번 달 전기 왜 많이 나왔어?");
+        ChatReply gas = chat.chat(first.sessionId(), 1L, "가스는?");
+        assertThat(gas.route()).isEqualTo(Route.ENERGY);
+        assertThat(gas.answer()).contains("2026년 11월 가스 사용량은 42m3");
+        ChatReply prev = chat.chat(first.sessionId(), 1L, "지난달은?");
+        assertThat(prev.answer()).contains("2026년 10월 가스 사용량은 28m3");
+        assertThat(prev.numberCheck().passed()).isTrue();
+    }
+
+    @Test
+    void 주제가_바뀌면_이어받지_않는다() {
+        ChatReply first = chat.chat(null, 1L, "이번 달 전기 왜 많이 나왔어?");
+        chat.chat(first.sessionId(), 1L, "비닐은 무슨 요일에 버려?");
+        ChatReply r = chat.chat(first.sessionId(), 1L, "가스는?");
+        assertThat(r.followUp()).isNull();
+        assertThat(r.route()).isNotEqualTo(Route.ENERGY);
+    }
+
+    @Test
+    void 새_대화에서는_이어받을_것이_없다() {
+        ChatReply r = chat.chat(null, 1L, "그럼 4시간으로 해줘");
+        assertThat(r.followUp()).isNull();
+    }
 }

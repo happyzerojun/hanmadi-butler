@@ -22,7 +22,7 @@ import com.hanmadi.butler.core.eval.EvalEnums.Split;
 public class EvalQuestionParser {
 
     private static final Pattern ROW =
-            Pattern.compile("^\\|\\s*(D?\\d+)\\s*\\|\\s*(.+?)\\s*\\|\\s*(\\S+)\\s*\\|\\s*(.+?)\\s*\\|");
+            Pattern.compile("^\\|\\s*([DH]?\\d+)\\s*\\|\\s*(.+?)\\s*\\|\\s*(\\S+)\\s*\\|\\s*(.+?)\\s*\\|");
 
     public List<EvalQuestion> parse(Path file, Split split) {
         List<String> lines;
@@ -40,7 +40,8 @@ public class EvalQuestionParser {
 
     private EvalQuestion toQuestion(Matcher m, Split split) {
         String no = m.group(1);
-        String code = split == Split.TEST ? "Q" + no : no;
+        String code = split == Split.TEST ? "Q" + no
+                : split == Split.HOLDOUT && !no.startsWith("H") ? "H" + no : no;
         String text = m.group(2);
         String answer = m.group(3);
         String category = m.group(4);

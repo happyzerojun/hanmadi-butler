@@ -59,6 +59,14 @@ docker compose up -d            # DB (localhost:55432)
 - 데모 기준 시각은 `2026-11-30(월) 10:00 KST`로 고정되어 있습니다(`app.demo.*`). 영상·평가 재현을 위해서입니다.
 - API 키는 환경변수(`.env`의 `ANTHROPIC_API_KEY`)로만 넣습니다. 저장소에 키를 넣지 않습니다.
 
+## 블라인드 평가(사람이 쓴 질문, AI 미열람)
+
+개발에 쓴 AI가 본 적 없는 질문으로 정확도를 잰다. 시험 세트(20문항)는 설계 중에 AI가 읽었기 때문이다.
+
+1. `seed/eval/holdout_questions.md`의 표에 질문을 한 줄씩 쓴다(형식은 파일 안내 참고: H번호, 질문, 정답 문서 번호 또는 `없음`, 유형).
+2. `docker compose up -d` 후 `./gradlew eval`
+3. `build/eval/latest/summary.md`의 "블라인드 세트" 표가 점수다. 문항별 결과는 `holdout-detail.md`에 따로 저장되며, 개발 중 AI는 이 두 파일(질문 파일과 상세 결과)을 열지 않는다.
+
 ## LLM과 MCP
 
 - LLM 모드: `app.llm.mode` 또는 `POST /api/llm/mode {"mode":"RECORD"}`. 키(`ANTHROPIC_API_KEY`)가 없으면 자동으로 녹화본 재생, 녹화본도 없으면 템플릿 답변.

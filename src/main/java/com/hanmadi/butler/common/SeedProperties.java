@@ -27,6 +27,7 @@ public record SeedProperties(Path dir, OnStartup onStartup) {
     public Path energyCsv() { return dir.resolve("energy/energy_household_101-1203.csv"); }
     public Path testQuestions() { return dir.resolve("eval/eval_questions.md"); }
     public Path devQuestions() { return dir.resolve("eval/dev_questions.md"); }
+    public Path holdoutQuestions() { return dir.resolve("eval/holdout_questions.md"); }
     public Path userDictionary() { return dir.resolve("search/userdict.txt"); }
     public Path synonyms() { return dir.resolve("search/synonyms.txt"); }
     public Path genericTerms() { return dir.resolve("search/generic_terms.txt"); }

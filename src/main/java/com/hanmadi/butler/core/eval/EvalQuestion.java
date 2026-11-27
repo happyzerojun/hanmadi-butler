@@ -25,7 +25,7 @@ public class EvalQuestion {
     private String code;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 4)
+    @Column(nullable = false, length = 8)
     private Split split;
 
     @Column(nullable = false, columnDefinition = "text")

@@ -94,6 +94,7 @@ class DemoResetIntegrationTest {
         assertThat(docs.count()).isEqualTo(10);
         assertThat(usages.count()).isEqualTo(36);
         assertThat(peers.count()).isEqualTo(36);
-        assertThat(questions.count()).isEqualTo(32);
+        assertThat(questions.findBySplitOrderById(Split.TEST).size()
+                + questions.findBySplitOrderById(Split.DEV).size()).isEqualTo(32);
     }
 }

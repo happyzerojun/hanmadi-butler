@@ -33,7 +33,8 @@ public final class EvalReport {
             if (ss.isEmpty()) {
                 continue;
             }
-            md.append("## ").append(split == Split.TEST ? "시험 세트(TEST)" : "검증 세트(DEV)").append("\n\n");
+            md.append("## ").append(split == Split.TEST ? "시험 세트(TEST)"
+                    : split == Split.DEV ? "검증 세트(DEV)" : "블라인드 세트(HOLDOUT, 사람이 작성·AI 미열람)").append("\n\n");
             md.append("### 검색 방식 비교\n\n");
             md.append("| 방식 | 동의어 | hit@1 | hit@3 | hit@5 | MRR | 근거 없음 정확도 | 답할지 말지 정확도 |\n");
             md.append("|---|---|---|---|---|---|---|---|\n");
@@ -64,6 +65,11 @@ public final class EvalReport {
             md.append("| 추정 비용 | 합계 $").append(String.format("%.4f", main.costUsd())).append(", 문항당 $")
                     .append(String.format("%.4f", main.routeN() == 0 ? 0 : main.costUsd() / main.routeN()))
                     .append(" |\n\n");
+            if (split == Split.HOLDOUT) {
+                // 블라인드 문항은 문항별 표를 요약에 넣지 않는다(holdout-detail.md에 따로 저장, 개발 중 열람 금지).
+                md.append("문항별 결과는 holdout-detail.md에 따로 저장했다(개발 중 열람하지 않음).\n\n");
+                continue;
+            }
             md.append("### 문항별(하이브리드, 동의어 켬)\n\n");
             md.append("| # | 질문 | 정답 | 상위 문서 | 순위 | 답함 | 라우팅 | 인용 | 숫자 | 답변 | ms | 토큰 |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
             for (Row r : main.rows()) {
@@ -88,6 +94,9 @@ public final class EvalReport {
         StringBuilder csv = new StringBuilder(
                 "split,mode,synonyms,code,question,expected,top_docs,rank,answered,answerability_ok,route,route_ok,cited,number_mismatch,latency_ms,answer_source,input_tokens,output_tokens,cost_usd\n");
         for (Summary s : summaries) {
+            if (s.config().split() == Split.HOLDOUT) {
+                continue;
+            }
             for (Row r : s.rows()) {
                 csv.append(s.config().split()).append(',').append(s.config().mode()).append(',')
                         .append(s.config().synonyms()).append(',').append(r.code()).append(",\"")
@@ -101,6 +110,29 @@ public final class EvalReport {
             }
         }
         return csv.toString();
+    }
+
+    /** 블라인드 세트 문항별 결과(사람이 확인하는 용도). 개발 중 AI는 이 파일을 열지 않는다. */
+    public static String holdoutDetail(List<Summary> summaries) {
+        StringBuilder md = new StringBuilder("# 블라인드 세트 문항별 결과(하이브리드, 동의어 켬)\n\n");
+        md.append("| # | 질문 | 정답 | 상위 문서 | 순위 | 답할지 말지 |\n|---|---|---|---|---|---|\n");
+        summaries.stream().filter(s -> s.config().split() == Split.HOLDOUT && s.config().mode() == SearchMode.HYBRID
+                        && s.config().synonyms())
+                .flatMap(s -> s.rows().stream())
+                .forEach(r -> md.append("| ").append(r.code()).append(" | ").append(r.question()).append(" | ")
+                        .append(r.expected()).append(" | ").append(String.join(", ", r.topDocs())).append(" | ")
+                        .append(r.rank() == null ? "-" : r.rank()).append(" | ")
+                        .append(r.correctAnswerability() ? "O" : "X").append(" |\n"));
+        return md.toString();
+    }
+
+    public static void writeHoldoutDetail(Path dir, String markdown) {
+        try {
+            Files.createDirectories(dir);
+            Files.writeString(dir.resolve("holdout-detail.md"), markdown, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public static void write(Path dir, String markdown, String csv) {

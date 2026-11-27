@@ -45,7 +45,8 @@ class RetrievalComparisonTest {
         assumeTrue(embedder.available(), "임베딩 모델 없음: ./gradlew downloadModel");
         reset.reset();
 
-        for (Split split : Split.values()) {
+        // 블라인드(HOLDOUT) 문항은 출력하지 않는다(개발 중 열람 금지).
+        for (Split split : new Split[] {Split.TEST, Split.DEV}) {
             List<EvalQuestion> qs = questions.findBySplitOrderById(split);
             System.out.println("\n== " + split + " ==");
             System.out.println("방식 | 동의어 | hit@1 | hit@3 | hit@5 | MRR | 근거없음 문항 1위 코사인");

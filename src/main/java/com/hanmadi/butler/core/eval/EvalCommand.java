@@ -44,8 +44,10 @@ public class EvalCommand implements ApplicationRunner {
     private final Path outputDir;
     private final String changed;
     private final ConfigurableApplicationContext context;
+    private final EvalQuestionRepository questions;
 
     public EvalCommand(EvalRunner runner, AnswerabilityGate gate, Clock clock, ConfigurableApplicationContext context,
+                       EvalQuestionRepository questions,
                        @Value("${app.eval.output-dir:build/eval}") Path outputDir,
                        @Value("${app.eval.changed:}") String changed) {
         this.runner = runner;
@@ -54,13 +56,18 @@ public class EvalCommand implements ApplicationRunner {
         this.outputDir = outputDir;
         this.changed = changed;
         this.context = context;
+        this.questions = questions;
     }
 
     @Override
     public void run(ApplicationArguments args) {
         String commit = gitCommit();
         List<Summary> all = new ArrayList<>();
+        boolean hasHoldout = !questions.findBySplitOrderById(Split.HOLDOUT).isEmpty();
         for (Split split : Split.values()) {
+            if (split == Split.HOLDOUT && !hasHoldout) {
+                continue;
+            }
             all.add(runner.run(new Config(split, SearchMode.BM25, false, changed, null, commit)));
             all.add(runner.run(new Config(split, SearchMode.BM25, true, changed, null, commit)));
             all.add(runner.run(new Config(split, SearchMode.VECTOR, false, changed, null, commit)));
@@ -72,6 +79,11 @@ public class EvalCommand implements ApplicationRunner {
         EvalReport.write(dir, EvalReport.markdown(all, now, commit, gate.props().toString()), EvalReport.csv(all));
         EvalReport.write(outputDir.resolve("latest"), EvalReport.markdown(all, now, commit, gate.props().toString()),
                 EvalReport.csv(all));
+        if (hasHoldout) {
+            String detail = EvalReport.holdoutDetail(all);
+            EvalReport.writeHoldoutDetail(dir, detail);
+            EvalReport.writeHoldoutDetail(outputDir.resolve("latest"), detail);
+        }
         log.info("평가 완료: {}", dir.toAbsolutePath());
         if (Boolean.getBoolean("app.eval.exit")) {
             System.exit(SpringApplication.exit(context));

@@ -38,7 +38,7 @@ public class EvalRun {
     private LocalDateTime finishedAt;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 4)
+    @Column(nullable = false, length = 8)
     private Split split;
 
     @Enumerated(EnumType.STRING)

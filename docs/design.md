@@ -87,7 +87,7 @@ com.hanmadi.butler
 │  ├─ EnergyMeterSource       CSV → (실제) 원격 검침 API
 │  └─ ReservationBackend      로컬 DB → (실제) 커뮤니티 예약 시스템
 ├─ api/                       REST 컨트롤러, 오류 응답, X-Household-Id 처리
-├─ mcp/                       Spring AI MCP 서버 (위 도구 3개를 같은 서비스로 노출)
+├─ mcp/                       Spring AI MCP 서버 (도구 4개: 위 3개 + request_defect_repair, 같은 서비스로 노출)
 └─ common/                    DemoClock, 오류 코드, JSON 유틸
 ```
 
@@ -228,7 +228,7 @@ flowchart LR
 
 오류 코드 추가: `PREVIEW_EXPIRED`, `HOUSEHOLD_OVERLAP`, `NEEDS_SLOT`(빠진 슬롯 되묻기).
 
-MCP 도구 3개는 SVC_01 4.2 그대로. 단 `reserve_facility`는 MCP에서 `confirm=true`를 **거부**한다(확정은 사람 버튼만). SVC_01 원안과 다른 점이라 확인 받는다(결정 D4에 포함).
+MCP 도구는 SVC_01 4.2의 3개에 하자 AS 접수 미리보기(`request_defect_repair`, 11/27 추가)를 더해 4개다. 단 `reserve_facility`는 MCP에서 `confirm=true`를 **거부**한다(확정은 사람 버튼만). SVC_01 원안과 다른 점이라 확인 받는다(결정 D4에 포함).
 
 ---
 

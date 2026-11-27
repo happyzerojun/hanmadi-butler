@@ -45,11 +45,14 @@ public class EvalCommand implements ApplicationRunner {
     private final String changed;
     private final ConfigurableApplicationContext context;
     private final EvalQuestionRepository questions;
+    private final boolean publish;
 
     public EvalCommand(EvalRunner runner, AnswerabilityGate gate, Clock clock, ConfigurableApplicationContext context,
                        EvalQuestionRepository questions,
                        @Value("${app.eval.output-dir:build/eval}") Path outputDir,
-                       @Value("${app.eval.changed:}") String changed) {
+                       @Value("${app.eval.changed:}") String changed,
+                       @Value("${app.eval.publish:false}") boolean publish) {
+        this.publish = publish;
         this.runner = runner;
         this.gate = gate;
         this.clock = clock;
@@ -85,6 +88,9 @@ public class EvalCommand implements ApplicationRunner {
             EvalReport.writeHoldoutDetail(dir, detail);
             EvalReport.writeHoldoutDetail(outputDir.resolve("latest"), detail);
         }
+        if (publish) {
+            publish(EvalReport.markdown(all, now, commit, gate.props().toString()), EvalReport.csv(all));
+        }
         log.info("평가 완료: {}", dir.toAbsolutePath());
         if (Boolean.getBoolean("app.eval.exit")) {
             System.exit(SpringApplication.exit(context));
@@ -100,6 +106,27 @@ public class EvalCommand implements ApplicationRunner {
             }
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    /** docs/eval/results-latest.{md,csv}와 README 평가 표를 함께 갱신한다(손으로 옮기다 숫자가 어긋나지 않게). */
+    private void publish(String markdown, String csv) {
+        try {
+            Path docs = Path.of("docs/eval");
+            EvalReport.write(docs, markdown, csv);
+            java.nio.file.Files.move(docs.resolve("summary.md"), docs.resolve("results-latest.md"),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            java.nio.file.Files.move(docs.resolve("results.csv"), docs.resolve("results-latest.csv"),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Path readme = Path.of("README.md");
+            if (java.nio.file.Files.exists(readme)) {
+                String r = java.nio.file.Files.readString(readme, StandardCharsets.UTF_8);
+                java.nio.file.Files.writeString(readme, EvalReport.replaceReadmeBlock(r, EvalReport.readmeTable(markdown)),
+                        StandardCharsets.UTF_8);
+            }
+            log.info("docs/eval/results-latest.md·csv와 README 평가 표를 갱신했다");
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
         }
     }
 }

@@ -143,7 +143,7 @@ tasks.register('downloadModel') {
 // 시드를 다시 적재한 깨끗한 상태에서 두 세트 × 5가지 검색 설정을 돌려 build/eval/latest/summary.md, results.csv를 쓴다.
 tasks.register('eval', JavaExec) {
     group = 'hanmadi'
-    description = '평가 20문항(시험)과 12문항(검증)을 돌려 비교표를 만든다.'
+    description = '시험·검증(DEV·DEV2·DEV3) 세트를 돌려 비교표를 만들고 docs/eval·README 표를 갱신한다.'
     dependsOn 'classes'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'com.hanmadi.butler.ButlerApplication'
@@ -153,5 +153,7 @@ tasks.register('eval', JavaExec) {
     doFirst { runTmp.mkdirs() }
     jvmArgs jvmDefaults + ["-Djava.io.tmpdir=${runTmp.absolutePath}", '-Dapp.eval.exit=true', '-Xmx768m']
     args '--app.eval.run=true', '--app.seed.on-startup=always', '--spring.main.web-application-type=none',
-         "--app.eval.changed=${project.findProperty('changed') ?: ''}"
+         "--app.eval.changed=${project.findProperty('changed') ?: ''}",
+         // docs/eval/results-latest.{md,csv}와 README 평가 표를 함께 갱신한다(-PnoPublish로 끔)
+         "--app.eval.publish=${!project.hasProperty('noPublish')}"
 }

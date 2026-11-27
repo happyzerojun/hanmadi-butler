@@ -167,4 +167,70 @@ public final class EvalReport {
     private static String frac(int a, int b) {
         return b == 0 ? "-" : a + "/" + b;
     }
+
+    // ───────── README 평가 표(자동 생성, 레드팀 2단계) ─────────
+
+    public static final String README_START = "<!-- eval-table:start (./gradlew eval이 docs/eval/results-latest.md에서 자동 생성) -->";
+    public static final String README_END = "<!-- eval-table:end -->";
+
+    private static final java.util.regex.Pattern SECTION = java.util.regex.Pattern.compile("^## (.+)$");
+    private static final java.util.regex.Pattern HYBRID_ON =
+            java.util.regex.Pattern.compile("^\\| 하이브리드\\(RRF\\) \\| 켬 \\| (.+) \\|$");
+
+    /**
+     * results-latest.md(평가 요약)에서 README용 표를 만든다. 세트마다 하이브리드(동의어 켬) 행과 끝까지 실행 표의
+     * 라우팅·도구와 다른 숫자를 옮긴다. README 표가 평가 결과와 어긋나지 않도록 eval이 이 함수로 README를 갱신하고,
+     * 테스트(ReadmeEvalTableTest)가 같은 함수로 다시 만들어 비교한다.
+     */
+    public static String readmeTable(String resultsMarkdown) {
+        StringBuilder out = new StringBuilder();
+        out.append("| 세트 | hit@1 | MRR | 답할지 말지 | 근거 없음 거절 | 답했고 1위가 정답 | 라우팅 | 도구와 다른 숫자 |\n");
+        out.append("|---|---|---|---|---|---|---|---|\n");
+        String section = null;
+        String[] hybrid = null;
+        String routing = null;
+        String mismatch = null;
+        for (String line : (resultsMarkdown + "\n## 끝").split("\n")) {
+            var sm = SECTION.matcher(line);
+            if (sm.find()) {
+                if (section != null && hybrid != null) {
+                    out.append("| ").append(section).append(" | ").append(hybrid[0]).append(" | ").append(hybrid[3])
+                            .append(" | ").append(hybrid[5]).append(" | ").append(hybrid[4]).append(" | ")
+                            .append(hybrid.length > 6 ? hybrid[6] : "-").append(" | ").append(routing).append(" | ")
+                            .append(mismatch).append(" |\n");
+                }
+                section = sm.group(1).replace(", 조정에 쓰지 않음. E11 이후 재측정은 실패 유형을 본 뒤라 깨끗한 일반화 수치가 아님", ", 조정 후 재측정");
+                hybrid = null;
+                routing = null;
+                mismatch = null;
+                continue;
+            }
+            var hm = HYBRID_ON.matcher(line);
+            if (hm.find() && hybrid == null) {
+                hybrid = hm.group(1).split(" \\| ");
+            } else if (line.startsWith("| 라우팅 정확도 |")) {
+                routing = line.split("\\|")[2].strip();
+            } else if (line.startsWith("| 도구와 다른 숫자를 말한 횟수 |")) {
+                mismatch = line.split("\\|")[2].strip().replace("**", "").replace(" (목표 0)", "");
+            }
+        }
+        return out.toString();
+    }
+
+    /** README의 표시 구간을 새 표로 바꾼다. 구간이 없으면 그대로 돌려준다. */
+    public static String replaceReadmeBlock(String readme, String table) {
+        int a = readme.indexOf(README_START);
+        int b = readme.indexOf(README_END);
+        if (a < 0 || b < a) {
+            return readme;
+        }
+        return readme.substring(0, a + README_START.length()) + "\n" + table + readme.substring(b);
+    }
+
+    /** README에서 표시 구간 안의 표만 꺼낸다(없으면 null). */
+    public static String readmeBlock(String readme) {
+        int a = readme.indexOf(README_START);
+        int b = readme.indexOf(README_END);
+        return a < 0 || b < a ? null : readme.substring(a + README_START.length() + 1, b);
+    }
 }

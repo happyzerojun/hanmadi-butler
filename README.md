@@ -11,15 +11,15 @@
 | 환경 | 주소 | 비고 |
 |---|---|---|
 | 로컬 데모 | <a href="http://localhost:8090">http://localhost:8090</a> | `?video=1`은 영상용 화면, `0` 키로 전 장면 자동 실행 |
-| MCP 서버 | `http://localhost:8090/mcp` | 도구 3개(예약 확정 불가) |
+| MCP 서버 | `http://localhost:8090/mcp` | 도구 4개(예약 확정·AS 접수 확정 불가) |
 
 <sub>대회 규정상 시연은 영상으로만 해요. 공개 배포 서버는 없어요.</sub>
 
 ## 📋 문서
 
 - <a href="docs/design.md">설계 문서</a> : 요구사항, 구조, ERD, API, 근거 판정 설계
-- <a href="docs/eval/results-latest.md">평가 결과</a> : 시험 20문항 · 검증 세트, 검색 방식 3가지 비교
-- <a href="docs/eval/experiments.md">실험 기록</a> : E1~E8, 바꾼 것 하나씩과 채택·기각 이유
+- <a href="docs/eval/results-latest.md">평가 결과</a> : 시험(TEST 20) · 검증(DEV 22 · DEV3 20) · 2차 검증(DEV2 20), 검색 방식 3가지 비교
+- <a href="docs/eval/experiments.md">실험 기록</a> : E1~E12, 바꾼 것 하나씩과 채택·기각 이유
 - <a href="docs/video-conti.md">영상 콘티</a> · <a href="docs/presentation-draft.md">발표 초안</a> · <a href="docs/my-hills-mapping.md">현대건설 적용 매핑</a>
 
 ## 👥 팀원
@@ -104,10 +104,12 @@ flowchart LR
   R --> D["search_docs<br/>BM25 + 벡터 하이브리드"]
   R --> E["get_energy_usage"]
   R --> F["reserve_facility<br/>(미리보기만)"]
+  R --> H["request_defect_repair<br/>(AS 접수 미리보기만)"]
   D --> G["근거 판정<br/>(유사도 + 한 줄 핵심어)"]
   G --> C["AnswerComposer<br/>LLM 또는 템플릿"]
   E --> C
   F --> C
+  H --> C
   C --> N["NumberGuard<br/>숫자 검사"]
   N --> A["답변 + 출처 + AI가 한 일"]
   A -.승인 버튼.-> K["REST 확정<br/>(EXCLUDE 제약)"]
@@ -126,7 +128,7 @@ flowchart LR
 
 - LLM 모드: `app.llm.mode` 또는 `POST /api/llm/mode {"mode":"RECORD"}`. 키(`ANTHROPIC_API_KEY`)가 없으면 자동으로 녹화본 재생, 녹화본도 없으면 템플릿 답변.
 - 녹화본 내보내기: `POST /api/llm/recordings/export` → `seed/recordings/*.json`(커밋해서 다른 PC에서도 같은 답 재생).
-- MCP 서버(Streamable HTTP): `http://localhost:8090/mcp`. 도구 `search_docs`, `get_energy_usage`, `reserve_facility`(미리보기만, `confirm=true` 거부).
+- MCP 서버(Streamable HTTP): `http://localhost:8090/mcp`. 도구 4개 `search_docs`, `get_energy_usage`, `reserve_facility`(미리보기만, `confirm=true` 거부), `request_defect_repair`(AS 접수 미리보기만, `confirm=true` 거부).
 </details>
 
 <details>
@@ -135,10 +137,13 @@ flowchart LR
 ```
 seed/docs/      가상 단지 문서 10개 (RAG 대상)
 seed/energy/    가상 세대 에너지 사용량 CSV (12개월)
-seed/eval/      평가 문항: eval_questions.md(시험 20) · dev_questions.md(검증 22)
+seed/eval/      평가 문항: eval_questions.md(시험 20) · dev_questions.md(검증 22) · dev3_questions.md(가까운 오답 조정 20)
+                · dev2_questions.md(2차 검증 20) · holdout_questions.md(블라인드, 사람이 작성)
 src/main/java/com/hanmadi/butler/
   core/         범용 코어: ingest · search · llm · assistant · conversation · eval
-  domain/       아파트 도메인: complex · energy · reservation
+  domain/       아파트 도메인: complex · energy · reservation · defect
+  demo/         데모 초기화, 가로채기 시험 장면
+  mcp/          MCP 도구 4개
   common/       데모 기준 시각 등 공통
 src/main/resources/db/migration/   Flyway 스키마
 docs/           설계 문서, 평가 결과
@@ -158,7 +163,7 @@ docker compose up -d            # DB (localhost:55432)
 ./gradlew downloadModel         # 처음 1회: 임베딩 모델(118MB)을 .cache/models에 받습니다
 ./gradlew bootRun               # Windows: .\gradlew.bat bootRun  → http://localhost:8090
 ./gradlew test                  # Testcontainers로 실제 PostgreSQL+pgvector 테스트
-./gradlew eval                  # 평가 20문항(시험)+22문항(검증) → build/eval/latest/summary.md, results.csv
+./gradlew eval                  # 시험·검증(DEV·DEV3·DEV2)·블라인드 세트 → docs/eval/results-latest.md·csv, README 평가 표 자동 갱신
 ```
 
 - 저장소는 **영문 경로**에 두세요(예: `C:\dev\hanmadi-butler`). 한글 경로는 네이티브 라이브러리 로딩 문제가 생길 수 있습니다.
@@ -215,16 +220,21 @@ powershell -ExecutionPolicy Bypass -File scripts\run-lowmem.ps1
 
 ## ✅ 평가와 테스트
 
-| 세트 | 지표 | 결과 |
-|---|---|---|
-| 시험(TEST, 20문항) | 하이브리드 hit@1 / MRR | 15/15 / 1.000 |
-| 시험(TEST) | 답할지 말지 정확도 | 18/18 |
-| 검증(DEV, 22문항) | 답할지 말지 정확도 | 19/22 (E8) |
-| 검증(DEV) | 근거 없음 거절 | 5/5 |
-| 전체 | 도구와 다른 숫자를 말한 횟수 | 0 |
+<!-- eval-table:start (./gradlew eval이 docs/eval/results-latest.md에서 자동 생성) -->
+| 세트 | hit@1 | MRR | 답할지 말지 | 근거 없음 거절 | 답했고 1위가 정답 | 라우팅 | 도구와 다른 숫자 |
+|---|---|---|---|---|---|---|---|
+| 시험 세트(TEST) | 15/15 | 1.000 | 18/18 | 3/3 | 15/15 | 20/20 | 0 |
+| 검증 세트(DEV) | 16/17 | 0.951 | 22/22 | 5/5 | 16/17 | 22/22 | 0 |
+| 3차 검증 세트(DEV3, '가까운 오답' 근거 없음 조정용) | 10/10 | 1.000 | 17/20 | 7/10 | 10/10 | 20/20 | 0 |
+| 2차 검증 세트(DEV2, 조정 후 재측정) | 12/14 | 0.929 | 16/20 | 4/6 | 10/12 | 20/20 | 0 |
+<!-- eval-table:end -->
 
-- 기준값은 검증 세트로만 조정하고, 시험 세트는 측정만 해요. 자세한 표는 <a href="docs/eval/results-latest.md">평가 결과</a>, 조정 이력은 <a href="docs/eval/experiments.md">실험 기록</a>에 있어요
-- 테스트 86개(JUnit 5), DB는 H2가 아니라 Testcontainers로 실제 PostgreSQL + pgvector에서 돌려요(EXCLUDE 제약까지 같은 조건)
+- 하이브리드(BM25 + 벡터, 동의어 켬) 기준. 표는 `./gradlew eval`이 평가 결과에서 직접 만들고, `ReadmeEvalTableTest`가 이 표와 `docs/eval/results-latest.md`가 같은지 확인해요
+- 기준값은 검증 세트(DEV·DEV3)로만 조정하고, 시험 세트는 측정만 해요. DEV2는 조정에 쓰지 않았지만 E11에서 실패 유형을 본 뒤 다시 쟀기 때문에 깨끗한 일반화 수치는 아니에요
+- '답했고 1위가 정답'은 답한 문서 문항 중 검색 1위 문서가 정답인 비율이에요(게이트는 통과했지만 엉뚱한 근거를 대는 경우를 드러내요)
+
+- 자세한 표는 <a href="docs/eval/results-latest.md">평가 결과</a>, 조정 이력(E1~E12)은 <a href="docs/eval/experiments.md">실험 기록</a>에 있어요
+- 테스트 102개(JUnit 5, 2026-11-27 기준), DB는 H2가 아니라 Testcontainers로 실제 PostgreSQL + pgvector에서 돌려요(EXCLUDE 제약까지 같은 조건)
 
 ### 블라인드 평가 (사람이 쓴 질문, AI 미열람)
 
@@ -253,7 +263,9 @@ powershell -ExecutionPolicy Bypass -File scripts\run-lowmem.ps1
 - [x] 에너지 도구, 예약 도메인(규칙·확정 트랜잭션), REST API
 - [x] 라우터, 템플릿 답변, NumberGuard, 채팅 UI(http://localhost:8090)
 - [x] 평가 러너(`./gradlew eval`), 데모 초기화([최신 결과](docs/eval/results-latest.md))
-- [x] LLM 어댑터 3모드(live·record·replay), MCP 서버(`http://localhost:8090/mcp`, 도구 3개, 예약 확정 불가)
+- [x] LLM 어댑터 3모드(live·record·replay), MCP 서버(`http://localhost:8090/mcp`, 도구 4개, 예약·AS 접수 확정 불가)
+- [x] 하자 AS 접수, 숫자 출처 칩·사실 검사, 가로채기 시험 장면, '찾지 못했어요' 아래 관련 문서 링크
+- [x] 평가 세트 DEV2·DEV3, 실험 E9(구어 동의어)·E11(가까운 오답)·E12(라우터)
 
 ---
 

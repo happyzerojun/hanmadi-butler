@@ -27,17 +27,19 @@ import com.hanmadi.butler.core.search.HybridRetriever.Retrieval;
 @Component
 public class AnswerabilityGate {
 
-    @ConfigurationProperties(prefix = "app.search.gate")
     /**
-     * scope: TOP_CHUNKS = 상위 문단에 핵심어가 있는가(E2, 초기안), CORPUS = 단지 문서 어디에라도 있는가(E7).
+     * scope: TOP_CHUNKS = 상위 문단에 핵심어가 있는가(E2, 초기안), CORPUS = 단지 문서 어디에라도 있는가(E7),
+     * DOCUMENT = 단지 문서 하나 안에 핵심어가 함께 있는가(E7c, 포함률이 가장 높은 문서 기준),
+     * TOP_DOCS = 상위 문단이 속한 문서 하나 안에 함께 있는가(E7d, DOCUMENT를 검색 상위 문서로 좁힘).
      * subtokens: 복합어를 Nori로 쪼갠 2글자 이상 조각이 있어도 "있다"로 본다(E7).
      */
-    public enum Scope { TOP_CHUNKS, CORPUS }
+    public enum Scope { TOP_CHUNKS, CORPUS, DOCUMENT, TOP_DOCS }
 
+    @ConfigurationProperties(prefix = "app.search.gate")
     public record Props(double minCosine, double minCoverage, int topChunks, Scope scope, boolean subtokens) {
         public Props {
             if (scope == null) {
-                scope = Scope.CORPUS;
+                scope = Scope.TOP_CHUNKS;
             }
             if (minCoverage <= 0) {
                 minCoverage = 0.5;
@@ -104,6 +106,16 @@ public class AnswerabilityGate {
         return false;
     }
 
+    private List<String> missingIn(List<String> terms, java.util.function.Predicate<String> inText) {
+        List<String> missing = new ArrayList<>();
+        for (String t : terms) {
+            if (!present(t, inText)) {
+                missing.add(t);
+            }
+        }
+        return missing;
+    }
+
     public Verdict judge(String query, Retrieval retrieval) {
         List<ScoredChunk> top = retrieval.ranked().subList(0, Math.min(props.topChunks(), retrieval.ranked().size()));
         if (top.isEmpty()) {
@@ -114,12 +126,19 @@ public class AnswerabilityGate {
                 .collect(Collectors.joining("\n"))
                 .toLowerCase();
         List<String> terms = coreTerms(query);
-        java.util.function.Predicate<String> inText = props.scope() == Scope.CORPUS ? corpus::contains : haystack::contains;
-        List<String> missing = new ArrayList<>();
-        for (String t : terms) {
-            if (!present(t, inText)) {
-                missing.add(t);
+        List<String> missing;
+        if (props.scope() == Scope.DOCUMENT || props.scope() == Scope.TOP_DOCS) {
+            missing = new ArrayList<>(terms);
+            java.util.Collection<String> docs = props.scope() == Scope.DOCUMENT ? corpus.documents()
+                    : top.stream().map(ScoredChunk::docId).distinct().map(corpus::document).toList();
+            for (String doc : docs) {
+                List<String> m = missingIn(terms, doc::contains);
+                if (m.size() < missing.size()) {
+                    missing = m;
+                }
             }
+        } else {
+            missing = missingIn(terms, props.scope() == Scope.CORPUS ? corpus::contains : haystack::contains);
         }
         double coverage = terms.isEmpty() ? 1.0 : (terms.size() - missing.size()) / (double) terms.size();
         boolean vectorUsed = !retrieval.vectorHits().isEmpty();

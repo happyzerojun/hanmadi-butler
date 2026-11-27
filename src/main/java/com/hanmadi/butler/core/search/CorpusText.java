@@ -37,6 +37,16 @@ public class CorpusText implements ChunkIndexListener {
         all = String.join("\n", byDoc.values());
     }
 
+    /** 문서별 텍스트(소문자). DOCUMENT 범위 판정에 쓴다. */
+    public java.util.Collection<String> documents() {
+        return List.copyOf(byDoc.values());
+    }
+
+    /** 한 문서의 텍스트(소문자). 없으면 빈 문자열. */
+    public String document(Long docId) {
+        return byDoc.getOrDefault(docId, "");
+    }
+
     public boolean contains(String term) {
         return all.contains(term);
     }

@@ -80,11 +80,19 @@ public class DocsAnswerer {
         List<Citation> related = new ArrayList<>();
         if (!v.answerable()) {
             java.util.Set<String> seen = new java.util.HashSet<>();
+            // 후보는 검색 상위 문단(문서·섹션 기준) 2개. 질문 핵심어가 하나도 없는 문단은 엉뚱한 링크라 뺀다.
+            List<ScoredChunk> candidates = new ArrayList<>();
             for (ScoredChunk c : r.ranked()) {
-                if (related.size() >= RELATED) {
+                if (candidates.size() >= RELATED) {
                     break;
                 }
                 if (seen.add(c.docNo() + "|" + c.section())) {
+                    candidates.add(c);
+                }
+            }
+            for (ScoredChunk c : candidates) {
+                String text = c.docTitle() + " " + (c.section() == null ? "" : c.section()) + " " + c.text();
+                if (gate.mentionsAnyCoreTerm(question, text)) {
                     related.add(new Citation(c.docNo(), c.docTitle(), c.section(), c.text(), -1, 0));
                 }
             }

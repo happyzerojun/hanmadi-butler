@@ -231,6 +231,17 @@ public class AnswerabilityGate {
         return new Verdict(true, cos, coverage, terms, missing, "통과");
     }
 
+    /**
+     * 텍스트에 질문 핵심어(한 글자 제외, 동의어·구어 규칙 포함)가 하나라도 있는가. "찾지 못함" 아래 관련 문서 링크를
+     * 거를 때 쓴다(결정 1 보완): 핵심어가 하나도 없는 문단은 관련 문서로 보여 주지 않는다.
+     */
+    public boolean mentionsAnyCoreTerm(String query, String text) {
+        String hay = text.toLowerCase();
+        var ruleTargets = synonyms.ruleTargets(query);
+        return coreTerms(query).stream().filter(t -> t.length() >= 2)
+                .anyMatch(t -> present(t, hay::contains, ruleTargets));
+    }
+
     /** 질문이 묻는 답의 형식: "price"(금액), 개수 단위(예: "장", "명"), 없으면 null. */
     static String askedForm(String query) {
         var c = ASKS_COUNT.matcher(query);

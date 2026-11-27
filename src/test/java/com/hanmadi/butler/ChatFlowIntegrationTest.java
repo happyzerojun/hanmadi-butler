@@ -77,6 +77,8 @@ class ChatFlowIntegrationTest {
         assertThat(r.notFound()).isTrue();
         assertThat(r.answer()).isEqualTo(DocsAnswerer.NOT_FOUND_TEXT);
         assertThat(r.citations()).isEmpty();
+        // 관련 문서 링크 거름: 핵심어 '수영장'이 있는 문단이 없으므로 링크 없음
+        assertThat(r.card()).isNull();
     }
 
     @Test
@@ -91,6 +93,7 @@ class ChatFlowIntegrationTest {
         var related = (DocsAnswerer.RelatedDocs) before.card();
         assertThat(related.kind()).isEqualTo("related");
         assertThat(related.docs()).hasSizeBetween(1, 2)
+                .allSatisfy(c -> assertThat(c.docTitle() + c.section() + c.text()).containsAnyOf("주차장", "공사"))
                 .allSatisfy(c -> assertThat(c.highlightLine()).isEqualTo(-1));
 
         var notice = reader.read(Path.of("seed/demo/11_공지_주차장도장공사.md"));

@@ -111,6 +111,28 @@ class RetrievalComparisonTest {
                 retriever.retrieve(1L, "비닐은 무슨 요일에 버려?", 20, Options.defaults())).answerable()).isTrue();
     }
 
+    @Autowired com.hanmadi.butler.core.assistant.DocsAnswerer docsAnswerer;
+
+    /** 근거 없음 문항에 붙는 '관련 있어 보이는 문서' 링크 점검표(엉뚱한 링크가 남는지 사람이 본다). */
+    @Test
+    void 근거_없음_문항의_관련_문서_링크() {
+        reset.reset();
+        System.out.println("\n== 관련 문서 링크 점검 ==");
+        for (Split split : new Split[] {Split.TEST, Split.DEV, Split.DEV3, Split.DEV2}) {
+            for (EvalQuestion q : questions.findBySplitOrderById(split)) {
+                if (q.getExpectedKind() != ExpectedKind.NOT_FOUND) {
+                    continue;
+                }
+                var h = docsAnswerer.answer(1L, q.getText());
+                String links = !h.notFound() ? "(답함)"
+                        : h.card() == null ? "링크 없음"
+                        : ((com.hanmadi.butler.core.assistant.DocsAnswerer.RelatedDocs) h.card()).docs().stream()
+                                .map(c -> c.docNo() + " " + c.section()).toList().toString();
+                System.out.printf("LINK | %s | %s | %s | %s%n", split, q.getCode(), q.getText(), links);
+            }
+        }
+    }
+
     private void print(Split split, List<EvalQuestion> qs, Options opt) {
         int n = 0;
         int h1 = 0;

@@ -26,6 +26,6 @@ public class FakeLiveLlmClient implements LiveLlmClient {
     @Override
     public LlmResponse complete(LlmRequest request) {
         calls.incrementAndGet();
-        return new LlmResponse(responder.apply(request), "fake-model", Source.LIVE, "end_turn");
+        return new LlmResponse(responder.apply(request), "fake-model", Source.LIVE, "end_turn", 1000, 100);
     }
 }

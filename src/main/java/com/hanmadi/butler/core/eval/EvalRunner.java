@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hanmadi.butler.core.assistant.AnswerComposer;
+import com.hanmadi.butler.core.assistant.AssistantModels.AnswerSource;
 import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
 import com.hanmadi.butler.core.assistant.AssistantModels.Route;
 import com.hanmadi.butler.core.assistant.ChatService;
@@ -18,6 +20,8 @@ import com.hanmadi.butler.core.eval.EvalEnums.ExpectedKind;
 import com.hanmadi.butler.core.eval.EvalEnums.LlmMode;
 import com.hanmadi.butler.core.eval.EvalEnums.SearchMode;
 import com.hanmadi.butler.core.eval.EvalEnums.Split;
+import com.hanmadi.butler.core.llm.LlmGateway;
+import com.hanmadi.butler.core.llm.LlmModels;
 import com.hanmadi.butler.core.search.AnswerabilityGate;
 import com.hanmadi.butler.core.search.HybridRetriever;
 import com.hanmadi.butler.core.search.HybridRetriever.Options;
@@ -38,12 +42,19 @@ public class EvalRunner {
     private final AnswerabilityGate gate;
     private final ChatService chat;
     private final NumberGuard guard;
+    private final AnswerComposer composer;
+    private final LlmGateway llm;
+    private final LlmModels.Props llmProps;
     private final Clock clock;
     private final ObjectMapper om;
 
     public EvalRunner(EvalQuestionRepository questions, EvalRunRepository runs, EvalResultRepository results,
                       HybridRetriever retriever, AnswerabilityGate gate, ChatService chat, NumberGuard guard,
-                      Clock clock, ObjectMapper om) {
+                      AnswerComposer composer, LlmGateway llm, LlmModels.Props llmProps, Clock clock,
+                      ObjectMapper om) {
+        this.composer = composer;
+        this.llm = llm;
+        this.llmProps = llmProps;
         this.questions = questions;
         this.runs = runs;
         this.results = results;
@@ -62,7 +73,8 @@ public class EvalRunner {
     /** 문항 한 개의 결과(표·CSV 한 줄). */
     public record Row(String code, String question, String expected, List<String> topDocs, Integer rank,
                       boolean answered, boolean correctAnswerability, Route route, boolean routeOk, boolean cited,
-                      boolean numberMismatch, long latencyMs) {
+                      boolean numberMismatch, long latencyMs, AnswerSource answerSource, long inputTokens,
+                      long outputTokens, double costUsd) {
     }
 
     /**
@@ -73,7 +85,8 @@ public class EvalRunner {
     public record Summary(Long runId, Config config, int docN, int hit1, int hit3, int hit5, double mrr,
                           int notFoundN, int notFoundCorrect, int answerabilityCorrect, int answerabilityN,
                           int citedOfAnswered, int answeredDocN, int toolN, int routeCorrect, int routeN,
-                          int numberMismatches, long p50Ms, long p95Ms, List<Row> rows) {
+                          int numberMismatches, long p50Ms, long p95Ms, int llmAnswers, long inputTokens,
+                          long outputTokens, double costUsd, List<Row> rows) {
     }
 
     @Transactional
@@ -82,7 +95,12 @@ public class EvalRunner {
         var configJson = om.createObjectNode().put("synonyms", cfg.synonyms())
                 .put("changed", cfg.changed() == null ? "" : cfg.changed());
         configJson.set("gate", om.valueToTree(gate.props()));
-        EvalRun run = runs.save(new EvalRun(now, cfg.split(), cfg.mode(), LlmMode.NONE, configJson,
+        LlmMode llmMode = switch (llm.mode()) {
+            case LIVE -> LlmMode.LIVE;
+            case RECORD -> LlmMode.RECORD;
+            case REPLAY -> LlmMode.REPLAY;
+        };
+        EvalRun run = runs.save(new EvalRun(now, cfg.split(), cfg.mode(), llmMode, configJson,
                 cfg.baselineRunId() == null ? null : runs.findById(cfg.baselineRunId()).orElse(null),
                 cfg.gitCommit()));
 
@@ -100,6 +118,7 @@ public class EvalRunner {
             boolean answered = gate.judge(q.getText(), retrieval).answerable();
 
             HandlerResult h = chat.route(q.getText(), 1L);
+            AnswerComposer.Composed composed = composer.compose(q.getText(), h);
             long ms = (System.nanoTime() - t0) / 1_000_000;
             Route expectedRoute = q.getExpectedKind() == ExpectedKind.TOOL ? Route.ENERGY : Route.DOCS;
             boolean routeOk = h.route() == expectedRoute;
@@ -109,12 +128,15 @@ public class EvalRunner {
                 case TOOL -> true;
             };
             boolean cited = !h.citations().isEmpty();
-            boolean mismatch = !guard.check(h.answer(), h.evidence()).passed();
+            // 템플릿 초안은 근거 원문만으로, 최종 답(LLM일 수 있음)은 composer의 검사로 판정한다.
+            boolean mismatch = !guard.check(h.answer(), h.evidence()).passed() || !composed.numberCheck().passed();
+            double cost = LlmModels.costUsd(llmProps, composed.inputTokens(), composed.outputTokens());
             rows.add(new Row(q.getCode(), q.getText(),
                     q.getExpectedKind() == ExpectedKind.DOC ? q.getExpectedDocNo()
                             : q.getExpectedKind() == ExpectedKind.NOT_FOUND ? "없음" : "도구",
                     docs.subList(0, Math.min(5, docs.size())), rank, answered, correctAnswerability, h.route(),
-                    routeOk, cited, mismatch, ms));
+                    routeOk, cited, mismatch, ms, composed.source(), composed.inputTokens(), composed.outputTokens(),
+                    cost));
             results.save(new EvalResult(run, q, om.valueToTree(docs.subList(0, Math.min(5, docs.size()))), rank,
                     h.route().name(), cited, !answered,
                     mismatch, (int) ms));
@@ -125,11 +147,16 @@ public class EvalRunner {
 
     static Summary summarize(Long runId, Config cfg, List<Row> rows) {
         int docN = 0, h1 = 0, h3 = 0, h5 = 0, nfN = 0, nfOk = 0, ansOk = 0, ansN = 0, cited = 0, answeredDoc = 0;
-        int toolN = 0, routeOk = 0, mismatches = 0;
-        double mrr = 0;
+        int toolN = 0, routeOk = 0, mismatches = 0, llmAnswers = 0;
+        long inTok = 0, outTok = 0;
+        double mrr = 0, cost = 0;
         List<Long> lat = new ArrayList<>();
         for (Row r : rows) {
             lat.add(r.latencyMs());
+            if (r.answerSource() == AnswerSource.LLM) llmAnswers++;
+            inTok += r.inputTokens();
+            outTok += r.outputTokens();
+            cost += r.costUsd();
             if (r.routeOk()) routeOk++;
             if (r.numberMismatch()) mismatches++;
             switch (r.expected()) {
@@ -163,6 +190,7 @@ public class EvalRunner {
         long p50 = lat.isEmpty() ? 0 : lat.get((int) Math.floor((lat.size() - 1) * 0.5));
         long p95 = lat.isEmpty() ? 0 : lat.get((int) Math.ceil((lat.size() - 1) * 0.95));
         return new Summary(runId, cfg, docN, h1, h3, h5, docN == 0 ? 0 : mrr / docN, nfN, nfOk, ansOk, ansN, cited,
-                answeredDoc, toolN, routeOk, rows.size(), mismatches, p50, p95, List.copyOf(rows));
+                answeredDoc, toolN, routeOk, rows.size(), mismatches, p50, p95, llmAnswers, inTok, outTok, cost,
+                List.copyOf(rows));
     }
 }

@@ -81,7 +81,8 @@ public class LlmGateway {
         if (mode == Mode.REPLAY || !liveAvailable()) {
             return recordings.findFirstByInputHashOrderByIdDesc(hash)
                     .map(r -> new LlmResponse(r.getResponse().path("text").asText(), r.getModel(), Source.REPLAYED,
-                            r.getResponse().path("stopReason").asText("end_turn")))
+                            r.getResponse().path("stopReason").asText("end_turn"),
+                            r.getResponse().path("inputTokens").asLong(0), r.getResponse().path("outputTokens").asLong(0)))
                     .orElseThrow(() -> new LlmUnavailableException(
                             "녹화된 응답이 없다(" + request.scenarioKey() + ", " + hash.substring(0, 12) + ")", null));
         }
@@ -89,12 +90,14 @@ public class LlmGateway {
         if (mode == Mode.RECORD) {
             JsonNode req = om.valueToTree(new Object[] {props.model(), props.promptVersion(), props.effort(),
                     props.maxTokens(), request.system(), request.user()});
-            var body = om.createObjectNode().put("text", res.text()).put("stopReason", res.stopReason());
+            var body = om.createObjectNode().put("text", res.text()).put("stopReason", res.stopReason())
+                    .put("inputTokens", res.inputTokens()).put("outputTokens", res.outputTokens());
             recordings.findByScenarioKeyAndInputHash(request.scenarioKey(), hash).ifPresent(recordings::delete);
             recordings.flush();
             recordings.save(new LlmRecording(request.scenarioKey(), hash, props.promptVersion(), res.model(), req,
                     body, LocalDateTime.now(clock)));
-            return new LlmResponse(res.text(), res.model(), Source.RECORDED, res.stopReason());
+            return new LlmResponse(res.text(), res.model(), Source.RECORDED, res.stopReason(), res.inputTokens(),
+                    res.outputTokens());
         }
         return res;
     }

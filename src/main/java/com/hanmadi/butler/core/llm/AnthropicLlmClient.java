@@ -48,7 +48,8 @@ public class AnthropicLlmClient implements LiveLlmClient {
                     .map(t -> t.text())
                     .collect(Collectors.joining())
                     .strip();
-            return new LlmResponse(text, props.model(), Source.LIVE, stop);
+            return new LlmResponse(text, props.model(), Source.LIVE, stop, m.usage().inputTokens(),
+                    m.usage().outputTokens());
         } catch (AnthropicException e) {
             throw new LlmUnavailableException("Claude API 호출 실패: " + e.getMessage(), e);
         }

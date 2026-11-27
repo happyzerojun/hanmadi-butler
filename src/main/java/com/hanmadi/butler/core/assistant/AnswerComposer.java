@@ -42,7 +42,8 @@ public class AnswerComposer {
         this.guard = guard;
     }
 
-    public record Composed(String answer, AnswerSource source, NumberCheck numberCheck, String note) {
+    public record Composed(String answer, AnswerSource source, NumberCheck numberCheck, String note,
+                           long inputTokens, long outputTokens) {
     }
 
     public Composed compose(String question, HandlerResult r) {
@@ -52,26 +53,29 @@ public class AnswerComposer {
         NumberCheck templateCheck = guard.check(r.answer(), evidence);
         boolean polish = !r.notFound() && (r.route() == Route.DOCS || r.route() == Route.ENERGY);
         if (!polish) {
-            return new Composed(r.answer(), AnswerSource.TEMPLATE, templateCheck, "고정 응답(LLM 미사용)");
+            return new Composed(r.answer(), AnswerSource.TEMPLATE, templateCheck, "고정 응답(LLM 미사용)", 0, 0);
         }
         LlmRequest req = new LlmRequest(r.route().name(), SYSTEM, userPrompt(question, r));
         LlmResponse res;
         try {
             res = llm.complete(req);
         } catch (LlmUnavailableException e) {
-            return new Composed(r.answer(), AnswerSource.TEMPLATE, templateCheck, "LLM 응답 없음 → 템플릿: " + e.getMessage());
+            return new Composed(r.answer(), AnswerSource.TEMPLATE, templateCheck, "LLM 응답 없음 → 템플릿: " + e.getMessage(), 0, 0);
         }
         String text = res.text().strip();
         if (text.isEmpty() || text.contains(NOT_FOUND_TOKEN)) {
             return new Composed(r.answer(), AnswerSource.TEMPLATE, templateCheck,
-                    "LLM이 근거 부족이라고 답함 → 근거 판정을 믿고 템플릿 사용");
+                    "LLM이 근거 부족이라고 답함 → 근거 판정을 믿고 템플릿 사용", res.inputTokens(), res.outputTokens());
         }
         NumberCheck check = guard.check(text, evidence);
         if (!check.passed()) {
             return new Composed(r.answer(), AnswerSource.TEMPLATE, templateCheck,
-                    "LLM 답에 근거 없는 숫자 " + check.mismatches() + " → 템플릿으로 대체");
+                    "LLM 답에 근거 없는 숫자 " + check.mismatches() + " → 템플릿으로 대체", res.inputTokens(),
+                    res.outputTokens());
         }
-        return new Composed(text, AnswerSource.LLM, check, "LLM(" + res.source() + ", " + res.model() + ")");
+        return new Composed(text, AnswerSource.LLM, check,
+                "LLM(" + res.source() + ", " + res.model() + ", 입력 " + res.inputTokens() + "·출력 " + res.outputTokens()
+                        + " 토큰)", res.inputTokens(), res.outputTokens());
     }
 
     static String userPrompt(String question, HandlerResult r) {

@@ -25,7 +25,7 @@ public final class EvalReport {
         md.append("- 실행: ").append(at).append(" (데모 기준 시각), 커밋 ").append(gitCommit == null ? "-" : gitCommit)
                 .append('\n');
         md.append("- 세트: 시험(TEST, eval_questions.md 20문항)은 측정만, 검증(DEV, dev_questions.md 12문항)으로만 조정\n");
-        md.append("- 답변: 템플릿(LLM 미사용). 임베딩: multilingual-e5-small int8. 게이트: ").append(gateProps).append('\n');
+        md.append("- 답변: LLM 모드에 따름(키·녹화본이 없으면 템플릿). 임베딩: multilingual-e5-small int8. 게이트: ").append(gateProps).append('\n');
         md.append("- 모든 단지·문서·수치는 가상 데이터\n\n");
 
         for (Split split : Split.values()) {
@@ -56,9 +56,16 @@ public final class EvalReport {
             md.append("| 근거 없음 정확도 | ").append(frac(main.notFoundCorrect(), main.notFoundN())).append(" |\n");
             md.append("| 도구와 다른 숫자를 말한 횟수 | **").append(main.numberMismatches()).append("** (목표 0) |\n");
             md.append("| 응답 시간 p50 / p95 | ").append(main.p50Ms()).append("ms / ").append(main.p95Ms())
-                    .append("ms |\n\n");
+                    .append("ms |\n");
+            md.append("| LLM 문장 답변 수 | ").append(main.llmAnswers()).append("/").append(main.routeN())
+                    .append(" (나머지는 템플릿) |\n");
+            md.append("| 토큰(입력/출력) 합계 | ").append(main.inputTokens()).append(" / ").append(main.outputTokens())
+                    .append(" |\n");
+            md.append("| 추정 비용 | 합계 $").append(String.format("%.4f", main.costUsd())).append(", 문항당 $")
+                    .append(String.format("%.4f", main.routeN() == 0 ? 0 : main.costUsd() / main.routeN()))
+                    .append(" |\n\n");
             md.append("### 문항별(하이브리드, 동의어 켬)\n\n");
-            md.append("| # | 질문 | 정답 | 상위 문서 | 순위 | 답함 | 라우팅 | 인용 | 숫자 |\n|---|---|---|---|---|---|---|---|---|\n");
+            md.append("| # | 질문 | 정답 | 상위 문서 | 순위 | 답함 | 라우팅 | 인용 | 숫자 | 답변 | ms | 토큰 |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
             for (Row r : main.rows()) {
                 md.append("| ").append(r.code()).append(" | ").append(r.question()).append(" | ").append(r.expected())
                         .append(" | ").append(String.join(", ", r.topDocs())).append(" | ")
@@ -68,7 +75,8 @@ public final class EvalReport {
                                 : (r.answered() ? "X 답함" : "X 못찾음"))
                         .append(" | ").append(r.routeOk() ? "O " : "X ").append(r.route()).append(" | ")
                         .append(r.cited() ? "O" : "-").append(" | ").append(r.numberMismatch() ? "X" : "O")
-                        .append(" |\n");
+                        .append(" | ").append(r.answerSource()).append(" | ").append(r.latencyMs()).append(" | ")
+                        .append(r.inputTokens() + r.outputTokens()).append(" |\n");
             }
             md.append('\n');
         }
@@ -78,7 +86,7 @@ public final class EvalReport {
 
     public static String csv(List<Summary> summaries) {
         StringBuilder csv = new StringBuilder(
-                "split,mode,synonyms,code,question,expected,top_docs,rank,answered,answerability_ok,route,route_ok,cited,number_mismatch,latency_ms\n");
+                "split,mode,synonyms,code,question,expected,top_docs,rank,answered,answerability_ok,route,route_ok,cited,number_mismatch,latency_ms,answer_source,input_tokens,output_tokens,cost_usd\n");
         for (Summary s : summaries) {
             for (Row r : s.rows()) {
                 csv.append(s.config().split()).append(',').append(s.config().mode()).append(',')
@@ -87,7 +95,9 @@ public final class EvalReport {
                         .append(String.join(" ", r.topDocs())).append("\",").append(r.rank() == null ? "" : r.rank())
                         .append(',').append(r.answered()).append(',').append(r.correctAnswerability()).append(',')
                         .append(r.route()).append(',').append(r.routeOk()).append(',').append(r.cited()).append(',')
-                        .append(r.numberMismatch()).append(',').append(r.latencyMs()).append('\n');
+                        .append(r.numberMismatch()).append(',').append(r.latencyMs()).append(',')
+                        .append(r.answerSource()).append(',').append(r.inputTokens()).append(',')
+                        .append(r.outputTokens()).append(',').append(String.format("%.6f", r.costUsd())).append('\n');
             }
         }
         return csv.toString();

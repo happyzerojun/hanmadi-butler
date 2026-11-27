@@ -56,6 +56,14 @@
   .composer { display: flex; gap: 8px; padding: 10px 12px 14px; background: #fff; }
   .composer input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; font: inherit; font-size: 14px; }
   .composer button { background: var(--green); color: #fff; border: 0; border-radius: 999px; padding: 0 16px; font-weight: 700; }
+  .composer .mic { background: var(--green-soft); color: var(--green); padding: 0 12px; font-size: 16px; }
+  .composer .mic.on { background: var(--warn); color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .6; } }
+  .steps { align-self: flex-start; font-size: 12px; color: var(--ink-2); background: #fff; border: 1px dashed var(--line); border-radius: 10px; padding: 6px 10px; }
+  .steps div { opacity: .35; transition: opacity .2s; }
+  .steps div.done { opacity: 1; }
+  .steps div.done::before { content: "✓ "; color: var(--green); font-weight: 700; }
+  .card .note { margin-top: 6px; font-size: 12px; color: var(--warn); }
 
   /* 근거 */
   .evidence { align-self: flex-start; max-width: 92%; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; }
@@ -136,6 +144,7 @@
       <div class="chat" id="chat"></div>
       <div class="chips" id="chips"></div>
       <form class="composer" id="form">
+        <button type="button" class="mic" id="mic" title="말로 묻기(브라우저 음성 인식, 인터넷 필요)" hidden>🎤</button>
         <input id="input" autocomplete="off" placeholder="예: 비닐은 무슨 요일에 버려?">
         <button type="submit">보내기</button>
       </form>
@@ -164,9 +173,11 @@
 const EXAMPLES = [
   "다음 주에 엘리베이터 점검 있어?",
   "이번 달 전기 왜 많이 나왔어?",
-  "토요일 오후 2시에 독서실 3시간 잡아줘",
+  "토요일 오후 2시에 독서실 6시간 잡아줘",
+  "욕실 타일이 깨졌어, AS 접수해 줘",
 ];
-const ROUTE_KO = { DOCS: "문서 질의", ENERGY: "에너지 조회", RESERVATION: "시설 예약", OUT_OF_SCOPE: "범위 밖" };
+const ROUTE_KO = { DOCS: "문서 질의", ENERGY: "에너지 조회", RESERVATION: "시설 예약", DEFECT: "하자 AS 접수", OUT_OF_SCOPE: "범위 밖" };
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let sessionId = null;
 
 const $ = (id) => document.getElementById(id);
@@ -198,24 +209,49 @@ async function send(text) {
   if (!text) return;
   $("input").value = "";
   $("chat").appendChild(el("div", "msg me", text));
-  const typing = el("div", "msg bot typing", "찾아보는 중…");
+  const typing = el("div", "msg bot typing", "질문을 이해하는 중…");
   $("chat").appendChild(typing); scroll();
   const { ok, body } = await api("/api/chat", { method: "POST", body: JSON.stringify({ sessionId, message: text }) });
   typing.remove();
   if (!ok) { $("chat").appendChild(el("div", "msg bot notfound", body.message || "오류가 났어요.")); scroll(); return; }
   sessionId = body.sessionId;
-  renderReply(body);
+  await showSteps(body);
+  await renderReply(body);
   renderTrace(text, body);
 }
 
-function renderReply(r) {
+/** 실제 처리 순서(라우팅 → 도구 → 근거 판정 → 답변 작성)를 실제 걸린 시간과 함께 보여 준다. */
+async function showSteps(r) {
+  const box = el("div", "steps");
+  const lines = [`질문 분류: ${ROUTE_KO[r.route] || r.route}`];
+  if (r.followUp) lines.push("앞 대화 이어받기");
+  r.toolCalls.forEach(tc => lines.push(`도구 ${tc.name} (${tc.latencyMs}ms)`));
+  if (r.gate) lines.push(r.gate.answerable ? "근거 확인: 통과" : "근거 확인: 근거 없음 → 답하지 않기");
+  lines.push(r.answerSource === "LLM" ? "답변 작성(LLM, 숫자 검사)" : "답변 작성(근거 문장, 숫자 검사)");
+  const rows = lines.map(t => el("div", null, t));
+  rows.forEach(x => box.appendChild(x));
+  $("chat").appendChild(box); scroll();
+  for (const x of rows) { await sleep(180); x.classList.add("done"); }
+}
+
+async function typeInto(node, text) {
+  const step = Math.max(1, Math.ceil(text.length / 60));
+  for (let i = 0; i <= text.length; i += step) { node.textContent = text.slice(0, i); scroll(); await sleep(14); }
+  node.textContent = text;
+}
+
+async function renderReply(r) {
   const chat = $("chat");
-  chat.appendChild(el("div", "msg bot" + (r.notFound ? " notfound" : ""), r.answer));
+  const bubble = el("div", "msg bot" + (r.notFound ? " notfound" : ""), "");
+  chat.appendChild(bubble);
+  await typeInto(bubble, r.answer);
   if (r.citations && r.citations.length && r.route === "DOCS") chat.appendChild(evidence(r.citations));
   if (r.chart) chat.appendChild(chart(r.chart));
   if (r.citations && r.citations.length && r.route === "ENERGY") chat.appendChild(evidence(r.citations));
   if (r.card && r.card.kind === "confirm") chat.appendChild(confirmCard(r.card.card));
   if (r.card && r.card.kind === "alternative") chat.appendChild(alternativeCard(r.card));
+  if (r.card && r.card.kind === "defect") chat.appendChild(defectCard(r.card.card));
+  if (r.citations && r.citations.length && r.route === "DEFECT") chat.appendChild(evidence(r.citations));
   if (r.footer) chat.appendChild(el("div", "footer-note", r.footer));
   scroll();
 }
@@ -309,6 +345,35 @@ function alternativeCard(v) {
   return card;
 }
 
+function defectCard(c) {
+  const card = el("div", "card");
+  card.appendChild(el("h4", null, "AS 접수 확인 카드 · 승인 전에는 접수되지 않아요"));
+  const data = [["종류", c.category], ["위치", c.location || "-"], ["내용", c.description],
+    ["연락 기한", `${dayKo(c.contactBy)}까지 (영업일 ${c.businessDays}일)`]];
+  if (c.warranty) data.push(["하자담보 기간", c.warranty + " (안내 문서)"]);
+  rows(card, data);
+  if (c.urgent && c.emergencyLine) card.appendChild(el("div", "note", c.emergencyLine));
+  const actions = el("div", "actions");
+  const ok = el("button", "btn ok", "접수"); const no = el("button", "btn no", "취소");
+  actions.append(ok, no); card.appendChild(actions);
+  ok.onclick = async () => {
+    ok.disabled = no.disabled = true;
+    const { ok: good, body } = await api(`/api/defects/${c.reportId}/confirm`, { method: "POST" });
+    card.appendChild(el("div", "result", good ? `접수 완료 · 접수번호 ${body.receiptNo}` : (body.message || "접수하지 못했어요.")));
+    if (good) card.classList.add("done");
+    traceAction(`사용자가 접수 버튼을 눌렀어요 → POST /api/defects/${c.reportId}/confirm`, body, good);
+    scroll();
+  };
+  no.onclick = async () => {
+    ok.disabled = no.disabled = true;
+    const { body } = await api(`/api/defects/${c.reportId}/cancel`, { method: "POST" });
+    card.appendChild(el("div", "result", "접수 요청을 취소했어요."));
+    traceAction(`사용자가 취소 버튼을 눌렀어요 → POST /api/defects/${c.reportId}/cancel`, body, true);
+    scroll();
+  };
+  return card;
+}
+
 function pretty(o) { return JSON.stringify(o, null, 2); }
 
 function renderTrace(q, r) {
@@ -371,6 +436,27 @@ $("reset").onclick = async () => {
   await api("/api/demo/reset", { method: "POST" });
   location.reload();
 };
+
+/** 음성 입력: 크롬 내장 음성 인식(ko-KR). 지원하지 않는 브라우저에서는 버튼을 숨긴다. */
+(function setupMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  const mic = $("mic"); mic.hidden = false;
+  let rec = null;
+  mic.onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = "ko-KR"; rec.interimResults = true; rec.maxAlternatives = 1;
+    let finalText = "";
+    rec.onresult = (e) => {
+      let interim = "";
+      for (const res of e.results) { if (res.isFinal) finalText = res[0].transcript; else interim += res[0].transcript; }
+      $("input").value = finalText || interim;
+    };
+    rec.onend = () => { mic.classList.remove("on"); rec = null; if ($("input").value.trim()) send($("input").value); };
+    rec.onerror = () => { mic.classList.remove("on"); rec = null; };
+    mic.classList.add("on"); rec.start();
+  };
+})();
 
 renderChips();
 loadClock();

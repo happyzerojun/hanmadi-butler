@@ -1,411 +1,411 @@
 ﻿split,mode,synonyms,code,question,expected,top_docs,rank,answered,answerability_ok,route,route_ok,cited,number_mismatch,latency_ms,answer_source,input_tokens,output_tokens,cost_usd
-TEST,BM25,false,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 03 09 04",1,true,true,DOCS,true,true,false,99,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 03 09",1,true,true,DOCS,true,true,false,72,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 02 10 04 01",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q4,"게스트룸 취소하면 환불돼?",04,"04",1,true,true,DOCS,true,true,false,61,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 02 01 05",1,true,true,DOCS,true,true,false,47,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q6,"단수는 언제 해?",05,"05 01 10 03 09",1,true,true,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q7,"102동 엘리베이터 점검 언제야?",06,"06 08 05 01 09",1,true,true,DOCS,true,true,false,36,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q8,"비닐은 무슨 요일에 버려?",07,"07",1,true,true,DOCS,true,true,false,78,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 03 09 05",1,true,true,DOCS,true,true,false,141,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 03 02 01 08",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 05 09 06 08",1,true,true,DOCS,true,true,false,88,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 03 09 04",1,true,true,DOCS,true,true,false,91,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 03 09",1,true,true,DOCS,true,true,false,61,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 02 10 04 01",1,true,true,DOCS,true,true,false,49,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q4,"게스트룸 취소하면 환불돼?",04,"04",1,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 02 01 05",1,true,true,DOCS,true,true,false,36,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q6,"단수는 언제 해?",05,"05 01 10 03 09",1,true,true,DOCS,true,true,false,28,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q7,"102동 엘리베이터 점검 언제야?",06,"06 08 05 01 09",1,true,true,DOCS,true,true,false,24,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q8,"비닐은 무슨 요일에 버려?",07,"07",1,true,true,DOCS,true,true,false,61,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 03 09 05",1,true,true,DOCS,true,true,false,123,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 03 02 01 08",1,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 05 09 06 08",1,true,true,DOCS,true,true,false,65,TEMPLATE,0,0,0.000000
 TEST,BM25,false,Q12,"이사할 때 엘리베이터 비용이 있어?",01,"01 08 09 04 03",1,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 03 04 05 07",1,true,true,DOCS,true,true,false,46,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 03 01 06 05",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q15,"주차 두 대까지 등록돼?",03,"01 03 10 08",2,true,true,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q16,"수영장 운영 시간 알려줘",없음,"02 03 01 04 09",,false,true,DOCS,true,false,false,12,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 03 04 05 07",1,true,true,DOCS,true,true,false,59,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 03 01 06 05",1,true,true,DOCS,true,true,false,75,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q15,"주차 두 대까지 등록돼?",03,"01 03 10 08",2,true,true,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q16,"수영장 운영 시간 알려줘",없음,"02 03 01 04 09",,false,true,DOCS,true,false,false,14,TEMPLATE,0,0,0.000000
 TEST,BM25,false,Q17,"놀이터 이용 시간은?",없음,"04 02 01 06 03",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q18,"내년 관리비 인상률은?",없음,"01 08 02 05 06",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 04 03",,true,true,ENERGY,true,true,false,136,TEMPLATE,0,0,0.000000
-TEST,BM25,false,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 04 01 08 03",,false,true,ENERGY,true,true,false,94,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 03 09 04",1,true,true,DOCS,true,true,false,35,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 03 09",1,true,true,DOCS,true,true,false,64,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 02 10 04 01",1,true,true,DOCS,true,true,false,55,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q4,"게스트룸 취소하면 환불돼?",04,"04",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 02 01 05",1,true,true,DOCS,true,true,false,45,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q6,"단수는 언제 해?",05,"05 01 10 03 09",1,true,true,DOCS,true,true,false,25,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q7,"102동 엘리베이터 점검 언제야?",06,"06 08 05 01 09",1,true,true,DOCS,true,true,false,28,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q8,"비닐은 무슨 요일에 버려?",07,"07",1,true,true,DOCS,true,true,false,74,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 03 09 05",1,true,true,DOCS,true,true,false,121,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 03 02 01 08",1,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 05 09 06 08",1,true,true,DOCS,true,true,false,79,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q12,"이사할 때 엘리베이터 비용이 있어?",01,"01 06 08 09 04",1,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 03 04 05 07",1,true,true,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 03 01 06 05",1,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q15,"주차 두 대까지 등록돼?",03,"01 03 10 08",2,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q16,"수영장 운영 시간 알려줘",없음,"02 03 01 04 09",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q17,"놀이터 이용 시간은?",없음,"04 02 01 06 03",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q18,"내년 관리비 인상률은?",없음,"01 08 02 05 06",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 04 03",,true,true,ENERGY,true,true,false,94,TEMPLATE,0,0,0.000000
-TEST,BM25,true,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 04 01 08 03",,false,true,ENERGY,true,true,false,93,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 07 09 03",1,true,true,DOCS,true,true,false,51,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 05 09",1,true,true,DOCS,true,true,false,71,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 04 06 01 08",1,true,true,DOCS,true,true,false,59,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q4,"게스트룸 취소하면 환불돼?",04,"04 01 02 05 08",1,true,true,DOCS,true,true,false,66,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 01 02 10",1,true,true,DOCS,true,true,false,58,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q6,"단수는 언제 해?",05,"05 10 02 07 03",1,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q7,"102동 엘리베이터 점검 언제야?",06,"06 05 01 02 09",1,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q8,"비닐은 무슨 요일에 버려?",07,"07 05 08 09 01",1,true,true,DOCS,true,true,false,79,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 03 09 04",1,true,true,DOCS,true,true,false,137,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 08 05 02 01",1,true,true,DOCS,true,true,false,57,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 01 07 08 09",1,true,true,DOCS,true,true,false,89,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q12,"이사할 때 엘리베이터 비용이 있어?",01,"01 08 09 03 05",1,true,true,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 10 05 07 08",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 02 03 01 05",1,true,true,DOCS,true,true,false,58,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q15,"주차 두 대까지 등록돼?",03,"03 01 08 04 02",1,true,true,DOCS,true,true,false,46,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q18,"내년 관리비 인상률은?",없음,"01 08 02 05 06",,false,true,DOCS,true,false,false,12,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 04 03",,true,true,ENERGY,true,true,false,115,TEMPLATE,0,0,0.000000
+TEST,BM25,false,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 04 01 08 03",,false,true,ENERGY,true,true,false,73,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 03 09 04",1,true,true,DOCS,true,true,false,32,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 03 09",1,true,true,DOCS,true,true,false,54,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 02 10 04 01",1,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q4,"게스트룸 취소하면 환불돼?",04,"04",1,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 02 01 05",1,true,true,DOCS,true,true,false,35,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q6,"단수는 언제 해?",05,"05 01 10 03 09",1,true,true,DOCS,true,true,false,24,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q7,"102동 엘리베이터 점검 언제야?",06,"06 08 05 01 09",1,true,true,DOCS,true,true,false,25,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q8,"비닐은 무슨 요일에 버려?",07,"07",1,true,true,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 03 09 05",1,true,true,DOCS,true,true,false,84,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 03 02 01 08",1,true,true,DOCS,true,true,false,31,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 05 09 06 08",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q12,"이사할 때 엘리베이터 비용이 있어?",01,"01 06 08 09 04",1,true,true,DOCS,true,true,false,33,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 03 04 05 07",1,true,true,DOCS,true,true,false,33,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 03 01 06 05",1,true,true,DOCS,true,true,false,35,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q15,"주차 두 대까지 등록돼?",03,"01 03 10 08",2,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q16,"수영장 운영 시간 알려줘",없음,"02 03 01 04 09",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q17,"놀이터 이용 시간은?",없음,"04 02 01 06 03",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q18,"내년 관리비 인상률은?",없음,"01 08 02 05 06",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 04 03",,true,true,ENERGY,true,true,false,77,TEMPLATE,0,0,0.000000
+TEST,BM25,true,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 04 01 08 03",,false,true,ENERGY,true,true,false,68,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 07 09 03",1,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 05 09",1,true,true,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 04 06 01 08",1,true,true,DOCS,true,true,false,46,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q4,"게스트룸 취소하면 환불돼?",04,"04 01 02 05 08",1,true,true,DOCS,true,true,false,47,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 01 02 10",1,true,true,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q6,"단수는 언제 해?",05,"05 10 02 07 03",1,true,true,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q7,"102동 엘리베이터 점검 언제야?",06,"06 05 01 02 09",1,true,true,DOCS,true,true,false,32,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q8,"비닐은 무슨 요일에 버려?",07,"07 05 08 09 01",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 03 09 04",1,true,true,DOCS,true,true,false,95,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 08 05 02 01",1,true,true,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 01 07 08 09",1,true,true,DOCS,true,true,false,63,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q12,"이사할 때 엘리베이터 비용이 있어?",01,"01 08 09 03 05",1,true,true,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 10 05 07 08",1,true,true,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 02 03 01 05",1,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q15,"주차 두 대까지 등록돼?",03,"03 01 08 04 02",1,true,true,DOCS,true,true,false,38,TEMPLATE,0,0,0.000000
 TEST,VECTOR,false,Q16,"수영장 운영 시간 알려줘",없음,"04 01 02 05 09",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
 TEST,VECTOR,false,Q17,"놀이터 이용 시간은?",없음,"04 02 03 01 06",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q18,"내년 관리비 인상률은?",없음,"08 01 05 06 10",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 05 06",,true,true,ENERGY,true,true,false,139,TEMPLATE,0,0,0.000000
-TEST,VECTOR,false,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 08 05 03 02",,false,true,ENERGY,true,true,false,118,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 09 02 03",1,true,true,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 06 09",1,true,true,DOCS,true,true,false,77,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 04 10 02 06",1,true,true,DOCS,true,true,false,59,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q4,"게스트룸 취소하면 환불돼?",04,"04 01 02 05 08",1,true,true,DOCS,true,true,false,74,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 02 01 05",1,true,true,DOCS,true,true,false,86,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q6,"단수는 언제 해?",05,"05 10 03 04 07",1,true,true,DOCS,true,true,false,60,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q7,"102동 엘리베이터 점검 언제야?",06,"06 05 01 08 09",1,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q8,"비닐은 무슨 요일에 버려?",07,"07 05 08 09 01",1,true,true,DOCS,true,true,false,116,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 09 02 03",1,true,true,DOCS,true,true,false,203,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 08 02 01 03",1,true,true,DOCS,true,true,false,58,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 05 09 07 08",1,true,true,DOCS,true,true,false,101,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q12,"이사할 때 엘리베이터 비용이 있어?",01,"01 08 09 03 05",1,true,true,DOCS,true,true,false,63,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 05 10 07 03",1,true,true,DOCS,true,true,false,60,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 03 01 05 06",1,true,true,DOCS,true,true,false,58,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q15,"주차 두 대까지 등록돼?",03,"03 01 08 10 04",1,true,true,DOCS,true,true,false,54,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q16,"수영장 운영 시간 알려줘",없음,"02 04 01 03 08",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q18,"내년 관리비 인상률은?",없음,"08 01 05 06 10",,false,true,DOCS,true,false,false,14,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 05 06",,true,true,ENERGY,true,true,false,65,TEMPLATE,0,0,0.000000
+TEST,VECTOR,false,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 08 05 03 02",,false,true,ENERGY,true,true,false,69,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 09 02 03",1,true,true,DOCS,true,true,false,35,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 06 09",1,true,true,DOCS,true,true,false,59,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 04 10 02 06",1,true,true,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q4,"게스트룸 취소하면 환불돼?",04,"04 01 02 05 08",1,true,true,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 02 01 05",1,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q6,"단수는 언제 해?",05,"05 10 03 04 07",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q7,"102동 엘리베이터 점검 언제야?",06,"06 05 01 08 09",1,true,true,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q8,"비닐은 무슨 요일에 버려?",07,"07 05 08 09 01",1,true,true,DOCS,true,true,false,54,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 09 02 03",1,true,true,DOCS,true,true,false,323,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 08 02 01 03",1,true,true,DOCS,true,true,false,69,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 05 09 07 08",1,true,true,DOCS,true,true,false,77,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q12,"이사할 때 엘리베이터 비용이 있어?",01,"01 08 09 03 05",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 05 10 07 03",1,true,true,DOCS,true,true,false,39,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 03 01 05 06",1,true,true,DOCS,true,true,false,46,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q15,"주차 두 대까지 등록돼?",03,"03 01 08 10 04",1,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q16,"수영장 운영 시간 알려줘",없음,"02 04 01 03 08",,false,true,DOCS,true,false,false,21,TEMPLATE,0,0,0.000000
 TEST,HYBRID,false,Q17,"놀이터 이용 시간은?",없음,"04 02 03 06 01",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q18,"내년 관리비 인상률은?",없음,"01 08 05 06 02",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 05 03",,true,true,ENERGY,true,true,false,107,TEMPLATE,0,0,0.000000
-TEST,HYBRID,false,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 08 05 04 03",,false,true,ENERGY,true,true,false,110,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 09 02 03",1,true,true,DOCS,true,true,false,61,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 06 09",1,true,true,DOCS,true,true,false,81,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 04 10 02 06",1,true,true,DOCS,true,true,false,59,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q4,"게스트룸 취소하면 환불돼?",04,"04 01 02 05 08",1,true,true,DOCS,true,true,false,74,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 02 01 05",1,true,true,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q6,"단수는 언제 해?",05,"05 10 03 04 07",1,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q7,"102동 엘리베이터 점검 언제야?",06,"06 05 01 08 09",1,true,true,DOCS,true,true,false,38,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q8,"비닐은 무슨 요일에 버려?",07,"07 05 08 09 01",1,true,true,DOCS,true,true,false,81,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 09 02 03",1,true,true,DOCS,true,true,false,135,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 08 02 01 03",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 05 09 07 08",1,true,true,DOCS,true,true,false,88,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q12,"이사할 때 엘리베이터 비용이 있어?",01,"01 08 09 03 06",1,true,true,DOCS,true,true,false,55,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 05 10 07 03",1,true,true,DOCS,true,true,false,49,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 03 01 05 06",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q15,"주차 두 대까지 등록돼?",03,"03 01 08 10 04",1,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q16,"수영장 운영 시간 알려줘",없음,"02 04 01 03 08",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q17,"놀이터 이용 시간은?",없음,"04 02 03 06 01",,false,true,DOCS,true,false,false,21,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q18,"내년 관리비 인상률은?",없음,"01 08 05 06 02",,false,true,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 05 03",,true,true,ENERGY,true,true,false,95,TEMPLATE,0,0,0.000000
-TEST,HYBRID,true,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 08 05 04 03",,false,true,ENERGY,true,true,false,96,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 04 03 09 05",1,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D2,"층간소음 민원은 어디에 넣어?",02,"02 01",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 09 07 01 05",1,true,true,DOCS,true,true,false,46,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D4,"게스트룸에 강아지 데려가도 돼?",04,"04",1,true,true,DOCS,true,true,false,64,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 01 09 02 04",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"09 08 07",3,true,true,DOCS,true,true,false,58,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D7,"장기수선충당금이 뭐야?",08,"08 03 01 09 04",1,true,true,DOCS,true,true,false,128,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 01 08 04 03",1,true,true,DOCS,true,true,false,74,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D9,"집에 물이 새면 어디로 연락해?",10,"10 07 09 01 05",1,true,true,DOCS,true,true,false,81,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D10,"피트니스 PT 가격은 얼마야?",없음,"04 03 09 01 08",,false,true,DOCS,true,false,false,12,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q18,"내년 관리비 인상률은?",없음,"01 08 05 06 02",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 05 03",,true,true,ENERGY,true,true,false,76,TEMPLATE,0,0,0.000000
+TEST,HYBRID,false,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 08 05 04 03",,false,true,ENERGY,true,true,false,75,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q1,"관리비 연체료는 몇 퍼센트야?",01,"01 08 09 02 03",1,true,true,DOCS,true,true,false,39,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q2,"밤 10시 이후 층간소음 기준이 몇 데시벨이야?",02,"02 01 04 06 09",1,true,true,DOCS,true,true,false,58,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q3,"방문 차량은 몇 시간까지 무료야?",03,"03 04 10 02 06",1,true,true,DOCS,true,true,false,45,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q4,"게스트룸 취소하면 환불돼?",04,"04 01 02 05 08",1,true,true,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q5,"독서실 하루에 몇 시간까지 예약할 수 있어?",04,"04 03 02 01 05",1,true,true,DOCS,true,true,false,47,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q6,"단수는 언제 해?",05,"05 10 03 04 07",1,true,true,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q7,"102동 엘리베이터 점검 언제야?",06,"06 05 01 08 09",1,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q8,"비닐은 무슨 요일에 버려?",07,"07 05 08 09 01",1,true,true,DOCS,true,true,false,66,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q9,"관리비 항목에서 개별 사용료가 뭐야?",08,"08 01 09 02 03",1,true,true,DOCS,true,true,false,99,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q10,"겨울철 적정 난방 온도 알려줘",09,"09 08 02 01 03",1,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q11,"도배 하자는 몇 년까지 보수받아?",10,"10 05 09 07 08",1,true,true,DOCS,true,true,false,67,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q12,"이사할 때 엘리베이터 비용이 있어?",01,"01 08 09 03 06",1,true,true,DOCS,true,true,false,36,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q13,"인테리어 공사는 언제 할 수 있어?",01,"01 05 10 07 03",1,true,true,DOCS,true,true,false,36,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q14,"피트니스 몇 살부터 이용할 수 있어?",04,"04 03 01 05 06",1,true,true,DOCS,true,true,false,46,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q15,"주차 두 대까지 등록돼?",03,"03 01 08 10 04",1,true,true,DOCS,true,true,false,36,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q16,"수영장 운영 시간 알려줘",없음,"02 04 01 03 08",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q17,"놀이터 이용 시간은?",없음,"04 02 03 06 01",,false,true,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q18,"내년 관리비 인상률은?",없음,"01 08 05 06 02",,false,true,DOCS,true,false,false,14,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q19,"이번 달 우리 집 전기 사용량은?",도구,"09 08 01 05 03",,true,true,ENERGY,true,true,false,67,TEMPLATE,0,0,0.000000
+TEST,HYBRID,true,Q20,"이번 달 전기 왜 많이 나왔어?",도구,"09 08 05 04 03",,false,true,ENERGY,true,true,false,73,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 04 03 09 05",1,true,true,DOCS,true,true,false,33,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D2,"층간소음 민원은 어디에 넣어?",02,"02 01",1,true,true,DOCS,true,true,false,38,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 09 07 01 05",1,true,true,DOCS,true,true,false,33,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D4,"게스트룸에 강아지 데려가도 돼?",04,"04",1,true,true,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 01 09 02 04",1,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"09 08 07",3,true,true,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D7,"장기수선충당금이 뭐야?",08,"08 03 01 09 04",1,true,true,DOCS,true,true,false,88,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 01 08 04 03",1,true,true,DOCS,true,true,false,55,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D9,"집에 물이 새면 어디로 연락해?",10,"10 07 09 01 05",1,true,true,DOCS,true,true,false,57,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D10,"피트니스 PT 가격은 얼마야?",없음,"04 03 09 01 08",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
 DEV,BM25,false,D11,"택배 보관함은 어디 있어?",없음,"04 03 05",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D12,"관리사무소 점심시간은 언제야?",없음,"01 02 03 08 06",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D13,"헬스장은 몇 시에 문 닫아?",04,"01 09 02 04 06",4,true,true,DOCS,true,true,false,28,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D14,"이삿날 엘베 써도 돼?",01,"09 01 04",2,true,true,DOCS,true,true,false,47,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D15,"주말에 리모델링 공사 해도 돼?",01,"01 04 10 03 09",1,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 04 09 05",1,true,true,DOCS,true,true,false,58,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D17,"관리비는 언제까지 내야 해?",01,"01 08 03 09 10",1,true,true,DOCS,true,true,false,35,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 04 09 01 05",1,true,true,DOCS,true,true,false,87,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"03 02 01",,true,true,DEFECT,false,true,false,111,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"09 02 01 10 03",2,true,true,DOCS,true,true,false,57,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D12,"관리사무소 점심시간은 언제야?",없음,"01 02 03 08 06",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D13,"헬스장은 몇 시에 문 닫아?",04,"01 09 02 04 06",4,true,true,DOCS,true,true,false,20,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D14,"이삿날 엘베 써도 돼?",01,"09 01 04",2,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D15,"주말에 리모델링 공사 해도 돼?",01,"01 04 10 03 09",1,true,true,DOCS,true,true,false,33,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 04 09 05",1,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D17,"관리비는 언제까지 내야 해?",01,"01 08 03 09 10",1,true,true,DOCS,true,true,false,28,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 04 09 01 05",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"03 02 01",,true,true,DEFECT,false,true,false,70,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"09 02 01 10 03",2,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
 DEV,BM25,false,D21,"단지에 전기차 충전기는 몇 대 있어?",없음,"03 02 04 09 05",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
-DEV,BM25,false,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 04 02 10 08",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 06 04 03 09",1,true,true,DOCS,true,true,false,51,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D2,"층간소음 민원은 어디에 넣어?",02,"02 01",1,true,true,DOCS,true,true,false,60,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 09 07 01 05",1,true,true,DOCS,true,true,false,51,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D4,"게스트룸에 강아지 데려가도 돼?",04,"04 01",1,true,true,DOCS,true,true,false,69,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 01 09 02 04",1,true,true,DOCS,true,true,false,64,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"07 09 08",1,true,true,DOCS,true,true,false,63,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D7,"장기수선충당금이 뭐야?",08,"08 03 01 09 04",1,true,true,DOCS,true,true,false,139,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 01 08 04 03",1,true,true,DOCS,true,true,false,85,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D9,"집에 물이 새면 어디로 연락해?",10,"10 07 09 01 05",1,true,true,DOCS,true,true,false,97,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D10,"피트니스 PT 가격은 얼마야?",없음,"04 03 09 01 08",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D11,"택배 보관함은 어디 있어?",없음,"04 03 05",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D12,"관리사무소 점심시간은 언제야?",없음,"01 02 03 08 06",,false,true,DOCS,true,false,false,13,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D13,"헬스장은 몇 시에 문 닫아?",04,"04 01 09 02 06",1,true,true,DOCS,true,true,false,35,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D14,"이삿날 엘베 써도 돼?",01,"01 06 07 09 04",1,true,true,DOCS,true,true,false,51,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D15,"주말에 리모델링 공사 해도 돼?",01,"01 04 10 03 09",1,true,true,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 04 09 05",1,true,true,DOCS,true,true,false,67,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D17,"관리비는 언제까지 내야 해?",01,"01 08 03 09 10",1,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 04 09 01 05",1,true,true,DOCS,true,true,false,98,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"03 02 01",,true,true,DEFECT,false,true,false,112,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"02 01 09 10 03",1,true,true,DOCS,true,true,false,117,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D21,"단지에 전기차 충전기는 몇 대 있어?",없음,"03 02 04 09 05",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
-DEV,BM25,true,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 04 02 10 08",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 06 07 08 09",1,true,true,DOCS,true,true,false,119,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D2,"층간소음 민원은 어디에 넣어?",02,"02 01 09 06 03",1,true,true,DOCS,true,true,false,108,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 01 06 08 07",1,true,true,DOCS,true,true,false,78,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D4,"게스트룸에 강아지 데려가도 돼?",04,"04 01 08 02 03",1,true,true,DOCS,true,true,false,94,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 08 01 09 03",1,true,true,DOCS,true,true,false,111,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"07 05 03 06 10",1,true,true,DOCS,true,true,false,152,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D7,"장기수선충당금이 뭐야?",08,"08 01 07 09 05",1,true,true,DOCS,true,true,false,275,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 08 07 01 02",1,true,true,DOCS,true,true,false,177,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D9,"집에 물이 새면 어디로 연락해?",10,"05 01 09 08 07",6,true,true,DOCS,true,true,false,301,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D10,"피트니스 PT 가격은 얼마야?",없음,"04 08 05 03 01",,false,true,DOCS,true,false,false,36,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D11,"택배 보관함은 어디 있어?",없음,"07 01 03 06 04",,false,true,DOCS,true,false,false,30,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D12,"관리사무소 점심시간은 언제야?",없음,"06 01 05 08 07",,false,true,DOCS,true,false,false,39,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D13,"헬스장은 몇 시에 문 닫아?",04,"04 05 06 02 01",1,true,true,DOCS,true,true,false,45,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D14,"이삿날 엘베 써도 돼?",01,"01 05 08 07 04",1,true,true,DOCS,true,true,false,72,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D15,"주말에 리모델링 공사 해도 돼?",01,"01 05 10 02 08",1,true,true,DOCS,true,true,false,81,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 01 08 06 07",1,true,true,DOCS,true,true,false,121,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D17,"관리비는 언제까지 내야 해?",01,"08 01 06 10 05",2,true,true,DOCS,true,true,false,77,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 05 09 08 02",1,true,true,DOCS,true,true,false,214,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"08 03 04 02 10",5,true,true,DEFECT,false,true,false,200,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"02 09 01 08 10",1,true,true,DOCS,true,true,false,168,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D21,"단지에 전기차 충전기는 몇 대 있어?",없음,"09 03 08 02 04",,false,true,DOCS,true,false,false,42,TEMPLATE,0,0,0.000000
-DEV,VECTOR,false,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 02 08 04 01",,false,true,DOCS,true,false,false,43,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 04 09 08 03",1,true,true,DOCS,true,true,false,243,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D2,"층간소음 민원은 어디에 넣어?",02,"02 01 09 06 03",1,true,true,DOCS,true,true,false,282,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 01 07 06 05",1,true,true,DOCS,true,true,false,141,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D4,"게스트룸에 강아지 데려가도 돼?",04,"04 01 08 02 03",1,true,true,DOCS,true,true,false,152,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 09 08 03 04",1,true,true,DOCS,true,true,false,158,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"07 08 09 05 03",1,true,true,DOCS,true,true,false,182,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D7,"장기수선충당금이 뭐야?",08,"08 01 03 07 09",1,true,true,DOCS,true,true,false,457,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 08 01 04 03",1,true,true,DOCS,true,true,false,268,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D9,"집에 물이 새면 어디로 연락해?",10,"10 05 07 09 01",1,true,true,DOCS,true,true,false,292,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D10,"피트니스 PT 가격은 얼마야?",없음,"04 08 03 09 01",,false,true,DOCS,true,false,false,48,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D11,"택배 보관함은 어디 있어?",없음,"03 04 05 07 01",,false,true,DOCS,true,false,false,88,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D12,"관리사무소 점심시간은 언제야?",없음,"01 06 08 02 05",,false,true,DOCS,true,false,false,49,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D13,"헬스장은 몇 시에 문 닫아?",04,"04 01 02 09 06",1,true,true,DOCS,true,true,false,83,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D14,"이삿날 엘베 써도 돼?",01,"04 09 01 05 08",3,true,true,DOCS,true,true,false,153,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D15,"주말에 리모델링 공사 해도 돼?",01,"01 10 04 03 09",1,true,true,DOCS,true,true,false,114,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 04 09 05 01",1,true,true,DOCS,true,true,false,122,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D17,"관리비는 언제까지 내야 해?",01,"01 08 03 09 10",1,true,true,DOCS,true,true,false,79,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 09 05 04 01",1,true,true,DOCS,true,true,false,248,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"03 02 08 04 01",6,true,true,DEFECT,false,true,false,313,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"09 02 01 10 03",2,true,true,DOCS,true,true,false,282,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D21,"단지에 전기차 충전기는 몇 대 있어?",없음,"03 09 08 04 02",,false,true,DOCS,true,false,false,51,TEMPLATE,0,0,0.000000
-DEV,HYBRID,false,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 02 08 04 10",,false,true,DOCS,true,false,false,54,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 06 04 08 09",1,true,true,DOCS,true,true,false,213,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D2,"층간소음 민원은 어디에 넣어?",02,"02 01 09 06 03",1,true,true,DOCS,true,true,false,143,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 01 07 06 05",1,true,true,DOCS,true,true,false,226,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D4,"게스트룸에 강아지 데려가도 돼?",04,"04 01 08 02 03",1,true,true,DOCS,true,true,false,325,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 09 08 01 03",1,true,true,DOCS,true,true,false,194,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"07 08 05 09 03",1,true,true,DOCS,true,true,false,193,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D7,"장기수선충당금이 뭐야?",08,"08 01 03 07 09",1,true,true,DOCS,true,true,false,356,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 08 01 04 03",1,true,true,DOCS,true,true,false,267,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D9,"집에 물이 새면 어디로 연락해?",10,"10 05 07 09 01",1,true,true,DOCS,true,true,false,245,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D10,"피트니스 PT 가격은 얼마야?",없음,"04 08 03 09 01",,false,true,DOCS,true,false,false,68,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D11,"택배 보관함은 어디 있어?",없음,"03 04 05 07 01",,false,true,DOCS,true,false,false,59,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D12,"관리사무소 점심시간은 언제야?",없음,"01 06 08 02 05",,false,true,DOCS,true,false,false,40,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D13,"헬스장은 몇 시에 문 닫아?",04,"04 01 02 09 06",1,true,true,DOCS,true,true,false,64,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D14,"이삿날 엘베 써도 돼?",01,"01 07 06 08 09",1,true,true,DOCS,true,true,false,197,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D15,"주말에 리모델링 공사 해도 돼?",01,"01 10 04 03 09",1,true,true,DOCS,true,true,false,153,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 04 09 05 01",1,true,true,DOCS,true,true,false,150,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D17,"관리비는 언제까지 내야 해?",01,"01 08 03 09 10",1,true,true,DOCS,true,true,false,83,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 09 05 04 01",1,true,true,DOCS,true,true,false,174,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"03 02 08 04 01",6,true,true,DEFECT,false,true,false,171,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"02 01 09 10 03",1,true,true,DOCS,true,true,false,157,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D21,"단지에 전기차 충전기는 몇 대 있어?",없음,"03 09 08 04 02",,false,true,DOCS,true,false,false,84,TEMPLATE,0,0,0.000000
-DEV,HYBRID,true,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 02 08 04 10",,false,true,DOCS,true,false,false,80,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D45,"독서실에 개인 사물함 있어?",없음,"04 03 05",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 09 03 05 01",,true,false,DOCS,true,true,false,130,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 09 03 01",,false,true,DOCS,true,false,false,96,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 03 02 01 08",,true,false,DOCS,true,true,false,175,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D49,"단수하는 날 생수 나눠 줘?",없음,"05 03 02 01 09",,false,true,DOCS,true,false,false,32,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D50,"층간소음 내면 벌금 있어?",없음,"02 01 04 03 05",,false,true,DOCS,true,false,false,34,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 05",,true,false,DOCS,true,true,false,102,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"01 04 03 10 09",,false,true,DOCS,true,false,false,24,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 09 01 03 05",,false,true,DOCS,true,false,false,29,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D54,"관리비 카드 자동이체 돼?",없음,"01 08 04 02 05",,false,true,DOCS,true,false,false,40,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D55,"독서실은 밤 몇 시까지 해?",04,"04 01 02 06 09",1,true,true,DOCS,true,true,false,197,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 09 03 02",1,true,true,DOCS,true,true,false,83,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 03 05 01 06",1,true,true,DOCS,true,true,false,92,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D58,"이번 승강기 점검은 몇 호기야?",06,"06 04 08 03 09",1,true,true,DOCS,true,true,false,161,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D59,"단수는 몇 시에 끝나?",05,"05 02 01 04 06",1,true,true,DOCS,true,true,false,54,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 03 09 04",1,true,true,DOCS,true,true,false,104,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 01 10 05",1,true,true,DOCS,true,true,false,113,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D62,"하자는 어떻게 접수해?",10,"10 02 01 03 09",1,true,true,DEFECT,false,true,false,178,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07",1,true,true,DOCS,true,true,false,219,TEMPLATE,0,0,0.000000
-DEV3,BM25,false,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 02 05 06",1,true,true,DOCS,true,true,false,64,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D45,"독서실에 개인 사물함 있어?",없음,"04 03 05",,false,true,DOCS,true,false,false,26,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 03 07 09 05",,true,false,DOCS,true,true,false,131,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 09 03 01",,false,true,DOCS,true,false,false,67,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 03 02 08 01",,true,false,DOCS,true,true,false,136,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D49,"단수하는 날 생수 나눠 줘?",없음,"05 03 02 01 09",,false,true,DOCS,true,false,false,28,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D50,"층간소음 내면 벌금 있어?",없음,"02 01 04 03 05",,false,true,DOCS,true,false,false,48,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 05",,true,false,DOCS,true,true,false,191,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"01 04 03 10 09",,false,true,DOCS,true,false,false,40,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 09 01 03 05",,false,true,DOCS,true,false,false,50,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D54,"관리비 카드 자동이체 돼?",없음,"01 08 04 02 05",,false,true,DOCS,true,false,false,29,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D55,"독서실은 밤 몇 시까지 해?",04,"04 01 02 06 09",1,true,true,DOCS,true,true,false,68,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 09 03 02",1,true,true,DOCS,true,true,false,65,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 03 05 01 06",1,true,true,DOCS,true,true,false,92,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D58,"이번 승강기 점검은 몇 호기야?",06,"06 08 04 01 03",1,true,true,DOCS,true,true,false,119,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D59,"단수는 몇 시에 끝나?",05,"05 02 01 04 06",1,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 03 09 04",1,true,true,DOCS,true,true,false,103,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 01 10 05",1,true,true,DOCS,true,true,false,131,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D62,"하자는 어떻게 접수해?",10,"10 02 01 03 09",1,true,true,DEFECT,false,true,false,201,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07",1,true,true,DOCS,true,true,false,153,TEMPLATE,0,0,0.000000
-DEV3,BM25,true,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 02 05 06",1,true,true,DOCS,true,true,false,90,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D45,"독서실에 개인 사물함 있어?",없음,"04 02 08 03 09",,false,true,DOCS,true,false,false,44,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 03 01 08 06",,true,false,DOCS,true,true,false,234,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 01 07 05",,false,true,DOCS,true,false,false,45,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 08 09 10 01",,true,false,DOCS,true,true,false,392,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D49,"단수하는 날 생수 나눠 줘?",없음,"05 07 09 08 04",,false,true,DOCS,true,false,false,67,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D50,"층간소음 내면 벌금 있어?",없음,"01 02 09 06 08",,false,true,DOCS,true,false,false,140,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 06",,true,false,DOCS,true,true,false,182,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"10 03 09 07 01",,false,true,DOCS,true,false,false,46,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 08 10 04 09",,false,true,DOCS,true,false,false,52,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D54,"관리비 카드 자동이체 돼?",없음,"08 01 03 09 02",,false,true,DOCS,true,false,false,39,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D55,"독서실은 밤 몇 시까지 해?",04,"04 02 01 03 06",1,true,true,DOCS,true,true,false,124,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 02 08 06",1,true,true,DOCS,true,true,false,99,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 02 03 01 05",1,true,true,DOCS,true,true,false,147,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D58,"이번 승강기 점검은 몇 호기야?",06,"06 08 09 05 10",1,true,true,DOCS,true,true,false,796,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D59,"단수는 몇 시에 끝나?",05,"05 02 10 04 07",1,true,true,DOCS,true,true,false,99,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 09 08 04",1,true,true,DOCS,true,true,false,114,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 10 01 06",1,true,true,DOCS,true,true,false,178,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D62,"하자는 어떻게 접수해?",10,"10 02 09 03 04",1,true,true,DEFECT,false,true,false,240,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07 05 06 10 01",1,true,true,DOCS,true,true,false,355,TEMPLATE,0,0,0.000000
-DEV3,VECTOR,false,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 06 07 05",1,true,true,DOCS,true,true,false,83,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D45,"독서실에 개인 사물함 있어?",없음,"04 03 05 02 08",,false,true,DOCS,true,false,false,42,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 03 09 06 01",,true,false,DOCS,true,true,false,134,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 09 03 01",,false,true,DOCS,true,false,false,41,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 08 09 03 02",,true,false,DOCS,true,true,false,136,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D49,"단수하는 날 생수 나눠 줘?",없음,"05 09 03 02 08",,false,true,DOCS,true,false,false,38,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D50,"층간소음 내면 벌금 있어?",없음,"01 02 04 03 09",,false,true,DOCS,true,false,false,34,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 06",,true,false,DOCS,true,true,false,160,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"10 04 09 01 03",,false,true,DOCS,true,false,false,56,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 09 05 08 03",,false,true,DOCS,true,false,false,54,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D54,"관리비 카드 자동이체 돼?",없음,"08 01 02 06 03",,false,true,DOCS,true,false,false,75,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D55,"독서실은 밤 몇 시까지 해?",04,"04 01 02 06 03",1,true,true,DOCS,true,true,false,94,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 02 08 06",1,true,true,DOCS,true,true,false,79,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 03 05 07 01",1,true,true,DOCS,true,true,false,150,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D58,"이번 승강기 점검은 몇 호기야?",06,"06 08 09 01 03",1,true,true,DOCS,true,true,false,307,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D59,"단수는 몇 시에 끝나?",05,"05 02 04 06 01",1,true,true,DOCS,true,true,false,183,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 09 08 03",1,true,true,DOCS,true,true,false,222,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 10 01 05",1,true,true,DOCS,true,true,false,286,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D62,"하자는 어떻게 접수해?",10,"10 02 03 09 04",1,true,true,DEFECT,false,true,false,352,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07 05 06 10 01",1,true,true,DOCS,true,true,false,180,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,false,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 06 05 07",1,true,true,DOCS,true,true,false,83,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D45,"독서실에 개인 사물함 있어?",없음,"04 03 05 02 08",,false,true,DOCS,true,false,false,50,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 03 01 09 06",,true,false,DOCS,true,true,false,231,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 09 03 01",,false,true,DOCS,true,false,false,107,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 08 03 02 09",,true,false,DOCS,true,true,false,150,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D49,"단수하는 날 생수 나눠 줘?",없음,"05 09 03 02 08",,false,true,DOCS,true,false,false,35,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D50,"층간소음 내면 벌금 있어?",없음,"01 02 04 03 09",,false,true,DOCS,true,false,false,38,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 06",,true,false,DOCS,true,true,false,143,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"10 04 09 01 03",,false,true,DOCS,true,false,false,76,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 09 05 08 03",,false,true,DOCS,true,false,false,54,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D54,"관리비 카드 자동이체 돼?",없음,"08 01 02 06 03",,false,true,DOCS,true,false,false,39,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D55,"독서실은 밤 몇 시까지 해?",04,"04 01 02 06 03",1,true,true,DOCS,true,true,false,87,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 02 08 06",1,true,true,DOCS,true,true,false,149,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 03 05 07 01",1,true,true,DOCS,true,true,false,185,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D58,"이번 승강기 점검은 몇 호기야?",06,"06 08 09 01 03",1,true,true,DOCS,true,true,false,139,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D59,"단수는 몇 시에 끝나?",05,"05 02 04 06 01",1,true,true,DOCS,true,true,false,106,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 09 08 03",1,true,true,DOCS,true,true,false,130,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 10 01 05",1,true,true,DOCS,true,true,false,116,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D62,"하자는 어떻게 접수해?",10,"10 02 03 09 04",1,true,true,DEFECT,false,true,false,213,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07 05 06 10 01",1,true,true,DOCS,true,true,false,226,TEMPLATE,0,0,0.000000
-DEV3,HYBRID,true,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 06 05 07",1,true,true,DOCS,true,true,false,87,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D24,"지하주차장에서 담배 피워도 돼?",01,"01 08 03 09",1,true,true,DOCS,true,true,false,85,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 10 03",1,true,true,DOCS,true,true,false,109,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D26,"밤에 세탁기 돌려도 돼?",02,"02 09",1,true,true,DOCS,true,true,false,158,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 09 04 01 08",1,true,true,DOCS,true,true,false,90,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D29,"독서실 몇 시에 열어?",04,"04 02 01 06 09",1,true,true,DOCS,true,true,false,96,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D30,"예약하고 늦게 가면 어떻게 돼?",04,"04 01 03",1,true,true,DOCS,true,true,false,160,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D31,"헬스 갈 때 예약해야 돼?",04,"09 04 01 03",2,true,true,DOCS,true,true,false,99,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D32,"토요일에 물 끊겨?",05,"07 05 09 01 04",2,true,true,DOCS,true,true,false,132,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D33,"페트병은 언제 버려?",07,"",,false,false,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D34,"음쓰는 아무 때나 버려도 돼?",07,"09",,true,true,DOCS,true,true,false,181,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"01 08 05 02 06",2,true,true,DOCS,true,true,false,353,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D36,"여행 가는데 보일러 꺼도 돼?",09,"09",1,false,false,DOCS,true,false,false,23,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D37,"AS 접수하면 언제 연락 와?",10,"10 02",1,true,true,DOCS,true,true,false,78,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 10 03 09 04",1,true,true,DOCS,true,true,false,87,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D39,"단지 어린이집 대기 순번 알려줘",없음,"03 02 01 09",,false,true,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 09 02 01 06",,true,false,DOCS,true,true,false,61,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 03 09 04 01",,false,true,DOCS,true,false,false,33,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D42,"독서실 한 달 이용료 얼마야?",없음,"04 01 08 03 09",,false,true,DOCS,true,false,false,253,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D43,"지하주차장 물청소 언제 해?",없음,"01 05 08 03 09",,true,false,DOCS,true,true,false,137,TEMPLATE,0,0,0.000000
-DEV2,BM25,false,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 03 09 01 08",,false,true,DOCS,true,false,false,50,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D24,"지하주차장에서 담배 피워도 돼?",01,"01 08 03 09",1,true,true,DOCS,true,true,false,277,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 10 03",1,true,true,DOCS,true,true,false,229,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D26,"밤에 세탁기 돌려도 돼?",02,"02 09",1,true,true,DOCS,true,true,false,465,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 09 04 01 08",1,true,true,DOCS,true,true,false,113,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D29,"독서실 몇 시에 열어?",04,"04 02 01 06 09",1,true,true,DOCS,true,true,false,73,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D30,"예약하고 늦게 가면 어떻게 돼?",04,"04 01 03",1,true,true,DOCS,true,true,false,172,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D31,"헬스 갈 때 예약해야 돼?",04,"04 09 01 03",1,true,true,DOCS,true,true,false,98,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D32,"토요일에 물 끊겨?",05,"07 05 09 01 04",2,true,true,DOCS,true,true,false,122,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D33,"페트병은 언제 버려?",07,"07",1,true,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D34,"음쓰는 아무 때나 버려도 돼?",07,"07 09 04 01 05",1,true,true,DOCS,true,true,false,160,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"01 08 05 02 06",2,true,true,DOCS,true,true,false,458,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D36,"여행 가는데 보일러 꺼도 돼?",09,"09",1,false,false,DOCS,true,false,false,55,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D37,"AS 접수하면 언제 연락 와?",10,"10 02",1,true,true,DOCS,true,true,false,128,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 10 03 09 04",1,true,true,DOCS,true,true,false,499,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D39,"단지 어린이집 대기 순번 알려줘",없음,"03 02 01 09",,false,true,DOCS,true,false,false,156,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 07 09 05 01",,true,false,DOCS,true,true,false,63,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 03 09 04 01",,false,true,DOCS,true,false,false,46,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D42,"독서실 한 달 이용료 얼마야?",없음,"04 01 08 03 09",,false,true,DOCS,true,false,false,30,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D43,"지하주차장 물청소 언제 해?",없음,"01 05 08 03 09",,true,false,DOCS,true,true,false,94,TEMPLATE,0,0,0.000000
-DEV2,BM25,true,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 03 09 01 08",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D24,"지하주차장에서 담배 피워도 돼?",01,"01 03 02 06 09",1,true,true,DOCS,true,true,false,168,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 04 10",1,true,true,DOCS,true,true,false,142,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D26,"밤에 세탁기 돌려도 돼?",02,"09 07 02 01 08",3,true,true,DOCS,true,true,false,237,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 01 07 08 02",1,true,true,DOCS,true,true,false,91,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D29,"독서실 몇 시에 열어?",04,"04 01 02 03 06",1,true,true,DOCS,true,true,false,77,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D30,"예약하고 늦게 가면 어떻게 돼?",04,"03 04 02 09 08",2,true,true,DOCS,true,true,false,125,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D31,"헬스 갈 때 예약해야 돼?",04,"04 03 02 01 09",1,true,true,DOCS,true,true,false,106,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D32,"토요일에 물 끊겨?",05,"05 07 01 09 06",1,true,true,DOCS,true,true,false,191,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D33,"페트병은 언제 버려?",07,"07 04 02 10 05",1,false,false,DOCS,true,false,false,43,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D34,"음쓰는 아무 때나 버려도 돼?",07,"07 01 02 05 09",1,true,true,DOCS,true,true,false,172,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"08 01 05 09 10",1,true,true,DOCS,true,true,false,338,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D36,"여행 가는데 보일러 꺼도 돼?",09,"01 04 06 09 05",4,false,false,DOCS,true,false,false,37,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D37,"AS 접수하면 언제 연락 와?",10,"10 01 06 04 05",1,true,true,DOCS,true,true,false,78,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 08 09 10 02",1,true,true,DOCS,true,true,false,156,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D39,"단지 어린이집 대기 순번 알려줘",없음,"08 02 01 09 05",,false,true,DOCS,true,false,false,157,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 02 09 08 05",,true,false,DOCS,true,true,false,78,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 01 05 09 08",,false,true,DOCS,true,false,false,35,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D42,"독서실 한 달 이용료 얼마야?",없음,"04 01 08 03 05",,false,true,DOCS,true,false,false,40,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D43,"지하주차장 물청소 언제 해?",없음,"05 06 03 09 08",,true,false,DOCS,true,true,false,62,TEMPLATE,0,0,0.000000
-DEV2,VECTOR,false,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 06 03 02 01",,false,true,DOCS,true,false,false,30,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D24,"지하주차장에서 담배 피워도 돼?",01,"01 03 09 08 02",1,true,true,DOCS,true,true,false,65,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 10 04",1,true,true,DOCS,true,true,false,74,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D26,"밤에 세탁기 돌려도 돼?",02,"09 02 07 01 08",2,true,true,DOCS,true,true,false,139,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 08 01 09 04",1,true,true,DOCS,true,true,false,100,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D29,"독서실 몇 시에 열어?",04,"04 01 02 06 05",1,true,true,DOCS,true,true,false,64,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D30,"예약하고 늦게 가면 어떻게 돼?",04,"03 04 01 02 09",2,true,true,DOCS,true,true,false,118,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D31,"헬스 갈 때 예약해야 돼?",04,"04 03 09 01 02",1,true,true,DOCS,true,true,false,566,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D32,"토요일에 물 끊겨?",05,"05 07 09 01 04",1,true,true,DOCS,true,true,false,323,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D33,"페트병은 언제 버려?",07,"07 04 02 10 05",1,false,false,DOCS,true,false,false,36,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D34,"음쓰는 아무 때나 버려도 돼?",07,"09 07 01 02 05",2,true,true,DOCS,true,true,false,239,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"08 01 05 06 07",1,true,true,DOCS,true,true,false,269,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D36,"여행 가는데 보일러 꺼도 돼?",09,"09 01 04 06 05",1,false,false,DOCS,true,false,false,39,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D37,"AS 접수하면 언제 연락 와?",10,"10 02 01 06 04",1,true,true,DOCS,true,true,false,64,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 10 09 03 02",1,true,true,DOCS,true,true,false,82,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D39,"단지 어린이집 대기 순번 알려줘",없음,"02 09 01 03 08",,false,true,DOCS,true,false,false,38,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 09 02 01 05",,true,false,DOCS,true,true,false,62,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 03 08 09 01",,false,true,DOCS,true,false,false,32,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D42,"독서실 한 달 이용료 얼마야?",없음,"04 08 01 03 06",,false,true,DOCS,true,false,false,35,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D43,"지하주차장 물청소 언제 해?",없음,"05 03 08 01 09",,true,false,DOCS,true,true,false,105,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,false,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 03 08 01 09",,false,true,DOCS,true,false,false,51,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D24,"지하주차장에서 담배 피워도 돼?",01,"01 03 09 08 02",1,true,true,DOCS,true,true,false,110,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 10 04",1,true,true,DOCS,true,true,false,108,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D26,"밤에 세탁기 돌려도 돼?",02,"09 02 07 01 08",2,true,true,DOCS,true,true,false,250,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 08 01 09 04",1,true,true,DOCS,true,true,false,158,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D29,"독서실 몇 시에 열어?",04,"04 01 02 06 05",1,true,true,DOCS,true,true,false,120,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D30,"예약하고 늦게 가면 어떻게 돼?",04,"03 04 01 02 09",2,true,true,DOCS,true,true,false,230,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D31,"헬스 갈 때 예약해야 돼?",04,"04 03 09 01 02",1,true,true,DOCS,true,true,false,334,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D32,"토요일에 물 끊겨?",05,"05 07 09 01 04",1,true,true,DOCS,true,true,false,288,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D33,"페트병은 언제 버려?",07,"07 04 02 10 05",1,false,false,DOCS,true,false,false,57,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D34,"음쓰는 아무 때나 버려도 돼?",07,"07 09 04 05 01",1,true,true,DOCS,true,true,false,356,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"08 01 05 06 07",1,true,true,DOCS,true,true,false,231,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D36,"여행 가는데 보일러 꺼도 돼?",09,"09 01 04 06 05",1,false,false,DOCS,true,false,false,34,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D37,"AS 접수하면 언제 연락 와?",10,"10 02 01 06 04",1,true,true,DOCS,true,true,false,126,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 10 09 03 02",1,true,true,DOCS,true,true,false,241,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D39,"단지 어린이집 대기 순번 알려줘",없음,"02 09 01 03 08",,false,true,DOCS,true,false,false,214,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 09 02 05 07",,true,false,DOCS,true,true,false,104,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 03 08 09 01",,false,true,DOCS,true,false,false,73,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D42,"독서실 한 달 이용료 얼마야?",없음,"04 08 01 03 06",,false,true,DOCS,true,false,false,123,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D43,"지하주차장 물청소 언제 해?",없음,"05 03 08 01 09",,true,false,DOCS,true,true,false,199,TEMPLATE,0,0,0.000000
-DEV2,HYBRID,true,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 03 08 01 09",,false,true,DOCS,true,false,false,72,TEMPLATE,0,0,0.000000
+DEV,BM25,false,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 04 02 10 08",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 06 04 03 09",1,true,true,DOCS,true,true,false,32,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D2,"층간소음 민원은 어디에 넣어?",02,"02 01",1,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 09 07 01 05",1,true,true,DOCS,true,true,false,33,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D4,"게스트룸에 강아지 데려가도 돼?",04,"04 01",1,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 01 09 02 04",1,true,true,DOCS,true,true,false,46,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"07 09 08",1,true,true,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D7,"장기수선충당금이 뭐야?",08,"08 03 01 09 04",1,true,true,DOCS,true,true,false,100,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 01 08 04 03",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D9,"집에 물이 새면 어디로 연락해?",10,"10 07 09 01 05",1,true,true,DOCS,true,true,false,55,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D10,"피트니스 PT 가격은 얼마야?",없음,"04 03 09 01 08",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D11,"택배 보관함은 어디 있어?",없음,"04 03 05",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D12,"관리사무소 점심시간은 언제야?",없음,"01 02 03 08 06",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D13,"헬스장은 몇 시에 문 닫아?",04,"04 01 09 02 06",1,true,true,DOCS,true,true,false,18,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D14,"이삿날 엘베 써도 돼?",01,"01 06 07 09 04",1,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D15,"주말에 리모델링 공사 해도 돼?",01,"01 04 10 03 09",1,true,true,DOCS,true,true,false,32,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 04 09 05",1,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D17,"관리비는 언제까지 내야 해?",01,"01 08 03 09 10",1,true,true,DOCS,true,true,false,25,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 04 09 01 05",1,true,true,DOCS,true,true,false,59,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"03 02 01",,true,true,DEFECT,false,true,false,55,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"02 01 09 10 03",1,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D21,"단지에 전기차 충전기는 몇 대 있어?",없음,"03 02 04 09 05",,false,true,DOCS,true,false,false,12,TEMPLATE,0,0,0.000000
+DEV,BM25,true,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 04 02 10 08",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 06 07 08 09",1,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D2,"층간소음 민원은 어디에 넣어?",02,"02 01 09 06 03",1,true,true,DOCS,true,true,false,45,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 01 06 08 07",1,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D4,"게스트룸에 강아지 데려가도 돼?",04,"04 01 08 02 03",1,true,true,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 08 01 09 03",1,true,true,DOCS,true,true,false,61,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"07 05 03 06 10",1,true,true,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D7,"장기수선충당금이 뭐야?",08,"08 01 07 09 05",1,true,true,DOCS,true,true,false,110,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 08 07 01 02",1,true,true,DOCS,true,true,false,71,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D9,"집에 물이 새면 어디로 연락해?",10,"05 01 09 08 07",6,true,true,DOCS,true,true,false,76,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D10,"피트니스 PT 가격은 얼마야?",없음,"04 08 05 03 01",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D11,"택배 보관함은 어디 있어?",없음,"07 01 03 06 04",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D12,"관리사무소 점심시간은 언제야?",없음,"06 01 05 08 07",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D13,"헬스장은 몇 시에 문 닫아?",04,"04 05 06 02 01",1,true,true,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D14,"이삿날 엘베 써도 돼?",01,"01 05 08 07 04",1,true,true,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D15,"주말에 리모델링 공사 해도 돼?",01,"01 05 10 02 08",1,true,true,DOCS,true,true,false,39,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 01 08 06 07",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D17,"관리비는 언제까지 내야 해?",01,"08 01 06 10 05",2,true,true,DOCS,true,true,false,31,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 05 09 08 02",1,true,true,DOCS,true,true,false,65,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"08 03 04 02 10",5,true,true,DEFECT,false,true,false,63,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"02 09 01 08 10",1,true,true,DOCS,true,true,false,49,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D21,"단지에 전기차 충전기는 몇 대 있어?",없음,"09 03 08 02 04",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV,VECTOR,false,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 02 08 04 01",,false,true,DOCS,true,false,false,22,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 04 09 08 03",1,true,true,DOCS,true,true,false,45,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D2,"층간소음 민원은 어디에 넣어?",02,"02 01 09 06 03",1,true,true,DOCS,true,true,false,47,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 01 07 06 05",1,true,true,DOCS,true,true,false,46,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D4,"게스트룸에 강아지 데려가도 돼?",04,"04 01 08 02 03",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 09 08 03 04",1,true,true,DOCS,true,true,false,54,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"07 08 09 05 03",1,true,true,DOCS,true,true,false,63,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D7,"장기수선충당금이 뭐야?",08,"08 01 03 07 09",1,true,true,DOCS,true,true,false,109,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 08 01 04 03",1,true,true,DOCS,true,true,false,58,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D9,"집에 물이 새면 어디로 연락해?",10,"10 05 07 09 01",1,true,true,DOCS,true,true,false,65,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D10,"피트니스 PT 가격은 얼마야?",없음,"04 08 03 09 01",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D11,"택배 보관함은 어디 있어?",없음,"03 04 05 07 01",,false,true,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D12,"관리사무소 점심시간은 언제야?",없음,"01 06 08 02 05",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D13,"헬스장은 몇 시에 문 닫아?",04,"04 01 02 09 06",1,true,true,DOCS,true,true,false,25,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D14,"이삿날 엘베 써도 돼?",01,"04 09 01 05 08",3,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D15,"주말에 리모델링 공사 해도 돼?",01,"01 10 04 03 09",1,true,true,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 04 09 05 01",1,true,true,DOCS,true,true,false,51,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D17,"관리비는 언제까지 내야 해?",01,"01 08 03 09 10",1,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 09 05 04 01",1,true,true,DOCS,true,true,false,65,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"03 02 08 04 01",6,true,true,DEFECT,false,true,false,61,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"09 02 01 10 03",2,true,true,DOCS,true,true,false,55,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D21,"단지에 전기차 충전기는 몇 대 있어?",없음,"03 09 08 04 02",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV,HYBRID,false,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 02 08 04 10",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D1,"반려견이랑 엘리베이터 탈 때 지켜야 할 거 있어?",01,"01 06 04 08 09",1,true,true,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D2,"층간소음 민원은 어디에 넣어?",02,"02 01 09 06 03",1,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D3,"차를 일주일 넘게 세워 둘 건데 신고해야 해?",03,"03 01 07 06 05",1,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D4,"게스트룸에 강아지 데려가도 돼?",04,"04 01 08 02 03",1,true,true,DOCS,true,true,false,51,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D5,"승강기 점검할 때 1호기는 탈 수 있어?",06,"06 09 08 01 03",1,true,true,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D6,"소파 같은 큰 쓰레기는 언제 내놔?",07,"07 08 05 09 03",1,true,true,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D7,"장기수선충당금이 뭐야?",08,"08 01 03 07 09",1,true,true,DOCS,true,true,false,95,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D8,"냉장고 전기 아끼는 방법 있어?",09,"09 08 01 04 03",1,true,true,DOCS,true,true,false,62,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D9,"집에 물이 새면 어디로 연락해?",10,"10 05 07 09 01",1,true,true,DOCS,true,true,false,65,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D10,"피트니스 PT 가격은 얼마야?",없음,"04 08 03 09 01",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D11,"택배 보관함은 어디 있어?",없음,"03 04 05 07 01",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D12,"관리사무소 점심시간은 언제야?",없음,"01 06 08 02 05",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D13,"헬스장은 몇 시에 문 닫아?",04,"04 01 02 09 06",1,true,true,DOCS,true,true,false,25,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D14,"이삿날 엘베 써도 돼?",01,"01 07 06 08 09",1,true,true,DOCS,true,true,false,36,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D15,"주말에 리모델링 공사 해도 돼?",01,"01 10 04 03 09",1,true,true,DOCS,true,true,false,38,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D16,"손님 차를 하루 종일 세워 둬도 돼?",03,"03 04 09 05 01",1,true,true,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D17,"관리비는 언제까지 내야 해?",01,"01 08 03 09 10",1,true,true,DOCS,true,true,false,32,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D18,"음식물 쓰레기는 아무 때나 버려도 돼?",07,"07 09 05 04 01",1,true,true,DOCS,true,true,false,64,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D19,"벽지가 뜨면 무료로 고쳐 줘?",10,"03 02 08 04 01",6,true,true,DEFECT,false,true,false,62,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D20,"윗집 발소리가 너무 시끄러우면 어떻게 해?",02,"02 01 09 10 03",1,true,true,DOCS,true,true,false,49,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D21,"단지에 전기차 충전기는 몇 대 있어?",없음,"03 09 08 04 02",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV,HYBRID,true,D22,"경비실 야간 근무자는 몇 명이야?",없음,"03 02 08 04 10",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D45,"독서실에 개인 사물함 있어?",없음,"04 03 05",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 09 03 05 01",,true,false,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 09 03 01",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 03 02 01 08",,true,false,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D49,"단수하는 날 생수 나눠 줘?",없음,"05 03 02 01 09",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D50,"층간소음 내면 벌금 있어?",없음,"02 01 04 03 05",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 05",,true,false,DOCS,true,true,false,35,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"01 04 03 10 09",,false,true,DOCS,true,false,false,14,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 09 01 03 05",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D54,"관리비 카드 자동이체 돼?",없음,"01 08 04 02 05",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D55,"독서실은 밤 몇 시까지 해?",04,"04 01 02 06 09",1,true,true,DOCS,true,true,false,23,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 09 03 02",1,true,true,DOCS,true,true,false,24,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 03 05 01 06",1,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D58,"이번 승강기 점검은 몇 호기야?",06,"06 04 08 03 09",1,true,true,DOCS,true,true,false,39,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D59,"단수는 몇 시에 끝나?",05,"05 02 01 04 06",1,true,true,DOCS,true,true,false,21,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 03 09 04",1,true,true,DOCS,true,true,false,39,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 01 10 05",1,true,true,DOCS,true,true,false,38,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D62,"하자는 어떻게 접수해?",10,"10 02 01 03 09",1,true,true,DEFECT,false,true,false,52,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07",1,true,true,DOCS,true,true,false,59,TEMPLATE,0,0,0.000000
+DEV3,BM25,false,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 02 05 06",1,true,true,DOCS,true,true,false,28,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D45,"독서실에 개인 사물함 있어?",없음,"04 03 05",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 03 07 09 05",,true,false,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 09 03 01",,false,true,DOCS,true,false,false,13,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 03 02 08 01",,true,false,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D49,"단수하는 날 생수 나눠 줘?",없음,"05 03 02 01 09",,false,true,DOCS,true,false,false,12,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D50,"층간소음 내면 벌금 있어?",없음,"02 01 04 03 05",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 05",,true,false,DOCS,true,true,false,35,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"01 04 03 10 09",,false,true,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 09 01 03 05",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D54,"관리비 카드 자동이체 돼?",없음,"01 08 04 02 05",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D55,"독서실은 밤 몇 시까지 해?",04,"04 01 02 06 09",1,true,true,DOCS,true,true,false,25,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 09 03 02",1,true,true,DOCS,true,true,false,24,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 03 05 01 06",1,true,true,DOCS,true,true,false,36,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D58,"이번 승강기 점검은 몇 호기야?",06,"06 08 04 01 03",1,true,true,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D59,"단수는 몇 시에 끝나?",05,"05 02 01 04 06",1,true,true,DOCS,true,true,false,24,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 03 09 04",1,true,true,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 01 10 05",1,true,true,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D62,"하자는 어떻게 접수해?",10,"10 02 01 03 09",1,true,true,DEFECT,false,true,false,53,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07",1,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
+DEV3,BM25,true,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 02 05 06",1,true,true,DOCS,true,true,false,26,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D45,"독서실에 개인 사물함 있어?",없음,"04 02 08 03 09",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 03 01 08 06",,true,false,DOCS,true,true,false,49,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 01 07 05",,false,true,DOCS,true,false,false,23,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 08 09 10 01",,true,false,DOCS,true,true,false,46,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D49,"단수하는 날 생수 나눠 줘?",없음,"05 07 09 08 04",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D50,"층간소음 내면 벌금 있어?",없음,"01 02 09 06 08",,false,true,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 06",,true,false,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"10 03 09 07 01",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 08 10 04 09",,false,true,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D54,"관리비 카드 자동이체 돼?",없음,"08 01 03 09 02",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D55,"독서실은 밤 몇 시까지 해?",04,"04 02 01 03 06",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 02 08 06",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 02 03 01 05",1,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D58,"이번 승강기 점검은 몇 호기야?",06,"06 08 09 05 10",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D59,"단수는 몇 시에 끝나?",05,"05 02 10 04 07",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 09 08 04",1,true,true,DOCS,true,true,false,47,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 10 01 06",1,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D62,"하자는 어떻게 접수해?",10,"10 02 09 03 04",1,true,true,DEFECT,false,true,false,183,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07 05 06 10 01",1,true,true,DOCS,true,true,false,73,TEMPLATE,0,0,0.000000
+DEV3,VECTOR,false,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 06 07 05",1,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D45,"독서실에 개인 사물함 있어?",없음,"04 03 05 02 08",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 03 09 06 01",,true,false,DOCS,true,true,false,52,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 09 03 01",,false,true,DOCS,true,false,false,22,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 08 09 03 02",,true,false,DOCS,true,true,false,54,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D49,"단수하는 날 생수 나눠 줘?",없음,"05 09 03 02 08",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D50,"층간소음 내면 벌금 있어?",없음,"01 02 04 03 09",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 06",,true,false,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"10 04 09 01 03",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 09 05 08 03",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D54,"관리비 카드 자동이체 돼?",없음,"08 01 02 06 03",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D55,"독서실은 밤 몇 시까지 해?",04,"04 01 02 06 03",1,true,true,DOCS,true,true,false,31,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 02 08 06",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 03 05 07 01",1,true,true,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D58,"이번 승강기 점검은 몇 호기야?",06,"06 08 09 01 03",1,true,true,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D59,"단수는 몇 시에 끝나?",05,"05 02 04 06 01",1,true,true,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 09 08 03",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 10 01 05",1,true,true,DOCS,true,true,false,48,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D62,"하자는 어떻게 접수해?",10,"10 02 03 09 04",1,true,true,DEFECT,false,true,false,58,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07 05 06 10 01",1,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,false,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 06 05 07",1,true,true,DOCS,true,true,false,35,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D45,"독서실에 개인 사물함 있어?",없음,"04 03 05 02 08",,false,true,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D46,"게스트룸 쓰면 차는 몇 대까지 세울 수 있어?",없음,"04 03 01 09 06",,true,false,DOCS,true,true,false,51,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D47,"피트니스 락커 대여비는 얼마야?",없음,"04 08 09 03 01",,false,true,DOCS,true,false,false,21,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D48,"승강기 점검 때문에 불편하면 보상해 줘?",없음,"06 08 03 02 09",,true,false,DOCS,true,true,false,49,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D49,"단수하는 날 생수 나눠 줘?",없음,"05 09 03 02 08",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D50,"층간소음 내면 벌금 있어?",없음,"01 02 04 03 09",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D51,"방문 차량 등록을 앱으로도 할 수 있어?",없음,"03 10 04 01 06",,true,false,DOCS,true,true,false,40,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D52,"하자 사진은 몇 장까지 올릴 수 있어?",없음,"10 04 09 01 03",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D53,"대형 폐기물 스티커는 얼마야?",없음,"07 09 05 08 03",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D54,"관리비 카드 자동이체 돼?",없음,"08 01 02 06 03",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D55,"독서실은 밤 몇 시까지 해?",04,"04 01 02 06 03",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D56,"게스트룸 체크인은 몇 시부터야?",04,"04 01 02 08 06",1,true,true,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D57,"피트니스에 한 번에 몇 명까지 들어갈 수 있어?",04,"04 03 05 07 01",1,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D58,"이번 승강기 점검은 몇 호기야?",06,"06 08 09 01 03",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D59,"단수는 몇 시에 끝나?",05,"05 02 04 06 01",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D60,"층간소음 최고 소음도는 몇까지야?",02,"02 01 09 08 03",1,true,true,DOCS,true,true,false,47,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D61,"방문 예약은 한 달에 몇 번 할 수 있어?",03,"03 04 10 01 05",1,true,true,DOCS,true,true,false,39,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D62,"하자는 어떻게 접수해?",10,"10 02 03 09 04",1,true,true,DEFECT,false,true,false,55,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D63,"종이 재활용은 무슨 요일에 내놔?",07,"07 05 06 10 01",1,true,true,DOCS,true,true,false,56,TEMPLATE,0,0,0.000000
+DEV3,HYBRID,true,D64,"관리비 연체료는 언제부터 붙어?",01,"01 08 06 05 07",1,true,true,DOCS,true,true,false,32,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D24,"지하주차장에서 담배 피워도 돼?",01,"01 08 03 09",1,true,true,DOCS,true,true,false,24,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 10 03",1,true,true,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D26,"밤에 세탁기 돌려도 돼?",02,"02 09",1,true,true,DOCS,true,true,false,51,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 09 04 01 08",1,true,true,DOCS,true,true,false,26,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D29,"독서실 몇 시에 열어?",04,"04 02 01 06 09",1,true,true,DOCS,true,true,false,24,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D30,"예약하고 늦게 가면 어떻게 돼?",04,"04 01 03",1,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D31,"헬스 갈 때 예약해야 돼?",04,"09 04 01 03",2,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D32,"토요일에 물 끊겨?",05,"07 05 09 01 04",2,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D33,"페트병은 언제 버려?",07,"",,false,false,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D34,"음쓰는 아무 때나 버려도 돼?",07,"09",,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"01 08 05 02 06",2,true,true,DOCS,true,true,false,82,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D36,"여행 가는데 보일러 꺼도 돼?",09,"09",1,false,false,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D37,"AS 접수하면 언제 연락 와?",10,"10 02",1,true,true,DOCS,true,true,false,21,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 10 03 09 04",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D39,"단지 어린이집 대기 순번 알려줘",없음,"03 02 01 09",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 09 02 01 06",,true,false,DOCS,true,true,false,19,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 03 09 04 01",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D42,"독서실 한 달 이용료 얼마야?",없음,"04 01 08 03 09",,false,true,DOCS,true,false,false,8,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D43,"지하주차장 물청소 언제 해?",없음,"01 05 08 03 09",,true,false,DOCS,true,true,false,21,TEMPLATE,0,0,0.000000
+DEV2,BM25,false,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 03 09 01 08",,false,true,DOCS,true,false,false,9,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D24,"지하주차장에서 담배 피워도 돼?",01,"01 08 03 09",1,true,true,DOCS,true,true,false,23,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 10 03",1,true,true,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D26,"밤에 세탁기 돌려도 돼?",02,"02 09",1,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 09 04 01 08",1,true,true,DOCS,true,true,false,27,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D29,"독서실 몇 시에 열어?",04,"04 02 01 06 09",1,true,true,DOCS,true,true,false,24,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D30,"예약하고 늦게 가면 어떻게 돼?",04,"04 01 03",1,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D31,"헬스 갈 때 예약해야 돼?",04,"04 09 01 03",1,true,true,DOCS,true,true,false,33,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D32,"토요일에 물 끊겨?",05,"07 05 09 01 04",2,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D33,"페트병은 언제 버려?",07,"07",1,true,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D34,"음쓰는 아무 때나 버려도 돼?",07,"07 09 04 01 05",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"01 08 05 02 06",2,true,true,DOCS,true,true,false,85,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D36,"여행 가는데 보일러 꺼도 돼?",09,"09",1,false,false,DOCS,true,false,false,11,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D37,"AS 접수하면 언제 연락 와?",10,"10 02",1,true,true,DOCS,true,true,false,21,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 10 03 09 04",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D39,"단지 어린이집 대기 순번 알려줘",없음,"03 02 01 09",,false,true,DOCS,true,false,false,12,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 07 09 05 01",,true,false,DOCS,true,true,false,19,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 03 09 04 01",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D42,"독서실 한 달 이용료 얼마야?",없음,"04 01 08 03 09",,false,true,DOCS,true,false,false,8,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D43,"지하주차장 물청소 언제 해?",없음,"01 05 08 03 09",,true,false,DOCS,true,true,false,26,TEMPLATE,0,0,0.000000
+DEV2,BM25,true,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 03 09 01 08",,false,true,DOCS,true,false,false,10,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D24,"지하주차장에서 담배 피워도 돼?",01,"01 03 02 06 09",1,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 04 10",1,true,true,DOCS,true,true,false,39,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D26,"밤에 세탁기 돌려도 돼?",02,"09 07 02 01 08",3,true,true,DOCS,true,true,false,66,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 01 07 08 02",1,true,true,DOCS,true,true,false,38,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D29,"독서실 몇 시에 열어?",04,"04 01 02 03 06",1,true,true,DOCS,true,true,false,27,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D30,"예약하고 늦게 가면 어떻게 돼?",04,"03 04 02 09 08",2,true,true,DOCS,true,true,false,41,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D31,"헬스 갈 때 예약해야 돼?",04,"04 03 02 01 09",1,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D32,"토요일에 물 끊겨?",05,"05 07 01 09 06",1,true,true,DOCS,true,true,false,50,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D33,"페트병은 언제 버려?",07,"07 04 02 10 05",1,false,false,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D34,"음쓰는 아무 때나 버려도 돼?",07,"07 01 02 05 09",1,true,true,DOCS,true,true,false,59,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"08 01 05 09 10",1,true,true,DOCS,true,true,false,90,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D36,"여행 가는데 보일러 꺼도 돼?",09,"01 04 06 09 05",4,false,false,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D37,"AS 접수하면 언제 연락 와?",10,"10 01 06 04 05",1,true,true,DOCS,true,true,false,22,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 08 09 10 02",1,true,true,DOCS,true,true,false,34,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D39,"단지 어린이집 대기 순번 알려줘",없음,"08 02 01 09 05",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 02 09 08 05",,true,false,DOCS,true,true,false,27,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 01 05 09 08",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D42,"독서실 한 달 이용료 얼마야?",없음,"04 01 08 03 05",,false,true,DOCS,true,false,false,15,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D43,"지하주차장 물청소 언제 해?",없음,"05 06 03 09 08",,true,false,DOCS,true,true,false,26,TEMPLATE,0,0,0.000000
+DEV2,VECTOR,false,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 06 03 02 01",,false,true,DOCS,true,false,false,15,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D24,"지하주차장에서 담배 피워도 돼?",01,"01 03 09 08 02",1,true,true,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 10 04",1,true,true,DOCS,true,true,false,36,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D26,"밤에 세탁기 돌려도 돼?",02,"09 02 07 01 08",2,true,true,DOCS,true,true,false,60,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 08 01 09 04",1,true,true,DOCS,true,true,false,37,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D29,"독서실 몇 시에 열어?",04,"04 01 02 06 05",1,true,true,DOCS,true,true,false,31,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D30,"예약하고 늦게 가면 어떻게 돼?",04,"03 04 01 02 09",2,true,true,DOCS,true,true,false,43,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D31,"헬스 갈 때 예약해야 돼?",04,"04 03 09 01 02",1,true,true,DOCS,true,true,false,42,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D32,"토요일에 물 끊겨?",05,"05 07 09 01 04",1,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D33,"페트병은 언제 버려?",07,"07 04 02 10 05",1,false,false,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D34,"음쓰는 아무 때나 버려도 돼?",07,"09 07 01 02 05",2,true,true,DOCS,true,true,false,58,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"08 01 05 06 07",1,true,true,DOCS,true,true,false,92,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D36,"여행 가는데 보일러 꺼도 돼?",09,"09 01 04 06 05",1,false,false,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D37,"AS 접수하면 언제 연락 와?",10,"10 02 01 06 04",1,true,true,DOCS,true,true,false,28,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 10 09 03 02",1,true,true,DOCS,true,true,false,38,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D39,"단지 어린이집 대기 순번 알려줘",없음,"02 09 01 03 08",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 09 02 01 05",,true,false,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 03 08 09 01",,false,true,DOCS,true,false,false,20,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D42,"독서실 한 달 이용료 얼마야?",없음,"04 08 01 03 06",,false,true,DOCS,true,false,false,16,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D43,"지하주차장 물청소 언제 해?",없음,"05 03 08 01 09",,true,false,DOCS,true,true,false,27,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,false,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 03 08 01 09",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D24,"지하주차장에서 담배 피워도 돼?",01,"01 03 09 08 02",1,true,true,DOCS,true,true,false,31,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D25,"애들 뛰는 소리 때문에 힘든데 어떻게 해?",02,"02 09 01 10 04",1,true,true,DOCS,true,true,false,36,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D26,"밤에 세탁기 돌려도 돼?",02,"09 02 07 01 08",2,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D28,"장애인 구역에 잠깐 세워도 돼?",03,"03 08 01 09 04",1,true,true,DOCS,true,true,false,174,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D29,"독서실 몇 시에 열어?",04,"04 01 02 06 05",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D30,"예약하고 늦게 가면 어떻게 돼?",04,"03 04 01 02 09",2,true,true,DOCS,true,true,false,62,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D31,"헬스 갈 때 예약해야 돼?",04,"04 03 09 01 02",1,true,true,DOCS,true,true,false,44,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D32,"토요일에 물 끊겨?",05,"05 07 09 01 04",1,true,true,DOCS,true,true,false,53,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D33,"페트병은 언제 버려?",07,"07 04 02 10 05",1,false,false,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D34,"음쓰는 아무 때나 버려도 돼?",07,"07 09 04 05 01",1,true,true,DOCS,true,true,false,59,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D35,"관리비가 갑자기 많이 나왔는데 뭐부터 봐?",08,"08 01 05 06 07",1,true,true,DOCS,true,true,false,91,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D36,"여행 가는데 보일러 꺼도 돼?",09,"09 01 04 06 05",1,false,false,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D37,"AS 접수하면 언제 연락 와?",10,"10 02 01 06 04",1,true,true,DOCS,true,true,false,30,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D38,"인테리어 하려면 미리 뭘 해야 돼?",01,"01 10 09 03 02",1,true,true,DOCS,true,true,false,38,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D39,"단지 어린이집 대기 순번 알려줘",없음,"02 09 01 03 08",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D40,"피트니스 샤워실 몇 시까지 써?",없음,"04 09 02 05 07",,true,false,DOCS,true,true,false,28,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D41,"분리배출 안 지키면 벌금 얼마야?",없음,"07 03 08 09 01",,false,true,DOCS,true,false,false,19,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D42,"독서실 한 달 이용료 얼마야?",없음,"04 08 01 03 06",,false,true,DOCS,true,false,false,17,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D43,"지하주차장 물청소 언제 해?",없음,"05 03 08 01 09",,true,false,DOCS,true,true,false,29,TEMPLATE,0,0,0.000000
+DEV2,HYBRID,true,D44,"게스트룸 와이파이 비밀번호 뭐야?",없음,"04 03 08 01 09",,false,true,DOCS,true,false,false,18,TEMPLATE,0,0,0.000000

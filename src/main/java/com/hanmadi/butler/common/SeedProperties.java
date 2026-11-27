@@ -30,5 +30,8 @@ public record SeedProperties(Path dir, OnStartup onStartup) {
     public Path holdoutQuestions() { return dir.resolve("eval/holdout_questions.md"); }
     public Path userDictionary() { return dir.resolve("search/userdict.txt"); }
     public Path synonyms() { return dir.resolve("search/synonyms.txt"); }
+    public Path colloquialSynonyms() { return dir.resolve("search/synonyms_colloquial.txt"); }
+    public Path colloquialUserDictionary() { return dir.resolve("search/userdict_colloquial.txt"); }
+    public Path dev2Questions() { return dir.resolve("eval/dev2_questions.md"); }
     public Path genericTerms() { return dir.resolve("search/generic_terms.txt"); }
 }

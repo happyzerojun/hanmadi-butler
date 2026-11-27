@@ -53,6 +53,10 @@ app:
       top-chunks: 3
       scope: line          # E8: 단지 문서의 한 줄 안에 핵심어가 함께 있는가(이전: top_chunks). docs/eval/experiments.md
       subtokens: false     # E7: 복합어 조각 인정(후보, 기본 끔)
+      min-term-length: 1   # E9a(기각): 2면 한 글자 핵심어 제외. D16 "손님 차"의 "차"까지 빠져 과잉 거절이 생김
+    colloquial:
+      userdict: false      # E9b(기각): userdict_colloquial.txt를 Nori 사전에 더함. 단독 효과 1문항, 동의어 끔 BM25 hit@3 하락
+      synonyms: true       # E9c(채택): synonyms_colloquial.txt 구어 → 문서 표현. DEV 19→22/22, TEST 변화 없음
   reservation:
     preview-ttl-minutes: 5   # 확인 카드 유효 시간
   llm:

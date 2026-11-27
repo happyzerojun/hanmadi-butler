@@ -33,12 +33,18 @@ public class AnswerabilityGate {
      * TOP_DOCS = 상위 문단이 속한 문서 하나 안에 함께 있는가(E7d, DOCUMENT를 검색 상위 문서로 좁힘),
      * LINE = 단지 문서의 한 줄(문서 제목·섹션 포함) 안에 함께 있는가(E8).
      * subtokens: 복합어를 Nori로 쪼갠 2글자 이상 조각이 있어도 "있다"로 본다(E7).
+     * minTermLength: 이 길이보다 짧은 핵심어는 뺀다(E9a, 2면 "장·문" 같은 한 글자 조각 제외).
+     *     빼고 나서 핵심어가 하나도 남지 않으면 근거를 확인할 말이 없으므로 거절한다.
      */
     public enum Scope { TOP_CHUNKS, CORPUS, DOCUMENT, TOP_DOCS, LINE }
 
     @ConfigurationProperties(prefix = "app.search.gate")
-    public record Props(double minCosine, double minCoverage, int topChunks, Scope scope, boolean subtokens) {
+    public record Props(double minCosine, double minCoverage, int topChunks, Scope scope, boolean subtokens,
+                        int minTermLength) {
         public Props {
+            if (minTermLength <= 0) {
+                minTermLength = 1;
+            }
             if (scope == null) {
                 scope = Scope.TOP_CHUNKS;
             }
@@ -85,7 +91,7 @@ public class AnswerabilityGate {
     public List<String> coreTerms(String query) {
         Set<String> out = new LinkedHashSet<>();
         for (String n : analyzer.nouns(query)) {
-            if (!generic.contains(n)) {
+            if (!generic.contains(n) && n.length() >= props.minTermLength()) {
                 out.add(n);
             }
         }
@@ -93,8 +99,13 @@ public class AnswerabilityGate {
     }
 
     /** 그 말(또는 동의어, 설정에 따라 복합어 조각)이 텍스트에 있는가. */
-    private boolean present(String term, java.util.function.Predicate<String> inText) {
+    private boolean present(String term, java.util.function.Predicate<String> inText,
+                            java.util.Map<String, Set<String>> ruleTargets) {
         if (inText.test(term) || synonyms.rawSynonyms(term).stream().anyMatch(inText)) {
+            return true;
+        }
+        // E9c: 구어 → 문서 표현 규칙에 걸린 핵심어는 문서 표현이 있으면 "있다"
+        if (ruleTargets.getOrDefault(term, Set.of()).stream().map(String::toLowerCase).anyMatch(inText)) {
             return true;
         }
         if (props.subtokens()) {
@@ -107,10 +118,11 @@ public class AnswerabilityGate {
         return false;
     }
 
-    private List<String> missingIn(List<String> terms, java.util.function.Predicate<String> inText) {
+    private List<String> missingIn(List<String> terms, java.util.function.Predicate<String> inText,
+                                   java.util.Map<String, Set<String>> ruleTargets) {
         List<String> missing = new ArrayList<>();
         for (String t : terms) {
-            if (!present(t, inText)) {
+            if (!present(t, inText, ruleTargets)) {
                 missing.add(t);
             }
         }
@@ -127,6 +139,11 @@ public class AnswerabilityGate {
                 .collect(Collectors.joining("\n"))
                 .toLowerCase();
         List<String> terms = coreTerms(query);
+        var ruleTargets = synonyms.ruleTargets(query);
+        if (terms.isEmpty() && props.minTermLength() > 1) {
+            // E9a: 한 글자 조각만 있던 질문은 확인할 핵심어가 없다 → 추측하지 않고 거절
+            return new Verdict(false, retrieval.topCosine(), 0, terms, terms, "확인할 핵심어 없음(한 글자 조각만 있음)");
+        }
         List<String> missing;
         if (props.scope() == Scope.DOCUMENT || props.scope() == Scope.TOP_DOCS || props.scope() == Scope.LINE) {
             missing = new ArrayList<>(terms);
@@ -134,13 +151,13 @@ public class AnswerabilityGate {
                     : props.scope() == Scope.LINE ? corpus.lines()
                     : top.stream().map(ScoredChunk::docId).distinct().map(corpus::document).toList();
             for (String doc : docs) {
-                List<String> m = missingIn(terms, doc::contains);
+                List<String> m = missingIn(terms, doc::contains, ruleTargets);
                 if (m.size() < missing.size()) {
                     missing = m;
                 }
             }
         } else {
-            missing = missingIn(terms, props.scope() == Scope.CORPUS ? corpus::contains : haystack::contains);
+            missing = missingIn(terms, props.scope() == Scope.CORPUS ? corpus::contains : haystack::contains, ruleTargets);
         }
         double coverage = terms.isEmpty() ? 1.0 : (terms.size() - missing.size()) / (double) terms.size();
         boolean vectorUsed = !retrieval.vectorHits().isEmpty();

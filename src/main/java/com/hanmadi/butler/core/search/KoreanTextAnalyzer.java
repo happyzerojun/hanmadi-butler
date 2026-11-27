@@ -33,10 +33,17 @@ public class KoreanTextAnalyzer {
     /** 핵심어 추출용: 복합명사를 나누지 않는다("층간소음"을 한 단어로). */
     private final Analyzer nounAnalyzer;
 
-    public KoreanTextAnalyzer(SeedProperties seed) {
+    public KoreanTextAnalyzer(SeedProperties seed, ColloquialProps colloquial) {
         UserDictionary dict;
-        try (Reader r = Files.newBufferedReader(seed.userDictionary(), StandardCharsets.UTF_8)) {
-            dict = UserDictionary.open(r);
+        try {
+            String text = Files.readString(seed.userDictionary(), StandardCharsets.UTF_8);
+            if (colloquial != null && colloquial.userdict()) {
+                // E9b: 구어·줄임말 추가분(이삿날, 엘베 등)을 같은 사전에 더한다.
+                text = text + "\n" + Files.readString(seed.colloquialUserDictionary(), StandardCharsets.UTF_8);
+            }
+            try (Reader r = new java.io.StringReader(text)) {
+                dict = UserDictionary.open(r);
+            }
         } catch (IOException e) {
             throw new UncheckedIOException("Nori 사용자 사전을 읽지 못했다: " + seed.userDictionary(), e);
         }

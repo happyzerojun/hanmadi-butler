@@ -94,6 +94,12 @@ class RetrievalComparisonTest {
         for (String q : List.of("수영장 운영 시간 알려줘", "놀이터 이용 시간은?", "내년 관리비 인상률은?")) {
             assertThat(gate.judge(q, retriever.retrieve(1L, q, 20, Options.defaults())).answerable()).as(q).isFalse();
         }
+        // E9c 구어 동의어: 줄임말·구어 질문도 근거 문서로 답한다(검증 세트 D14·D20)
+        for (var c : List.of(List.of("이삿날 엘베 써도 돼?", "01"), List.of("윗집 발소리가 너무 시끄러우면 어떻게 해?", "02"))) {
+            var rr = retriever.retrieve(1L, c.get(0), 20, Options.defaults());
+            assertThat(gate.judge(c.get(0), rr).answerable()).as(c.get(0)).isTrue();
+            assertThat(rr.ranked().get(0).docNo()).as(c.get(0)).isEqualTo(c.get(1));
+        }
         assertThat(gate.judge("비닐은 무슨 요일에 버려?",
                 retriever.retrieve(1L, "비닐은 무슨 요일에 버려?", 20, Options.defaults())).answerable()).isTrue();
     }

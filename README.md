@@ -94,6 +94,16 @@
 
 <p align="center"><img src="docs/images/screens/scene-as.png" width="880" alt="하자 AS 접수"/></p>
 
+### 5. 같은 도구를 MCP로 (외부 AI 에이전트용)
+
+앱 화면과 같은 서비스를 MCP 도구 4개로 열어요. 아래는 외부 AI 없이 `curl`(JSON-RPC)로 직접 부른 화면이에요(`sh scripts/mcp-check.sh list|search|confirm`, 앱을 띄운 뒤).
+
+| ① 도구 목록 | ② search_docs: 근거 문단과 출처 | ③ confirm=true 거부 |
+|---|---|---|
+| <img src="docs/images/screens/mcp-tools.png" width="300" alt="MCP 도구 목록"/> | <img src="docs/images/screens/mcp-search.png" width="300" alt="MCP search_docs 호출"/> | <img src="docs/images/screens/mcp-confirm.png" width="300" alt="MCP 예약 확정 거부"/> |
+
+- 예약 확정·AS 접수 확정은 MCP에서 `CONFIRM_NOT_ALLOWED`로 거부해요. 확정은 입주민이 앱의 확인 카드에서 승인할 때만 일어나요
+
 ---
 
 ## 🏗 System Architecture

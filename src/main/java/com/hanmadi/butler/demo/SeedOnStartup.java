@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.hanmadi.butler.common.SeedProperties;
 import com.hanmadi.butler.core.ingest.IndexingService;
+import com.hanmadi.butler.core.llm.LlmGateway;
 import com.hanmadi.butler.domain.complex.ComplexRepository;
 
 /** 기동 시 시드 적재. 기본값 IF_EMPTY: 단지가 없을 때만 적재한다. */
@@ -18,9 +19,11 @@ public class SeedOnStartup implements ApplicationRunner {
     private final DemoResetService reset;
     private final IndexingService indexing;
     private final ComplexRepository complexes;
+    private final LlmGateway llm;
 
     public SeedOnStartup(SeedProperties seed, DemoResetService reset, IndexingService indexing,
-                         ComplexRepository complexes) {
+                         ComplexRepository complexes, LlmGateway llm) {
+        this.llm = llm;
         this.seed = seed;
         this.reset = reset;
         this.indexing = indexing;
@@ -41,5 +44,7 @@ public class SeedOnStartup implements ApplicationRunner {
         }
         // BM25 인덱스는 메모리에만 있으므로 기동할 때마다 DB 청크로 다시 만든다.
         complexes.findAll().forEach(c -> indexing.rebuildIndexes(c.getId()));
+        // 저장소에 커밋된 LLM 녹화본(seed/recordings)을 읽어 replay에 쓴다.
+        llm.importRecordings();
     }
 }

@@ -17,10 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hanmadi.butler.common.SeedProperties;
-import com.hanmadi.butler.core.assistant.AssistantModels.AnswerSource;
 import com.hanmadi.butler.core.assistant.AssistantModels.ChatReply;
 import com.hanmadi.butler.core.assistant.AssistantModels.HandlerResult;
-import com.hanmadi.butler.core.assistant.AssistantModels.NumberCheck;
 import com.hanmadi.butler.core.assistant.AssistantModels.Route;
 import com.hanmadi.butler.core.assistant.AssistantModels.ToolCall;
 import com.hanmadi.butler.core.conversation.ChatMessage;
@@ -34,7 +32,7 @@ import com.hanmadi.butler.core.conversation.ToolCallLogRepository;
 /**
  * 대화 한 턴(FR-08, 설계 5.1). 흐름은 코드가 정한다: 범위 밖 → 도메인 처리기(예약·에너지) → 문서 질의.
  * 답변 숫자는 NumberGuard로 검사하고, 기록은 대화·도구 호출 로그로 남긴다.
- * LLM 문장 다듬기는 AnswerComposer 단계에서 붙는다. 지금은 템플릿 답변만 쓴다.
+ * 문장 다듬기는 AnswerComposer(LLM 유일 지점)가 맡고, 실패하면 템플릿 답변을 쓴다.
  */
 @Service
 public class ChatService {
@@ -46,6 +44,7 @@ public class ChatService {
     private final List<DomainHandler> handlers;
     private final DocsAnswerer docs;
     private final NumberGuard guard;
+    private final AnswerComposer composer;
     private final ChatSessionRepository sessions;
     private final ChatMessageRepository messages;
     private final ToolCallLogRepository toolLogs;
@@ -53,12 +52,13 @@ public class ChatService {
     private final ObjectMapper om;
     private final Set<String> outOfScopeWords;
 
-    public ChatService(List<DomainHandler> handlers, DocsAnswerer docs, NumberGuard guard,
+    public ChatService(List<DomainHandler> handlers, DocsAnswerer docs, NumberGuard guard, AnswerComposer composer,
                        ChatSessionRepository sessions, ChatMessageRepository messages, ToolCallLogRepository toolLogs,
                        Clock clock, ObjectMapper om, SeedProperties seed) {
         this.handlers = handlers.stream().sorted(Comparator.comparingInt(DomainHandler::order)).toList();
         this.docs = docs;
         this.guard = guard;
+        this.composer = composer;
         this.sessions = sessions;
         this.messages = messages;
         this.toolLogs = toolLogs;
@@ -79,17 +79,17 @@ public class ChatService {
         messages.save(new ChatMessage(session, MessageRole.USER, question, null, false, null, now));
 
         HandlerResult r = route(question, householdId);
-        NumberCheck check = guard.check(r.answer(), r.evidence());
+        AnswerComposer.Composed c = composer.compose(question, r);
 
-        ChatMessage saved = messages.save(new ChatMessage(session, MessageRole.ASSISTANT, r.answer(),
+        ChatMessage saved = messages.save(new ChatMessage(session, MessageRole.ASSISTANT, c.answer(),
                 r.route().name(), r.notFound(), om.valueToTree(r.citations()), now));
         for (ToolCall tc : r.toolCalls()) {
             toolLogs.save(new ToolCallLog(saved, tc.name(), tc.args(), tc.result(), (int) tc.latencyMs(), now));
         }
         long ms = (System.nanoTime() - t0) / 1_000_000;
-        return new ChatReply(session.getId(), saved.getId(), r.route(), r.answer(), AnswerSource.TEMPLATE,
-                r.notFound(), r.citations(), r.toolCalls(), r.card(), r.chart(), r.footer(), check, r.gate(), ms,
-                true);
+        return new ChatReply(session.getId(), saved.getId(), r.route(), c.answer(), c.source(),
+                r.notFound(), r.citations(), r.toolCalls(), r.card(), r.chart(), r.footer(), c.numberCheck(), r.gate(),
+                ms, true, c.note());
     }
 
     /** 라우팅만(평가 러너도 쓴다). */

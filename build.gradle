@@ -28,6 +28,7 @@ ext {
     luceneVersion = '10.6.0'
     onnxRuntimeVersion = '1.32.0'
     djlTokenizersVersion = '0.40.0'
+    anthropicJavaVersion = '3.14.0'
 }
 
 dependencyManagement {
@@ -53,6 +54,9 @@ dependencies {
     // 로컬 임베딩: multilingual-e5-small ONNX + HuggingFace 토크나이저(외부 API 없음)
     implementation "com.microsoft.onnxruntime:onnxruntime:${onnxRuntimeVersion}"
     implementation "ai.djl.huggingface:tokenizers:${djlTokenizersVersion}"
+
+    // LLM: 공식 Anthropic Java SDK. 키는 환경변수(ANTHROPIC_API_KEY)로만, 없으면 replay/템플릿으로 동작
+    implementation "com.anthropic:anthropic-java:${anthropicJavaVersion}"
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'

@@ -40,6 +40,6 @@ public final class AssistantModels {
     public record ChatReply(Long sessionId, Long messageId, Route route, String answer, AnswerSource answerSource,
                             boolean notFound, List<Citation> citations, List<ToolCall> toolCalls, Object card,
                             Object chart, String footer, NumberCheck numberCheck, JsonNode gate, long elapsedMs,
-                            boolean virtualData) {
+                            boolean virtualData, String llmNote) {
     }
 }

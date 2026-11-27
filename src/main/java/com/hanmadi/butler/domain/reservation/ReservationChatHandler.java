@@ -71,7 +71,8 @@ public class ReservationChatHandler implements DomainHandler {
             cardView.put("kind", "confirm");
             cardView.put("card", card);
             return new HandlerResult(Route.RESERVATION, answer, List.of(), List.of(tc), cardView, null, null, false,
-                    null, List.of(question, tc.result().toString(), answer));
+                    null, List.of(question, tc.result().toString(), dateLabel(card.date()), card.start() + "~" + card.end(),
+                            card.hours() + "시간"));
         } catch (ReservationException e) {
             var result = om.createObjectNode().put("error", e.code().name())
                     .put("rule", e.rule() == null ? null : e.rule().name()).put("message", e.getMessage());
@@ -88,7 +89,10 @@ public class ReservationChatHandler implements DomainHandler {
                 cardView.put("facility", p.facility());
                 cardView.put("alternatives", e.alternatives());
             }
-            List<String> evidence = new ArrayList<>(List.of(question, result.toString()));
+            List<String> evidence = new ArrayList<>(List.of(question, result.toString(), e.getMessage()));
+            for (Alternative alt : e.alternatives()) {
+                evidence.add(dateLabel(alt.date()) + " " + alt.start() + "~" + alt.end() + " " + alt.hours() + "시간");
+            }
             return new HandlerResult(Route.RESERVATION, a.toString(), List.of(), List.of(tc), cardView, null, null,
                     false, null, evidence);
         }

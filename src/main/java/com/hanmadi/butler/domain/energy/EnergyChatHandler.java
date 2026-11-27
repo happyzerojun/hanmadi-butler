@@ -120,7 +120,11 @@ public class EnergyChatHandler implements DomainHandler {
         // 숫자 검사의 기준: 도구가 계산한 값만(JSON 직렬화 형식과 무관하게 평문으로 넣는다)
         List<String> evidence = new ArrayList<>(List.of(question, r.month(), String.valueOf(r.prevMonth()),
                 plain(r.value()), plain(r.prevValue()), plain(r.peerValue()), String.valueOf(r.vsPrevMonthPct()),
-                String.valueOf(r.vsPeerPct()), r.peerAreaBand()));
+                String.valueOf(r.vsPeerPct()), r.peerAreaBand(),
+                // 단위가 붙은 형태(숫자 검사는 단위까지 비교한다)
+                monthLabel(p.month()), r.prevMonth() == null ? "" : monthLabel(YearMonth.parse(r.prevMonth())),
+                plain(r.value()) + r.unit(), plain(r.prevValue()) + r.unit(), plain(r.peerValue()) + r.unit(),
+                r.vsPrevMonthPct() + "%", r.vsPeerPct() + "%", r.peerAreaBand() + "㎡"));
         citations.forEach(c -> evidence.add(c.text()));
         return new HandlerResult(Route.ENERGY, a.toString(), citations, List.of(tc), null, chart, FOOTER, false,
                 null, evidence);

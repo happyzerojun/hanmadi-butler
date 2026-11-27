@@ -46,4 +46,9 @@ app:
   reservation:
     preview-ttl-minutes: 5   # 확인 카드 유효 시간
   llm:
-    mode: replay   # live | record | replay
+    mode: replay   # live | record | replay (영상은 replay, 설계 5.3)
+    model: claude-opus-5-5
+    effort: low          # 짧은 안내 문장이라 낮은 effort(지연·비용↓). 평가로 조정
+    max-tokens: 16000
+    prompt-version: v1   # 프롬프트를 바꾸면 올린다 → 녹화 해시가 바뀌어 재녹화가 필요함을 드러낸다
+    recordings-dir: seed/recordings

@@ -102,7 +102,7 @@
 |---|---|---|
 | <img src="docs/images/screens/mcp-tools.png" width="300" alt="MCP 도구 목록"/> | <img src="docs/images/screens/mcp-search.png" width="300" alt="MCP search_docs 호출"/> | <img src="docs/images/screens/mcp-confirm.png" width="300" alt="MCP 예약 확정 거부"/> |
 
-- 예약 확정·AS 접수 확정은 MCP에서 `CONFIRM_NOT_ALLOWED`로 거부해요. 확정은 입주민이 앱의 확인 카드에서 승인할 때만 일어나요
+- 예약 확정·AS 접수 확정은 MCP에서 도구 오류(`isError: true`, `CONFIRM_NOT_ALLOWED`)로 거부해요. 확정은 입주민이 앱의 확인 카드에서 승인할 때만 일어나요
 
 ---
 
@@ -244,7 +244,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run-lowmem.ps1
 - '답했고 1위가 정답'은 답한 문서 문항 중 검색 1위 문서가 정답인 비율이에요(게이트는 통과했지만 엉뚱한 근거를 대는 경우를 드러내요)
 
 - 자세한 표는 <a href="docs/eval/results-latest.md">평가 결과</a>, 조정 이력(E1~E12)은 <a href="docs/eval/experiments.md">실험 기록</a>에 있어요
-- 테스트 102개(JUnit 5, 2026-11-27 기준), DB는 H2가 아니라 Testcontainers로 실제 PostgreSQL + pgvector에서 돌려요(EXCLUDE 제약까지 같은 조건)
+- 테스트 103개(JUnit 5, 2026-11-27 기준), DB는 H2가 아니라 Testcontainers로 실제 PostgreSQL + pgvector에서 돌려요(EXCLUDE 제약까지 같은 조건)
 
 ### 블라인드 평가 (사람이 쓴 질문, AI 미열람)
 
@@ -275,7 +275,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run-lowmem.ps1
 - [x] 평가 러너(`./gradlew eval`), 데모 초기화([최신 결과](docs/eval/results-latest.md))
 - [x] LLM 어댑터 3모드(live·record·replay), MCP 서버(`http://localhost:8090/mcp`, 도구 4개, 예약·AS 접수 확정 불가)
 - [x] 하자 AS 접수, 숫자 출처 칩·사실 검사, 가로채기 시험 장면, '찾지 못했어요' 아래 관련 문서 링크
-- [x] 평가 세트 DEV2·DEV3, 실험 E9(구어 동의어)·E11(가까운 오답)·E12(라우터)
+- [x] 평가 세트 DEV2·DEV3, 실험 E9(구어 동의어)·E11(가까운 오답)·E12·E12b(라우터)
 
 ---
 

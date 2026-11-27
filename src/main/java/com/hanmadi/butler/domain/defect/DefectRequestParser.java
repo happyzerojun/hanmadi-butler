@@ -21,6 +21,12 @@ public class DefectRequestParser {
      */
     private static final Pattern INFO_QUESTION = Pattern.compile(
             "(어떻게|언제|어디서|어디로|어디에|얼마|몇|무료|유상|비용|기간|절차|방법|되나요|돼\\?|되\\?|있어\\?|있나요|가능|할\\s*수\\s*있)");
+    /**
+     * 명시적 요청(E12b): 정보 질문이 함께 있어도 접수로 본다. "접수해 줄래?", "신청해 주세요"처럼 접수·신청을 해 달라는 말,
+     * 또는 "타일 고쳐 줘", "와 주세요"처럼 물음표 없이 끝나는 수리 요청. "무료로 고쳐 줘?"(물음표)와 "어떻게 접수해?"는 해당하지 않는다.
+     */
+    private static final Pattern EXPLICIT = Pattern.compile(
+            "(접수|신청)\\s*(해\\s*)?(줘|주세요|줄래|줄\\s*수|부탁)|(고쳐|와|수리\\s*해|봐)\\s*(줘|주세요|줄래)(?!\\s*\\?)");
     private static final Pattern URGENT = Pattern.compile("(누수|물이\\s*새|물\\s*새|단전|정전|가스\\s*누출|가스\\s*냄새)");
 
     private static final Map<String, String> CATEGORY = new LinkedHashMap<>();
@@ -67,7 +73,8 @@ public class DefectRequestParser {
     }
 
     public boolean isRequest(String text) {
-        return REQUEST.matcher(text).find() && !INFO_QUESTION.matcher(text).find()
+        return REQUEST.matcher(text).find()
+                && (EXPLICIT.matcher(text).find() || !INFO_QUESTION.matcher(text).find())
                 && (text.contains("AS") || text.contains("A/S") || text.contains("하자") || text.contains("수리")
                     || CATEGORY.keySet().stream().anyMatch(text::contains)
                     || text.matches(".*(깨졌|부서졌|고장|안\\s*열|안\\s*닫|들떴|떨어졌).*"));

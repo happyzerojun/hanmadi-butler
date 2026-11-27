@@ -85,5 +85,9 @@ class RequestParserTest {
         assertThat(dp.isRequest("벽지가 뜨면 무료로 고쳐 줘?")).isFalse();
         assertThat(dp.isRequest("하자는 어떻게 접수해?")).isFalse();
         assertThat(dp.isRequest("AS 접수는 어떻게 해?")).isFalse();
+        // 정보 질문 + 명시적 요청이 한 문장에 있으면 AS(E12b)
+        assertThat(dp.isRequest("언제 와 줄 수 있어? 타일 고쳐 줘")).isTrue();
+        assertThat(dp.isRequest("욕실 타일 깨졌는데 접수해 줄래?")).isTrue();
+        assertThat(dp.isRequest("벽지가 들떴는데 언제 와 줄 수 있어? AS 신청해 주세요")).isTrue();
     }
 }

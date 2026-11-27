@@ -82,8 +82,7 @@ public class ButlerMcpTools {
             @ToolParam(description = "이용 시간(시간 단위 정수)") int duration,
             @ToolParam(description = "항상 false. true는 거부된다", required = false) Boolean confirm) {
         if (Boolean.TRUE.equals(confirm)) {
-            return Map.of("error", "CONFIRM_NOT_ALLOWED",
-                    "message", "예약 확정은 입주민이 앱 화면의 확인 카드에서 승인해야 합니다. 미리보기만 만들 수 있습니다.");
+            throw new ConfirmNotAllowedException("예약 확정은 입주민이 앱 화면의 확인 카드에서 승인해야 합니다. 미리보기만 만들 수 있습니다.");
         }
         try {
             return reservations.preview(HOUSEHOLD_ID, facility, LocalDate.parse(date), LocalTime.parse(time),
@@ -105,8 +104,7 @@ public class ButlerMcpTools {
             @ToolParam(description = "하자 내용(입주민이 말한 그대로, 예: 욕실 타일이 깨졌어요)") String description,
             @ToolParam(description = "항상 false. true는 거부된다", required = false) Boolean confirm) {
         if (Boolean.TRUE.equals(confirm)) {
-            return Map.of("error", "CONFIRM_NOT_ALLOWED",
-                    "message", "AS 접수 확정은 입주민이 앱 화면의 확인 카드에서 승인해야 합니다.");
+            throw new ConfirmNotAllowedException("AS 접수 확정은 입주민이 앱 화면의 확인 카드에서 승인해야 합니다. 미리보기만 만들 수 있습니다.");
         }
         var p = defectParser.parse(description);
         return defects.preview(HOUSEHOLD_ID, p.category(), p.location(), description, p.urgent());
@@ -114,5 +112,17 @@ public class ButlerMcpTools {
 
     List<String> toolNames() {
         return List.of("search_docs", "get_energy_usage", "reserve_facility", "request_defect_repair");
+    }
+
+    /**
+     * MCP에서 확정(confirm=true)을 요청하면 던진다. MCP 서버가 도구 오류(isError=true)로 돌려주므로
+     * 외부 AI 에이전트가 "실패"로 인식한다. 메시지 앞에 오류 코드를 둔다.
+     */
+    public static class ConfirmNotAllowedException extends RuntimeException {
+        public static final String CODE = "CONFIRM_NOT_ALLOWED";
+
+        public ConfirmNotAllowedException(String message) {
+            super(CODE + ": " + message);
+        }
     }
 }

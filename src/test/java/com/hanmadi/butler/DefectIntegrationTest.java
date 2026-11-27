@@ -91,9 +91,9 @@ class DefectIntegrationTest {
         Card c = card(chat.chat(null, 1L, "욕실 타일이 깨졌어, AS 접수해 줘"));
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> defects.confirm(c.reportId(), 999L))
                 .hasMessageContaining("찾지 못했어요");
-        @SuppressWarnings("unchecked")
-        Map<String, Object> r = (Map<String, Object>) mcp.requestDefectRepair("현관문 손잡이가 고장났어", true);
-        assertThat(r.get("error")).isEqualTo("CONFIRM_NOT_ALLOWED");
+        // MCP 확정 요청은 도구 오류(isError=true)로 거부된다
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> mcp.requestDefectRepair("현관문 손잡이가 고장났어", true))
+                .hasMessageStartingWith("CONFIRM_NOT_ALLOWED");
         assertThat(reports.countByStatus(DefectReport.Status.RECEIVED)).isZero();
     }
 }

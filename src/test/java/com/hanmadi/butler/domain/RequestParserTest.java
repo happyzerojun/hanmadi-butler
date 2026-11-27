@@ -72,4 +72,18 @@ class RequestParserTest {
         assertThat(ep.parse("12월 전기", nov).month()).isEqualTo(YearMonth.of(2025, 12));
         assertThat(ep.parse("수도 사용량", nov).type()).isEqualTo(EnergyType.WATER);
     }
+
+    @org.junit.jupiter.api.Test
+    void 하자_접수_요청과_정보_질문을_구분한다() {
+        var dp = new com.hanmadi.butler.domain.defect.DefectRequestParser();
+        // 명시적 접수 요청 → AS
+        assertThat(dp.isRequest("욕실 타일이 깨졌어, AS 접수해 줘")).isTrue();
+        assertThat(dp.isRequest("안방 도배가 들떴어요 수리해 줘")).isTrue();
+        assertThat(dp.isRequest("천장에서 물이 새요 AS 접수해 줘")).isTrue();
+        assertThat(dp.isRequest("현관문 손잡이가 고장 났어요 고쳐 주세요")).isTrue();
+        // 방법·비용·가능 여부를 묻는 질문형 → 문서 질의(E12)
+        assertThat(dp.isRequest("벽지가 뜨면 무료로 고쳐 줘?")).isFalse();
+        assertThat(dp.isRequest("하자는 어떻게 접수해?")).isFalse();
+        assertThat(dp.isRequest("AS 접수는 어떻게 해?")).isFalse();
+    }
 }

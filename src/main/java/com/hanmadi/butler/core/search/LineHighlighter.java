@@ -20,8 +20,13 @@ import org.springframework.stereotype.Component;
 public class LineHighlighter {
 
     /** "언제·며칠·몇 시" 질문이면 날짜·시각이 든 줄만 후보로 삼는다(질문 유형 → 답 유형). */
-    static final Pattern WHEN_QUESTION = Pattern.compile("(언제|며칠|몇\\s*시(?!간)|날짜|일정|기간)");
-    static final Pattern WHEN_LINE = Pattern.compile("(\\d+\\s*월|\\d+\\s*일|\\d+\\s*시|요일|오전|오후)");
+    static final Pattern WHEN_QUESTION = Pattern.compile(
+            "(언제|며칠|몇\\s*시(?!간)|날짜|일정|기간|다음\\s*주|이번\\s*주|다음\\s*달|이번\\s*달|오늘|내일)");
+    /** 1순위: 날짜가 든 줄, 2순위: 시각만 든 줄. */
+    static final Pattern DATE_LINE = Pattern.compile("(\\d+\\s*월\\s*\\d+\\s*일|\\d+\\s*월|요일)");
+    static final Pattern TIME_LINE = Pattern.compile("(\\d+\\s*시|오전|오후)");
+    /** 공지 끝의 게시일·서명 줄("2026년 11월 24일 한울마을 관리사무소")은 답이 아니다. */
+    static final Pattern SIGNATURE = Pattern.compile("^\\s*\\d{4}년.*관리사무소\\s*$");
 
     private final KoreanTextAnalyzer analyzer;
     private final SynonymDictionary synonyms;
@@ -39,19 +44,20 @@ public class LineHighlighter {
         if (lines.isEmpty()) {
             return -1;
         }
-        List<Integer> candidates = new java.util.ArrayList<>();
-        boolean whenQ = WHEN_QUESTION.matcher(query).find();
+        List<Integer> all = new java.util.ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
-            if (!lines.get(i).isBlank() && (!whenQ || WHEN_LINE.matcher(lines.get(i)).find())) {
-                candidates.add(i);
+            if (!lines.get(i).isBlank() && !SIGNATURE.matcher(lines.get(i)).matches()) {
+                all.add(i);
             }
         }
-        if (candidates.isEmpty()) {
-            for (int i = 0; i < lines.size(); i++) {
-                if (!lines.get(i).isBlank()) {
-                    candidates.add(i);
-                }
-            }
+        if (all.isEmpty()) {
+            return -1;
+        }
+        List<Integer> candidates = all;
+        if (WHEN_QUESTION.matcher(query).find()) {
+            List<Integer> dates = all.stream().filter(i -> DATE_LINE.matcher(lines.get(i)).find()).toList();
+            List<Integer> times = all.stream().filter(i -> TIME_LINE.matcher(lines.get(i)).find()).toList();
+            candidates = !dates.isEmpty() ? dates : !times.isEmpty() ? times : all;
         }
         return embedder.available() ? byCosine(query, lines, candidates) : byOverlap(query, lines, candidates);
     }

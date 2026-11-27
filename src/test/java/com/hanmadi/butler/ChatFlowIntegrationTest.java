@@ -52,10 +52,16 @@ class ChatFlowIntegrationTest {
         assertThat(r.route()).isEqualTo(Route.DOCS);
         assertThat(r.notFound()).isFalse();
         assertThat(r.citations().get(0).docNo()).isEqualTo("06");
+        assertThat(r.answer()).contains("2026년 12월 8일(화) 오전 10시 ~ 오후 3시");
         assertThat(r.citations().get(0).highlightLine()).isGreaterThanOrEqualTo(0);
         assertThat(r.toolCalls()).extracting(t -> t.name()).containsExactly("search_docs");
         assertThat(r.numberCheck().passed()).isTrue();
         assertThat(r.virtualData()).isTrue();
+    }
+
+    @Test
+    void 단수_일정은_일시_줄을_인용한다() {
+        assertThat(ask("단수는 언제 해?").answer()).contains("2026년 12월 12일(토)");
     }
 
     @Test
@@ -86,6 +92,7 @@ class ChatFlowIntegrationTest {
         ChatReply after = ask(q);
         assertThat(after.notFound()).isFalse();
         assertThat(after.citations().get(0).docNo()).isEqualTo("11");
+        assertThat(after.answer()).contains("12월 14일");
     }
 
     @Test

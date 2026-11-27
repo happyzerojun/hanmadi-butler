@@ -246,13 +246,13 @@ MCP 도구 3개는 SVC_01 4.2 그대로. 단 `reserve_facility`는 MCP에서 `co
 ### 7.2 확정 트랜잭션
 ```
 BEGIN
-  SELECT ... FROM household WHERE id=? FOR UPDATE      -- 같은 세대 확정 요청 직렬화 (하루 8시간 합계 경쟁 방지)
+  SELECT ... FROM facility WHERE id=? FOR UPDATE       -- (구현 변경) 시설 단위로 확정을 줄 세움: 좌석 배정·하루 8시간 합계 경쟁을 한 번에 막는다
   SELECT ... FROM reservation WHERE id=? FOR UPDATE    -- 미리보기 상태·만료 확인, 이미 확정이면 그대로 반환(멱등)
   규칙 1~6 재검사 (미리보기 이후 상황이 바뀌었을 수 있음)
   빈 좌석 1개 선택 (seat_no 오름차순)
   UPDATE reservation SET status='CONFIRMED', seat_id=?, confirmed_at=now
 COMMIT
--- 다른 세대와 같은 좌석을 동시에 잡으면 EXCLUDE가 23P01로 막는다 → 다음 빈 좌석으로 1회 재시도, 없으면 409
+-- 시설 잠금 덕분에 좌석 경쟁은 생기지 않는다. 그래도 EXCLUDE에 걸리면(버그) 롤백하고 409 SLOT_CONFLICT
 ```
 - 서비스 검사가 1차, DB EXCLUDE가 최종 방어선이다. 서비스에 버그가 있어도 겹친 확정 예약은 DB에 들어갈 수 없다(발표 포인트).
 - 미리보기는 좌석을 잡지 않는다. 만료(기본 5분)되면 확정 불가.

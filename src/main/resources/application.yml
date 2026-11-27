@@ -40,5 +40,7 @@ app:
       min-cosine: 0.80
       min-coverage: 0.5
       top-chunks: 3
+  reservation:
+    preview-ttl-minutes: 5   # 확인 카드 유효 시간
   llm:
     mode: replay   # live | record | replay

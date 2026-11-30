@@ -21,3 +21,6 @@ Thumbs.db
 # JVM 크래시 로그
 hs_err_pid*.log
 replay_pid*.log
+
+# 녹화 스크립트 의존성
+node_modules/

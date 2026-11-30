@@ -46,13 +46,15 @@ public class EvalCommand implements ApplicationRunner {
     private final ConfigurableApplicationContext context;
     private final EvalQuestionRepository questions;
     private final boolean publish;
+    private final com.hanmadi.butler.core.llm.LlmGateway llm;
 
     public EvalCommand(EvalRunner runner, AnswerabilityGate gate, Clock clock, ConfigurableApplicationContext context,
-                       EvalQuestionRepository questions,
+                       EvalQuestionRepository questions, com.hanmadi.butler.core.llm.LlmGateway llm,
                        @Value("${app.eval.output-dir:build/eval}") Path outputDir,
                        @Value("${app.eval.changed:}") String changed,
                        @Value("${app.eval.publish:false}") boolean publish) {
         this.publish = publish;
+        this.llm = llm;
         this.runner = runner;
         this.gate = gate;
         this.clock = clock;
@@ -90,6 +92,10 @@ public class EvalCommand implements ApplicationRunner {
         }
         if (publish) {
             publish(EvalReport.markdown(all, now, commit, gate.props().toString()), EvalReport.csv(all));
+        }
+        if (llm.mode() == com.hanmadi.butler.core.llm.LlmModels.Mode.RECORD) {
+            // ./gradlew eval -Pllm=record: 평가 문항의 모델 답을 녹화해 seed/recordings로 내보낸다(커밋하면 현장 PC에서 replay)
+            log.info("LLM 녹화본 {}건을 seed/recordings로 내보냈다", llm.exportRecordings());
         }
         log.info("평가 완료: {}", dir.toAbsolutePath());
         if (Boolean.getBoolean("app.eval.exit")) {

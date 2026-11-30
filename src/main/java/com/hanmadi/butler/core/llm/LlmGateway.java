@@ -49,6 +49,8 @@ public class LlmGateway {
     private final Clock clock;
     private volatile Mode mode;
     private volatile LiveLlmClient live;
+    /** 이번 실행에서 이미 녹화한 해시. 평가처럼 같은 요청이 여러 번 나와도 유료 호출은 한 번만 한다. */
+    private final java.util.Set<String> recordedThisRun = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public LlmGateway(Props props, LlmRecordingRepository recordings, ObjectProvider<LiveLlmClient> liveOverride,
                       ObjectMapper om, Clock clock, @Value("${ANTHROPIC_API_KEY:}") String apiKey) {
@@ -86,8 +88,17 @@ public class LlmGateway {
                     .orElseThrow(() -> new LlmUnavailableException(
                             "녹화된 응답이 없다(" + request.scenarioKey() + ", " + hash.substring(0, 12) + ")", null));
         }
+        if (mode == Mode.RECORD && recordedThisRun.contains(hash)) {
+            var again = recordings.findFirstByInputHashOrderByIdDesc(hash);
+            if (again.isPresent()) {
+                var r = again.get();
+                return new LlmResponse(r.getResponse().path("text").asText(), r.getModel(), Source.RECORDED,
+                        r.getResponse().path("stopReason").asText("end_turn"), 0, 0);
+            }
+        }
         LlmResponse res = liveClient().complete(request);
         if (mode == Mode.RECORD) {
+            recordedThisRun.add(hash);
             JsonNode req = om.valueToTree(new Object[] {props.model(), props.promptVersion(), props.effort(),
                     props.maxTokens(), request.system(), request.user()});
             var body = om.createObjectNode().put("text", res.text()).put("stopReason", res.stopReason())

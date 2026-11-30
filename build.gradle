@@ -156,6 +156,8 @@ tasks.register('eval', JavaExec) {
     jvmArgs jvmDefaults + ["-Djava.io.tmpdir=${runTmp.absolutePath}", '-Dapp.eval.exit=true', '-Xmx768m']
     args '--app.eval.run=true', '--app.seed.on-startup=always', '--spring.main.web-application-type=none', '--app.demo.warmup=false',
          "--app.eval.changed=${project.findProperty('changed') ?: ''}",
+         // -Pllm=record|live|replay (기본 replay). record는 키(ANTHROPIC_API_KEY)가 있어야 하고 끝나면 녹화본을 내보낸다
+         "--app.llm.mode=${project.findProperty('llm') ?: 'replay'}",
          // docs/eval/results-latest.{md,csv}와 README 평가 표를 함께 갱신한다(-PnoPublish로 끔)
          "--app.eval.publish=${!project.hasProperty('noPublish')}"
 }

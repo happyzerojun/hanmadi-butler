@@ -1,0 +1,6 @@
+{
+  "name": "hanmadi-record",
+  "private": true,
+  "description": "영상 장면을 record 모드 앱에 자동으로 태워 모델 답을 녹화한다(scripts/record-all.sh가 부른다)",
+  "dependencies": { "puppeteer-core": "23.11.1" }
+}

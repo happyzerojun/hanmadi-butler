@@ -23,8 +23,11 @@ public final class LlmModels {
 
     @ConfigurationProperties(prefix = "app.llm")
     public record Props(Mode mode, String model, String effort, long maxTokens, String promptVersion,
-                        String recordingsDir, double priceInputPerMtok, double priceOutputPerMtok) {
+                        String recordingsDir, double priceInputPerMtok, double priceOutputPerMtok,
+                        String fallbacks) {
         public Props {
+            // 안전 분류기 거절(stop_reason=refusal) 대비. default = 서버가 거절 종류에 맞는 대체 모델로 다시 돌린다. off = 끔.
+            if (fallbacks == null || fallbacks.isBlank()) fallbacks = "default";
             if (mode == null) mode = Mode.REPLAY;
             if (model == null || model.isBlank()) model = "claude-opus-5-5";
             if (effort == null || effort.isBlank()) effort = "low";

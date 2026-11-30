@@ -65,6 +65,28 @@ class LlmRecordReplayTest {
     }
 
     @Test
+    void 녹화_모드에서_같은_요청이_다시_오면_유료_호출을_한_번만_한다() {
+        llm.setMode(Mode.RECORD);
+        chat.chat(null, 1L, Q);
+        var again = chat.chat(null, 1L, Q);
+        assertThat(again.answer()).isEqualTo(GOOD);
+        assertThat(fake.calls.get()).isEqualTo(1);
+        assertThat(recordings.count()).isEqualTo(1);
+    }
+
+    @Test
+    void 모델이_거절하면_대체_모델까지_거절해도_템플릿으로_답한다() {
+        llm.setMode(Mode.LIVE);
+        fake.respond(r -> {
+            throw new com.hanmadi.butler.core.llm.LlmModels.LlmUnavailableException("모델이 응답을 거절했다(refusal, 대체 모델 포함)", null);
+        });
+        var r = chat.chat(null, 1L, Q);
+        assertThat(r.answerSource()).isEqualTo(AnswerSource.TEMPLATE);
+        assertThat(r.answer()).contains("2026년 12월 8일(화) 오전 10시 ~ 오후 3시");
+        assertThat(r.llmNote()).contains("refusal");
+    }
+
+    @Test
     void 녹화가_없으면_템플릿으로_답한다() {
         llm.setMode(Mode.REPLAY);
         var r = chat.chat(null, 1L, Q);

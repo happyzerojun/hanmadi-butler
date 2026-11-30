@@ -34,9 +34,11 @@ public class DocsAnswerer {
     private final AnswerabilityGate gate;
     private final LineHighlighter highlighter;
     private final ObjectMapper om;
+    private final GrayZoneJudge grayZone;
 
     public DocsAnswerer(HybridRetriever retriever, AnswerabilityGate gate, LineHighlighter highlighter,
-                        ObjectMapper om) {
+                        ObjectMapper om, GrayZoneJudge grayZone) {
+        this.grayZone = grayZone;
         this.retriever = retriever;
         this.gate = gate;
         this.highlighter = highlighter;
@@ -63,11 +65,26 @@ public class DocsAnswerer {
         var r = retriever.retrieve(complexId, question, 20, Options.defaults());
         Verdict v = gate.judge(question, r);
         List<Citation> citations = new ArrayList<>();
+        List<ScoredChunk> top = r.ranked().subList(0, Math.min(SHOWN, r.ranked().size()));
+        GrayZoneJudge.Pick pick = null;
+        if (grayZone.isGray(v)) {
+            // E10: 회색지대만 모델에게 근거 줄 위치를 묻는다. 줄이 실제로 있을 때만 답한다(없으면 거절 유지).
+            pick = grayZone.judge(question, top);
+            if (pick != null) {
+                v = new Verdict(true, v.topCosine(), v.coverage(), v.coreTerms(), v.missingTerms(),
+                        "규칙 판정은 회색지대 → 모델 2차 판정이 근거 줄 P" + (pick.chunkIndex() + 1) + ":L" + (pick.line() + 1)
+                                + "을 확인(코드가 줄 존재 검사)");
+            }
+        }
         if (v.answerable()) {
-            List<ScoredChunk> top = r.ranked().subList(0, Math.min(SHOWN, r.ranked().size()));
-            for (int i = 0; i < top.size(); i++) {
-                ScoredChunk c = top.get(i);
-                int line = i == 0 ? highlighter.bestLine(question, c.text()) : -1;
+            // 모델이 고른 문단을 맨 앞에 두고 그 줄에 형광펜을 칠한다.
+            List<ScoredChunk> ordered = new ArrayList<>(top);
+            if (pick != null && pick.chunkIndex() > 0) {
+                ordered.add(0, ordered.remove(pick.chunkIndex()));
+            }
+            for (int i = 0; i < ordered.size(); i++) {
+                ScoredChunk c = ordered.get(i);
+                int line = i != 0 ? -1 : pick != null ? pick.line() : highlighter.bestLine(question, c.text());
                 citations.add(new Citation(c.docNo(), c.docTitle(), c.section(), c.text(), line, c.score()));
             }
         }

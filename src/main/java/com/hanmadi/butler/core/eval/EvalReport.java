@@ -68,6 +68,8 @@ public final class EvalReport {
                     .append("ms |\n");
             md.append("| LLM 문장 답변 수 | ").append(main.llmAnswers()).append("/").append(main.routeN())
                     .append(" (나머지는 템플릿) |\n");
+            md.append("| 모델 초안 중 사실 검사가 막은 수 | ").append(main.guardCaught()).append("/").append(main.llmDrafts())
+                    .append(" (막힌 초안은 템플릿으로 바꿔 화면에 나가지 않음) |\n");
             md.append("| 토큰(입력/출력) 합계 | ").append(main.inputTokens()).append(" / ").append(main.outputTokens())
                     .append(" |\n");
             md.append("| 추정 비용 | 합계 $").append(String.format("%.4f", main.costUsd())).append(", 문항당 $")

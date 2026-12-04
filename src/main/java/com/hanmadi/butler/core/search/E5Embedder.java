@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +24,8 @@ import jakarta.annotation.PreDestroy;
  * multilingual-e5-small(384차원) 로컬 임베딩. 외부 API를 쓰지 않는다.
  * e5 규칙: 문서는 "passage: ", 질의는 "query: " 접두어. 평균 풀링 후 L2 정규화.
  * 결과 재현을 위해 연산 스레드를 1개로 고정한다. 모델은 처음 쓸 때 한 번만 올린다.
+ * 추론은 여러 요청이 동시에 한다(OrtSession.run과 토크나이저는 상태를 바꾸지 않는다). 예전의 synchronized 추론은
+ * 요청을 한 줄로 세워 동시 10개에서 p50이 약 6배가 됐다(docs/eval/concurrency.md). 읽기·쓰기 락은 종료 중 해제만 막는다.
  */
 @Component
 public class E5Embedder {
@@ -35,6 +39,8 @@ public class E5Embedder {
     private OrtSession session;
     private HuggingFaceTokenizer tokenizer;
     private boolean needsTokenTypeIds;
+    private final ReadWriteLock lifecycle = new ReentrantReadWriteLock();
+    private boolean closed;
 
     public E5Embedder(EmbeddingProperties props) {
         this.props = props;
@@ -53,7 +59,13 @@ public class E5Embedder {
         return embed(texts.stream().map(t -> "passage: " + t).toList());
     }
 
-    private synchronized void load() {
+    private void load() {
+        if (!loaded) {
+            loadOnce();
+        }
+    }
+
+    private synchronized void loadOnce() {
         if (loaded) {
             return;
         }
@@ -95,7 +107,19 @@ public class E5Embedder {
     }
 
     /** 한 문장씩 넣는다(패딩이 없어 배치 크기와 무관하게 같은 값이 나온다). */
-    private synchronized float[] embedOne(String text) {
+    private float[] embedOne(String text) {
+        lifecycle.readLock().lock();
+        try {
+            if (closed) {
+                throw new IllegalStateException("임베딩 모델이 이미 해제됐다");
+            }
+            return infer(text);
+        } finally {
+            lifecycle.readLock().unlock();
+        }
+    }
+
+    private float[] infer(String text) {
         Encoding enc = tokenizer.encode(text);
         long[] ids = enc.getIds();
         long[] mask = enc.getAttentionMask();
@@ -146,12 +170,18 @@ public class E5Embedder {
     }
 
     @PreDestroy
-    synchronized void close() throws OrtException {
-        if (session != null) {
-            session.close();
-        }
-        if (tokenizer != null) {
-            tokenizer.close();
+    void close() throws OrtException {
+        lifecycle.writeLock().lock();
+        try {
+            closed = true;
+            if (session != null) {
+                session.close();
+            }
+            if (tokenizer != null) {
+                tokenizer.close();
+            }
+        } finally {
+            lifecycle.writeLock().unlock();
         }
     }
 }

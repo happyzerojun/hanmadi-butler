@@ -23,11 +23,16 @@ public class VectorSearch {
         return embedder.available();
     }
 
-    public List<ScoredChunk> search(Long complexId, String query, int k) {
-        if (!available()) {
+    /** @return 질문 임베딩. 모델이 없으면 null. 한 요청에서 검색과 형광펜이 같은 값을 나눠 쓴다. */
+    public float[] embed(String query) {
+        return available() ? embedder.embedQuery(query) : null;
+    }
+
+    public List<ScoredChunk> search(Long complexId, float[] queryVector, int k) {
+        if (queryVector == null) {
             return List.of();
         }
-        String vec = toLiteral(embedder.embedQuery(query));
+        String vec = toLiteral(queryVector);
         return jdbc.query("""
                 SELECT c.id, d.id AS doc_id, d.doc_no, d.title, c.section, c.text, c.ordinal,
                        1 - (c.embedding <=> CAST(? AS vector)) AS sim

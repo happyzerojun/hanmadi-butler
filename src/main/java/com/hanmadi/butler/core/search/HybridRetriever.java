@@ -41,8 +41,10 @@ public class HybridRetriever {
      * @param bm25Hits   BM25 상위 후보(하이브리드·BM25 모드)
      * @param vectorHits 벡터 상위 후보(하이브리드·벡터 모드). 1위의 score가 코사인 유사도다.
      * @param ranked     최종 순위
+     * @param queryVector 질문 임베딩(BM25 모드거나 모델이 없으면 null)
      */
-    public record Retrieval(List<ScoredChunk> bm25Hits, List<ScoredChunk> vectorHits, List<ScoredChunk> ranked) {
+    public record Retrieval(List<ScoredChunk> bm25Hits, List<ScoredChunk> vectorHits, List<ScoredChunk> ranked,
+                            float[] queryVector) {
 
         public double topCosine() {
             return vectorHits.isEmpty() ? 0.0 : vectorHits.get(0).score();
@@ -52,8 +54,8 @@ public class HybridRetriever {
     public Retrieval retrieve(Long complexId, String query, int k, Options options) {
         List<ScoredChunk> b = options.mode() == SearchMode.VECTOR ? List.of()
                 : bm25.search(query, CANDIDATES, options.useSynonyms());
-        List<ScoredChunk> v = options.mode() == SearchMode.BM25 ? List.of()
-                : vector.search(complexId, query, CANDIDATES);
+        float[] q = options.mode() == SearchMode.BM25 ? null : vector.embed(query);
+        List<ScoredChunk> v = vector.search(complexId, q, CANDIDATES);
         List<ScoredChunk> ranked = switch (options.mode()) {
             case BM25 -> b;
             case VECTOR -> v;
@@ -61,7 +63,7 @@ public class HybridRetriever {
         };
         // 질문 유형 → 답 유형 재정렬(연락처 질문, 실험 E6). 세 방식 모두 같은 규칙을 적용해 비교를 공정하게 둔다.
         ranked = reranker.rerank(query, ranked);
-        return new Retrieval(b, v, ranked.subList(0, Math.min(k, ranked.size())));
+        return new Retrieval(b, v, ranked.subList(0, Math.min(k, ranked.size())), q);
     }
 
     static List<ScoredChunk> rrf(List<ScoredChunk> a, List<ScoredChunk> b) {

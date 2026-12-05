@@ -28,7 +28,7 @@
   <tbody>
     <tr>
       <td align="center">
-        <a href="https://gitlab.com/happyzerojun">
+        <a href="https://github.com/happyzerojun">
           <b>영준</b>
         </a>
         <br /><sub><b>기획, 백엔드, 검색·평가, AI 비서, 화면</b></sub>
@@ -48,7 +48,7 @@
 | **AI** | ![Spring AI MCP 1.1](https://img.shields.io/badge/Spring_AI_MCP_1.1-6DB33F?style=flat&logo=spring&logoColor=white) ![Claude API](https://img.shields.io/badge/Claude_API-D97757?style=flat&logo=anthropic&logoColor=white) ![e5-small ONNX int8](https://img.shields.io/badge/e5--small_ONNX_int8-005CED?style=flat&logo=onnx&logoColor=white) ![Lucene 10 + Nori](https://img.shields.io/badge/Lucene_10_%2B_Nori-1E8C3A?style=flat&logo=apache&logoColor=white) |
 | **Database** | ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL_17-4169E1?style=flat&logo=postgresql&logoColor=white) ![pgvector](https://img.shields.io/badge/pgvector-4169E1?style=flat&logo=postgresql&logoColor=white) ![Flyway](https://img.shields.io/badge/Flyway-CC0200?style=flat&logo=flyway&logoColor=white) |
 | **Infrastructure** | ![Docker Compose](https://img.shields.io/badge/Docker_Compose-2496ED?style=flat&logo=docker&logoColor=white) |
-| **Collaboration** | ![Git](https://img.shields.io/badge/Git-F05032?style=flat&logo=git&logoColor=white) ![GitLab](https://img.shields.io/badge/GitLab-FC6D26?style=flat&logo=gitlab&logoColor=white) ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=anthropic&logoColor=white) |
+| **Collaboration** | ![Git](https://img.shields.io/badge/Git-F05032?style=flat&logo=git&logoColor=white) ![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white) ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=anthropic&logoColor=white) |
 
 ---
 

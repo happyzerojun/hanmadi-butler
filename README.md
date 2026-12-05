@@ -1,5 +1,6 @@
 <div align="center">
   <h1>🏠 한마디집사 · Hanmadi Butler</h1>
+  <p><a href="https://github.com/happyzerojun/hanmadi-butler/actions/workflows/ci.yml"><img src="https://github.com/happyzerojun/hanmadi-butler/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a></p>
   <p><strong>입주민의 한마디를 단지 문서·도구·예약 규칙으로 처리하는 AI 아파트 생활 비서 백엔드</strong></p>
   <p>"지어내지 않는 AI"를 목표로 했어요. 근거가 없으면 거절하고, 숫자는 도구가 계산하고, 예약은 사람이 승인해야만 확정돼요.</p>
   <p>📅 <b>개발 기간</b> : 2026.11.26 ~ 2026.12.02 (1인, AI 해커톤 출품 준비로 시작) &nbsp;·&nbsp; 🧪 <b>테스트</b> 124개 (Testcontainers 실제 PostgreSQL)</p>

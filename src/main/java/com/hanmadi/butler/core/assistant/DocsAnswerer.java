@@ -84,7 +84,7 @@ public class DocsAnswerer {
             }
             for (int i = 0; i < ordered.size(); i++) {
                 ScoredChunk c = ordered.get(i);
-                int line = i != 0 ? -1 : pick != null ? pick.line() : highlighter.bestLine(question, c.text());
+                int line = i != 0 ? -1 : pick != null ? pick.line() : highlighter.bestLine(question, c.text(), r.queryVector());
                 citations.add(new Citation(c.docNo(), c.docTitle(), c.section(), c.text(), line, c.score()));
             }
         }

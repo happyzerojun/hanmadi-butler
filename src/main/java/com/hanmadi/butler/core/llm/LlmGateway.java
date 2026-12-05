@@ -16,6 +16,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -52,8 +53,12 @@ public class LlmGateway {
     /** 이번 실행에서 이미 녹화한 해시. 평가처럼 같은 요청이 여러 번 나와도 유료 호출은 한 번만 한다. */
     private final java.util.Set<String> recordedThisRun = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    private final TransactionTemplate tx;
+
     public LlmGateway(Props props, LlmRecordingRepository recordings, ObjectProvider<LiveLlmClient> liveOverride,
-                      ObjectMapper om, Clock clock, @Value("${ANTHROPIC_API_KEY:}") String apiKey) {
+                      ObjectMapper om, Clock clock, TransactionTemplate tx,
+                      @Value("${ANTHROPIC_API_KEY:}") String apiKey) {
+        this.tx = tx;
         this.apiKey = apiKey;
         this.props = props;
         this.recordings = recordings;
@@ -76,8 +81,7 @@ public class LlmGateway {
         return liveOverride.getIfAvailable() != null || hasApiKey();
     }
 
-    /** 응답을 못 얻는 것은 정상 경로(템플릿 대체)라 바깥 대화 트랜잭션을 되돌리지 않는다. */
-    @Transactional(noRollbackFor = LlmUnavailableException.class)
+    /** 모델 호출은 트랜잭션 밖에서 한다(응답을 기다리며 커넥션을 잡지 않게). 녹화본 교체만 한 트랜잭션이다. */
     public LlmResponse complete(LlmRequest request) {
         String hash = inputHash(request);
         if (mode == Mode.REPLAY || !liveAvailable()) {
@@ -103,10 +107,12 @@ public class LlmGateway {
                     props.maxTokens(), request.system(), request.user()});
             var body = om.createObjectNode().put("text", res.text()).put("stopReason", res.stopReason())
                     .put("inputTokens", res.inputTokens()).put("outputTokens", res.outputTokens());
-            recordings.findByScenarioKeyAndInputHash(request.scenarioKey(), hash).ifPresent(recordings::delete);
-            recordings.flush();
-            recordings.save(new LlmRecording(request.scenarioKey(), hash, props.promptVersion(), res.model(), req,
-                    body, LocalDateTime.now(clock)));
+            tx.executeWithoutResult(status -> {
+                recordings.findByScenarioKeyAndInputHash(request.scenarioKey(), hash).ifPresent(recordings::delete);
+                recordings.flush();
+                recordings.save(new LlmRecording(request.scenarioKey(), hash, props.promptVersion(), res.model(), req,
+                        body, LocalDateTime.now(clock)));
+            });
             return new LlmResponse(res.text(), res.model(), Source.RECORDED, res.stopReason(), res.inputTokens(),
                     res.outputTokens());
         }

@@ -52,6 +52,11 @@ public class LineHighlighter {
 
     /** @return 형광펜 줄 번호(0부터). 고를 근거가 없으면 -1 */
     public int bestLine(String query, String chunkText) {
+        return bestLine(query, chunkText, null);
+    }
+
+    /** @param queryVector 같은 질문으로 이미 계산한 임베딩. 없으면(null) 여기서 계산한다. */
+    public int bestLine(String query, String chunkText, float[] queryVector) {
         List<String> lines = chunkText.lines().toList();
         if (lines.isEmpty()) {
             return -1;
@@ -71,11 +76,13 @@ public class LineHighlighter {
             List<Integer> times = all.stream().filter(i -> TIME_LINE.matcher(lines.get(i)).find()).toList();
             candidates = !dates.isEmpty() ? dates : !times.isEmpty() ? times : all;
         }
-        return embedder.available() ? byCosine(query, lines, candidates) : byOverlap(query, lines, candidates);
+        if (!embedder.available()) {
+            return byOverlap(query, lines, candidates);
+        }
+        return byCosine(queryVector != null ? queryVector : embedder.embedQuery(query), lines, candidates);
     }
 
-    private int byCosine(String query, List<String> lines, List<Integer> candidates) {
-        float[] q = embedder.embedQuery(query);
+    private int byCosine(float[] q, List<String> lines, List<Integer> candidates) {
         int best = -1;
         double bestCos = Double.NEGATIVE_INFINITY;
         for (int i : candidates) {

@@ -1,8 +1,11 @@
 package com.hanmadi.butler.core.search;
 
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -19,6 +22,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class LineHighlighter {
 
+    private static final int MAX_CACHED_LINES = 1024;
+
     /** "언제·며칠·몇 시" 질문이면 날짜·시각이 든 줄만 후보로 삼는다(질문 유형 → 답 유형). */
     static final Pattern WHEN_QUESTION = Pattern.compile(
             "(언제|며칠|몇\\s*시(?!간)|날짜|일정|기간|다음\\s*주|이번\\s*주|다음\\s*달|이번\\s*달|오늘|내일)");
@@ -31,6 +36,13 @@ public class LineHighlighter {
     private final KoreanTextAnalyzer analyzer;
     private final SynonymDictionary synonyms;
     private final E5Embedder embedder;
+    private final Map<String, float[]> lineEmbeddings = Collections.synchronizedMap(
+            new LinkedHashMap<>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, float[]> eldest) {
+                    return size() > MAX_CACHED_LINES;
+                }
+            });
 
     public LineHighlighter(KoreanTextAnalyzer analyzer, SynonymDictionary synonyms, E5Embedder embedder) {
         this.analyzer = analyzer;
@@ -67,7 +79,13 @@ public class LineHighlighter {
         int best = -1;
         double bestCos = Double.NEGATIVE_INFINITY;
         for (int i : candidates) {
-            float[] v = embedder.embedPassages(List.of(lines.get(i)))[0];
+            String line = lines.get(i);
+            float[] v = lineEmbeddings.get(line);
+            if (v == null) {
+                // 추론 중에는 캐시 락을 잡지 않아 다른 줄의 캐시 조회를 막지 않는다.
+                v = embedder.embedPassages(List.of(line))[0];
+                lineEmbeddings.putIfAbsent(line, v);
+            }
             double cos = 0;
             for (int d = 0; d < v.length; d++) {
                 cos += q[d] * v[d];

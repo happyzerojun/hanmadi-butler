@@ -190,5 +190,5 @@ docs/      설계 문서, 평가 결과, 실험 기록
 ---
 
 <div align="center">
-  <sub>한마디집사 · 1인 개발 · <a href="https://gitlab.com/happyzerojun">happyzerojun</a> · 가상 단지·가상 데이터</sub>
+  <sub>한마디집사 · 1인 개발 · <a href="https://github.com/happyzerojun">happyzerojun</a> · 가상 단지·가상 데이터</sub>
 </div>

@@ -99,7 +99,7 @@ CONSTRAINT ex_seat_overlap EXCLUDE USING gist (seat_id WITH =, period WITH &&)
 
 ### 4. 키 없이도 재현되는 LLM 경계: live / record / replay
 
-`LlmClient` 하나 뒤에 세 모드를 둬요. record는 (시나리오, 입력 해시)를 키로 응답을 저장하고, replay는 같은 입력에 같은 응답을 돌려줘요. 그래서 CI나 키가 없는 PC에서도 테스트·평가·데모가 결정적으로 돌아요.
+`LlmClient` 하나 뒤에 세 모드를 둬요. record는 (시나리오, 입력 해시)를 키로 응답을 저장하고, replay는 같은 입력에 같은 응답을 돌려줘요. 그래서 CI나 키가 없는 PC에서도 테스트·평가·데모가 결정적으로 돌아요. 실제 Claude 답변 64건(영상 장면 + 평가 문항)을 `scripts/record-all.sh`로 한 번 녹화해 `seed/recordings`에 커밋했고, 이 녹화본으로 낸 답변 56건에서 도구와 다른 숫자는 0건이었어요.
 
 ### 5. 저사양 환경: 임베딩 int8 압축
 
@@ -152,6 +152,22 @@ BM25는 구어·바꿔 말하기에 약하고, 벡터는 "연락처" 같은 정�
 ---
 
 ## ✨ 화면
+
+실제 Claude 답변을 record 모드로 한 번 녹화한 뒤, replay 모드로 띄운 앱에서 자동 실행한 화면이에요. API는 부르지 않아요. 숫자 옆 `✓ 도구` 표시는 NumberGuard가 그 숫자를 도구 값과 대조해 통과시킨 것이에요.
+
+**장면 A · 공지·규칙 질의** 근거가 없으면 거절하고, 관리사무소가 공지를 올리면 같은 질문에 출처와 함께 답해요.
+
+<img src="docs/images/demo/scene-a-notice.gif" width="720" alt="공지·규칙 질의 시연"/>
+
+**장면 B · 에너지 조회** 사용량·증감률은 도구가 계산하고, 모델은 설명만 써요. 답변의 숫자 8개가 모두 도구 값과 일치해요.
+
+<img src="docs/images/demo/scene-b-energy.gif" width="720" alt="에너지 조회 시연"/>
+
+**장면 C · 독서실 예약** 6시간 요청은 규칙(1회 최대 4시간)에 걸려 4시간 확인 카드로 바뀌고, 입주민이 승인해야만 확정돼요.
+
+<img src="docs/images/demo/scene-c-reservation.gif" width="720" alt="독서실 예약 시연"/>
+
+GIF는 `node scripts/record/make-gifs.js`로 다시 만들 수 있어요(앱을 replay 모드로 띄운 상태에서).
 
 | 공지·규약 질의 | 에너지 조회 | 시설 예약 |
 |---|---|---|

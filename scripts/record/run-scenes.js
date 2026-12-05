@@ -13,6 +13,6 @@ const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
   await p.waitForFunction(() => !document.getElementById('runScene').disabled, { timeout: 300000, polling: 1000 });
   const text = await p.evaluate(() => document.body.innerText);
   await b.close();
-  const llm = (text.match(/LLM\(/g) || []).length;
+  const llm = (text.match(/AI가 근거로 쓴 문장/g) || []).length;
   console.log(`장면 자동 실행 끝. 화면의 LLM 답 표시 ${llm}건`);
 })().catch(e => { console.error(e); process.exit(1); });

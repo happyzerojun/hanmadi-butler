@@ -156,7 +156,9 @@ BM25는 구어·바꿔 말하기에 약하고, 벡터는 "연락처" 같은 정�
 
 **▶ 내레이션 시연 영상 (2분, 장면 5개: 공지·에너지·예약·하자 AS·숫자 가로채기)**
 
-[<img src="docs/images/demo/video-poster.jpg" width="720" alt="한마디집사 시연 영상 (클릭하면 재생)"/>](docs/media/hanmadi-demo.mp4)
+https://github.com/user-attachments/assets/158a764d-c08b-4aa5-9786-bd1fb30c02d5
+
+<sub>재생이 안 되면 [영상 파일](docs/media/hanmadi-demo.mp4)을 직접 열어 주세요.</sub>
 
 실제 Claude 답변을 record 모드로 한 번 녹화한 뒤, replay 모드로 띄운 앱에서 자동 실행한 화면이에요. API는 부르지 않아요. 숫자 옆 `✓ 도구` 표시는 NumberGuard가 그 숫자를 도구 값과 대조해 통과시킨 것이에요.
 

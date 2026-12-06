@@ -154,6 +154,12 @@ BM25는 구어·바꿔 말하기에 약하고, 벡터는 "연락처" 같은 정�
 
 ## ✨ 화면
 
+**▶ 내레이션 시연 영상 (2분, 장면 5개: 공지·에너지·예약·하자 AS·숫자 가로채기)**
+
+https://github.com/user-attachments/assets/158a764d-c08b-4aa5-9786-bd1fb30c02d5
+
+<sub>재생이 안 되면 [영상 파일](docs/media/hanmadi-demo.mp4)을 직접 열어 주세요.</sub>
+
 실제 Claude 답변을 record 모드로 한 번 녹화한 뒤, replay 모드로 띄운 앱에서 자동 실행한 화면이에요. API는 부르지 않아요. 숫자 옆 `✓ 도구` 표시는 NumberGuard가 그 숫자를 도구 값과 대조해 통과시킨 것이에요.
 
 **장면 A · 공지·규칙 질의** 근거가 없으면 거절하고, 관리사무소가 공지를 올리면 같은 질문에 출처와 함께 답해요.
@@ -168,7 +174,7 @@ BM25는 구어·바꿔 말하기에 약하고, 벡터는 "연락처" 같은 정�
 
 <img src="docs/images/demo/scene-c-reservation.gif" width="720" alt="독서실 예약 시연"/>
 
-GIF는 `node scripts/record/make-gifs.js`로 다시 만들 수 있어요(앱을 replay 모드로 띄운 상태에서).
+GIF는 `node scripts/record/make-gifs.js`로, 영상은 `scripts/video/`의 장면 드라이버와 대본으로 다시 만들 수 있어요(앱을 replay 모드로 띄운 상태에서). 목소리는 macOS 내장 음성(유나), 배경음은 직접 합성한 곡이에요.
 
 | 공지·규약 질의 | 에너지 조회 | 시설 예약 |
 |---|---|---|
